@@ -1,0 +1,6 @@
+board:
+  name: loorp_band
+  full_name: loorp wrist band
+  vendor: loorp
+  socs:
+    - name: nrf52832

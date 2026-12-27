@@ -1,0 +1,343 @@
+{
+ "parts": [
+  {
+   "lcsc": "C283540",
+   "mpn": "TYPE-C-31-M-17",
+   "value": "USB-C",
+   "refs": [
+    "J1"
+   ],
+   "qty": 1,
+   "price": 0.1995,
+   "line": 0.399,
+   "stock": 18818,
+   "kind": "Extended",
+   "maker": "Korean Hroparts Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C27834",
+   "mpn": "0805W8F5101T5E",
+   "value": "5.1k",
+   "refs": [
+    "R1",
+    "R2"
+   ],
+   "qty": 2,
+   "price": 0.0056,
+   "line": 0.0224,
+   "stock": 2881590,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C15850",
+   "mpn": "CL21A106KAYNNNE",
+   "value": "10u",
+   "refs": [
+    "C1",
+    "C2",
+    "C4",
+    "C12",
+    "C13"
+   ],
+   "qty": 5,
+   "price": 0.0692,
+   "line": 0.692,
+   "stock": 3710191,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C16581",
+   "mpn": "TP4056-42-ESOP8",
+   "value": "TP4056",
+   "refs": [
+    "U1"
+   ],
+   "qty": 1,
+   "price": 0.1859,
+   "line": 0.3718,
+   "stock": 64777,
+   "kind": "Preferred",
+   "maker": "TOPPOWER Nanjing Extension Microelectronics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17673",
+   "mpn": "0805W8F4701T5E",
+   "value": "4.7k",
+   "refs": [
+    "R3"
+   ],
+   "qty": 1,
+   "price": 0.0051,
+   "line": 0.0102,
+   "stock": 4322885,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C5446",
+   "mpn": "XC6206P332MR-G",
+   "value": "XC6206P332",
+   "refs": [
+    "U2"
+   ],
+   "qty": 1,
+   "price": 0.1438,
+   "line": 0.2876,
+   "stock": 405951,
+   "kind": "Basic",
+   "maker": "Torex Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C28323",
+   "mpn": "CL21B105KBFNNNE",
+   "value": "1u",
+   "refs": [
+    "C3",
+    "C9"
+   ],
+   "qty": 2,
+   "price": 0.051,
+   "line": 0.204,
+   "stock": 2117383,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C149504",
+   "mpn": "0805W8F1003T5E",
+   "value": "100k",
+   "refs": [
+    "R4",
+    "R5"
+   ],
+   "qty": 2,
+   "price": 0.006,
+   "line": 0.024,
+   "stock": 3671721,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C49678",
+   "mpn": "CC0805KRX7R9BB104",
+   "value": "100n",
+   "refs": [
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "qty": 4,
+   "price": 0.0189,
+   "line": 0.1512,
+   "stock": 21550379,
+   "kind": "Basic",
+   "maker": "YAGEO",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C89040",
+   "mpn": "STM32F030F4P6TR",
+   "value": "STM32F030F4P6",
+   "refs": [
+    "U3"
+   ],
+   "qty": 1,
+   "price": 0.877,
+   "line": 1.754,
+   "stock": 9692,
+   "kind": "Extended",
+   "maker": "STMicroelectronics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17414",
+   "mpn": "0805W8F1002T5E",
+   "value": "10k",
+   "refs": [
+    "R6",
+    "R7",
+    "R8",
+    "R13",
+    "R15"
+   ],
+   "qty": 5,
+   "price": 0.0034,
+   "line": 0.034,
+   "stock": 56926084,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C720477",
+   "mpn": "TS-1088-AR02016",
+   "value": "button",
+   "refs": [
+    "SW1"
+   ],
+   "qty": 1,
+   "price": 0.0528,
+   "line": 0.1056,
+   "stock": 561602,
+   "kind": "Basic",
+   "maker": "XUNPU",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17630",
+   "mpn": "0805W8F3300T5E",
+   "value": "330R",
+   "refs": [
+    "R9",
+    "R10",
+    "R11",
+    "R12"
+   ],
+   "qty": 4,
+   "price": 0.005,
+   "line": 0.04,
+   "stock": 1874003,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C2297",
+   "mpn": "KT-0805G",
+   "value": "green",
+   "refs": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "qty": 4,
+   "price": 0.0164,
+   "line": 0.1312,
+   "stock": 2722958,
+   "kind": "Basic",
+   "maker": "Hubei KENTO Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C15127",
+   "mpn": "AO3401A",
+   "value": "AO3401A",
+   "refs": [
+    "Q1"
+   ],
+   "qty": 1,
+   "price": 0.1025,
+   "line": 0.205,
+   "stock": 587250,
+   "kind": "Basic",
+   "maker": "Alpha Omega Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C20917",
+   "mpn": "AO3400A",
+   "value": "AO3400A",
+   "refs": [
+    "Q2"
+   ],
+   "qty": 1,
+   "price": 0.0895,
+   "line": 0.179,
+   "stock": 757862,
+   "kind": "Basic",
+   "maker": "Alpha Omega Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C191023",
+   "mpn": "1N5819WS",
+   "value": "1N5819WS",
+   "refs": [
+    "D5"
+   ],
+   "qty": 1,
+   "price": 0.0139,
+   "line": 0.0278,
+   "stock": 4286668,
+   "kind": "Basic",
+   "maker": "Guangdong Hottech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17415",
+   "mpn": "0805W8F100JT5E",
+   "value": "10R",
+   "refs": [
+    "R14"
+   ],
+   "qty": 1,
+   "price": 0.004,
+   "line": 0.008,
+   "stock": 6436121,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25271",
+   "mpn": "0805W8F100KT5E",
+   "value": "1R",
+   "refs": [
+    "R16",
+    "R17"
+   ],
+   "qty": 2,
+   "price": 0.0047,
+   "line": 0.0188,
+   "stock": 366366,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17513",
+   "mpn": "0805W8F1001T5E",
+   "value": "1k",
+   "refs": [
+    "R18"
+   ],
+   "qty": 1,
+   "price": 0.0035,
+   "line": 0.007,
+   "stock": 44597805,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1740",
+   "mpn": "0805B334K500NT",
+   "value": "330n",
+   "refs": [
+    "C10"
+   ],
+   "qty": 1,
+   "price": 0.0207,
+   "line": 0.0414,
+   "stock": 117377,
+   "kind": "Preferred",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  }
+ ],
+ "parts_total": 4.71,
+ "extended": 2,
+ "joints": 240
+}

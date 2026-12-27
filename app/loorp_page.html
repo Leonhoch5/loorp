@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>loorp</title>
+<style>
+:root{--bg:#101215;--card:#191c21;--ink:#eef0f2;--dim:#98a0aa;--line:#2a2f36;--go:#5fd38d;--hot:#ff7a66;--cool:#7cb7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}header{display:flex;align-items:center;gap:12px;margin-bottom:18px}h1{font-size:22px;margin:0;letter-spacing:.02em}
+#state{color:var(--dim);font-size:14px;margin-left:auto;text-align:right}button{font:inherit;color:var(--ink);background:#242931;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cool);outline-offset:2px}button.main{background:var(--go);color:#08140d;border:0;font-weight:600}button:disabled{opacity:.45;cursor:default}
+section{background:var(--card);border-radius:16px;padding:16px;margin-top:12px}h2{font-size:14px;font-weight:600;color:var(--dim);margin:0 0 10px}
+.hr{display:flex;align-items:baseline;gap:10px}.hr b{font-size:72px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}.hr span{color:var(--dim)}
+canvas{width:100%;height:120px;display:block;margin-top:10px}#day{height:170px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.t{background:#20242a;border-radius:12px;padding:12px}.t b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.t span{color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}input{font:inherit;color:var(--ink);background:#20242a;border:1px solid var(--line);border-radius:10px;padding:9px 10px}p.n{color:var(--dim);font-size:14px;margin:10px 0 0}
+#msg{min-height:1.4em;color:var(--cool);font-size:14px;margin-top:12px}
+</style></head><body><main>
+<header><h1>loorp</h1><div id="state">not connected</div></header>
+<div class="row"><button class="main" id="connect">Connect the band</button><button id="demo">Show made-up data</button></div>
+<div id="msg" role="status"></div>
+<section><h2>Pulse</h2><div class="hr"><b id="bpm">--</b><span id="bpmn">beats a minute</span></div><canvas id="wave" aria-label="Live pulse wave"></canvas></section>
+<section><div class="grid">
+<div class="t"><b id="hrv">--</b><span>variability, RMSSD ms</span></div><div class="t"><b id="temp">--</b><span>skin temperature</span></div>
+<div class="t"><b id="steps">--</b><span>steps since start</span></div><div class="t"><b id="bat">--</b><span id="batn">battery</span></div><div class="t"><b id="ox">--</b><span id="oxn">oxygen, rough estimate</span></div></div></section>
+<section><h2>Stored on the band</h2><div class="row"><button id="sync">Fetch minutes</button><button id="csv" disabled>Save as CSV</button><button id="raw">Fetch raw signals</button></div>
+<canvas id="day" aria-label="Pulse over the stored time"></canvas><p class="n" id="night"></p></section>
+<section><h2>Do something</h2><div class="row"><button id="buzz">Buzz</button><button id="spo2">Measure oxygen, 35 s</button><label>Wake me <input type="time" id="alarm" value="07:00"></label><button id="setalarm">Set</button><button id="noalarm">No alarm</button></div>
+<div class="row" style="margin-top:10px"><label>The band is at <input type="number" id="cal" step="0.1" style="width:90px" placeholder="22.0"> °C</label><button id="setcal">Calibrate</button></div>
+<p class="n">Calibrate once: leave the band off the wrist beside a thermometer for half an hour, then enter the reading. For research and curiosity, not a medical device. Nothing leaves this page.</p></section>
+</main><script type="module">
+/*SDK*/
+const $=(i)=>document.getElementById(i),say=(t)=>{$('msg').textContent=t};let band=null,wave=[],log=[],timer=null;
+const stamp=(s)=>new Date(s*1000);
+function plot(c,pts,col,opt={}){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.clearRect(0,0,w,h);if(pts.length<2)return;
+ const xs=pts.map(p=>p[0]),ys=pts.filter(p=>p[1]!=null).map(p=>p[1]);if(!ys.length)return;const x0=xs[0],x1=xs.at(-1),pad=opt.axis?26:4;let lo=Math.min(...ys),hi=Math.max(...ys);if(opt.min){lo=Math.min(lo,opt.min);hi=Math.max(hi,opt.max)}if(hi-lo<1e-6)hi=lo+1;
+ const X=x=>pad+(x-x0)/(x1-x0||1)*(w-pad-4),Y=y=>h-(opt.axis?20:4)-(y-lo)/(hi-lo)*(h-(opt.axis?28:8));
+ if(opt.axis){g.fillStyle='#98a0aa';g.font='12px system-ui';g.strokeStyle='#2a2f36';for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20){g.beginPath();g.moveTo(pad,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(v,0,Y(v)+4)}
+  const n=Math.min(6,Math.floor(w/90));for(let i=0;i<n;i++){const t=x0+(x1-x0)*i/n;g.fillText(stamp(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),X(t),h-4)}}
+ g.strokeStyle=col;g.lineWidth=1.8;g.lineJoin='round';g.beginPath();let up=true;for(const[x,y]of pts){if(y==null){up=true;continue}up?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));up=false}g.stroke()}
+function vitals(v){$('bpm').textContent=v.hr_x10?Math.round(v.hr_x10/10):'--';$('bpmn').textContent=v.hr_x10?'beats a minute':v.flags&Flag.CHARGING?'charging':v.flags&Flag.MOVING?'hold still for a clear pulse':'no clear pulse yet';
+ if(v.rmssd_ms)$('hrv').textContent=v.rmssd_ms;$('temp').textContent=v.temp_c100?(v.temp_c100/100).toFixed(1)+' °C':'--';$('steps').textContent=v.steps;$('bat').textContent=v.battery_pct+' %';
+ $('batn').textContent=v.flags&Flag.NOT_CHARGING?'on the pack, but not filling':v.flags&Flag.CHARGING?'charging':'battery'}
+function light(t,y){wave.push([t,-y]);if(wave.length>150)wave.shift();const m=wave.map(p=>p[1]),k=12;plot($('wave'),wave.map((p,i)=>{const a=m.slice(Math.max(0,i-k),i+k+1);return[p[0],p[1]-a.reduce((x,z)=>x+z,0)/a.length]}),'#5fd38d')}
+function stored(){plot($('day'),log.map(r=>[r.time,r.hr_x10?r.hr_x10/10:null]),'#ff7a66',{axis:true,min:50,max:90});$('csv').disabled=!log.length;const n=night(log);
+ $('night').textContent=!log.length?'':n?`Longest sleep: ${stamp(n.start).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})} to ${stamp(n.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}, ${Math.floor(n.asleepMin/60)} h ${n.asleepMin%60} min. Resting pulse ${n.restBpm??'--'}, variability ${n.hrvMs??'--'} ms.`:`${log.length} minutes stored. No sleep of an hour or more in them yet.`}
+const act=(id,f)=>$(id).addEventListener('click',async()=>{if(!band){say('Connect the band first.');return}$(id).disabled=true;try{await f()}catch(e){say(({NO_SENSOR:'The band says that part is not answering.',REFUSED_CHARGING:'Not while charging. Take the pack off first.',BUSY:'The band is busy. Try again in a moment.',TIMEOUT:'No answer. Come closer and try again.',DISCONNECTED:'The connection is gone. Connect again.'})[e.code]??`That did not work: ${e.message}`)}finally{$(id).disabled=false}});
+async function start(b){band=b;b.addEventListener('vitals',e=>vitals(e.detail));b.addEventListener('hrv',e=>{if(e.detail.rmssd_x10)$('hrv').textContent=Math.round(e.detail.rmssd_x10/10)});
+ b.addEventListener('ppg',e=>{const v=new DataView(e.detail.buffer,e.detail.byteOffset);light(v.getUint32(0,true)/1000,v.getUint32(4,true))});b.addEventListener('disconnect',()=>{band=null;$('state').textContent='not connected';say('The band has disconnected.')});
+ await b.setTime();const i=await b.info();$('state').textContent=`firmware ${i.fw_major}.${i.fw_minor}, ${i.log_count} minutes stored`;await b.stream(Stream.VITALS|Stream.PPG);say('Connected.')}
+$('connect').addEventListener('click',async()=>{clearInterval(timer);if(!navigator.bluetooth){say('This browser has no Web Bluetooth. Use Chrome or Edge on a computer or on Android. On an iPhone, the Bluefy browser can do it.');return}
+ try{say('Pick “loorp” in the list. The first time, confirm pairing.');const b=new Band(new WebBluetoothTransport());await b.connect();await start(b)}catch(e){say(e.name==='NotFoundError'?'No band chosen.':`Could not connect: ${e.message}`)}});
+act('sync',async()=>{say('Fetching…');log=await band.sync(0,(a,n)=>say(`Fetching minute ${a} of ${n}`));say(`${log.length} minutes fetched.`);stored()});
+act('buzz',()=>band.haptic(14));act('setalarm',async()=>{const[h,m]=$('alarm').value.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);await band.setAlarm(d);say(`The band will buzz on ${d.toLocaleString([],{weekday:'long',hour:'2-digit',minute:'2-digit'})}. A double tap stops it.`)});
+act('noalarm',async()=>{await band.setAlarm(null);say('No alarm set.')});
+act('setcal',async()=>{const t=parseFloat($('cal').value);if(!(t>5&&t<45)){say('Enter a temperature between 5 and 45 °C.');return}const b=new Uint8Array(2);new DataView(b.buffer).setInt16(0,Math.round(t*100),true);await band.request(64,b);say('Calibrated. The band keeps this.')});
+act('spo2',async()=>{const r=await band.spo2(p=>{$('oxn').textContent=`measuring, ${p} %. Keep the arm still`});$('oxn').textContent='oxygen, rough estimate';$('ox').textContent=r.percent?r.percent.toFixed(0)+' %':'--';say(r.percent?'Not calibrated: do not use this number for health decisions.':'No clear reading. Wear the band snug and hold still.')});
+const save=(name,parts)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'text/csv'}));a.download=name;a.click()};
+act('raw',async()=>{const out=['time,green,x_g,y_g,z_g\n'];let n=0;await band.rawSync(0,p=>{n++;say(`Fetching raw page ${n}`);p.ppg.forEach(([t,v],i)=>{const a=p.acc[i];out.push(`${t.toFixed(3)},${v},${a?a.slice(1).map(q=>q.toFixed(4)).join(','):',,'}\n`)})});save('loorp_raw.csv',out);say(`${n} pages saved.`)});
+$('csv').addEventListener('click',()=>save('loorp_minutes.csv',['time,pulse,rmssd_ms,skin_c,steps,confidence,flags\n',...log.map(r=>`${stamp(r.time).toISOString()},${r.hr_x10/10||''},${r.rmssd_ms||''},${r.temp_c100?r.temp_c100/100:''},${r.steps},${r.confidence},${r.flags}\n`)]));
+$('demo').addEventListener('click',()=>{clearInterval(timer);wave=[];const now=Math.floor(Date.now()/60000)*60;log=[];for(let i=1440;i>0;i--){const t=now-i*60,h=((t-new Date().getTimezoneOffset()*60)%86400)/3600,s=h<6.9||h>23.1,w=!s&&Math.random()<.02?40:0;log.push({index:1440-i,time:t,hr_x10:Math.round((s?52+4*Math.sin(h*4.2):71+9*Math.sin(h*1.3)+w)*10+Math.random()*30),rmssd_ms:Math.round((s?58:36)+Math.random()*10),temp_c100:Math.round((s?3480:3320)+Math.random()*30),steps:s?0:Math.round(Math.random()*14),confidence:90,flags:(s?64:0)|2})}
+ stored();let i=0;$('state').textContent='made-up data';say('These numbers are invented, to show the page.');const f=(x,c,w)=>Math.exp(-(((x-c)/w)**2)/2);timer=setInterval(()=>{i++;const p=(i/25*1.05)%1;light(i/25,200000-1500*(f(p,.2,.09)+.35*f(p,.5,.12))+Math.random()*60);if(i%25===1)vitals({hr_x10:630,rmssd_ms:47,temp_c100:3342,steps:4180+(i/25|0),battery_pct:81,flags:2})},40)});
+addEventListener('resize',()=>{if(log.length)stored()});
+</script></body></html>

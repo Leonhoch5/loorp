@@ -1,0 +1,713 @@
+{
+ "parts": [
+  {
+   "lcsc": "C1532",
+   "mpn": "0402B223K500NT",
+   "value": "22n",
+   "refs": [
+    "C1"
+   ],
+   "qty": 1,
+   "price": 0.0092,
+   "line": 0.0184,
+   "stock": 518616,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C191023",
+   "mpn": "1N5819WS",
+   "value": "1N5819WS",
+   "refs": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D6"
+   ],
+   "qty": 5,
+   "price": 0.0139,
+   "line": 0.139,
+   "stock": 4286668,
+   "kind": "Basic",
+   "maker": "Guangdong Hottech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C96446",
+   "mpn": "CL10A106MA8NRNC",
+   "value": "10u 25V",
+   "refs": [
+    "C3"
+   ],
+   "qty": 1,
+   "price": 0.0484,
+   "line": 0.0968,
+   "stock": 4819523,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C22399882",
+   "mpn": "BZT52B8V2",
+   "value": "BZT52B8V2",
+   "refs": [
+    "D5"
+   ],
+   "qty": 1,
+   "price": 0.024,
+   "line": 0.048,
+   "stock": 207812,
+   "kind": "Preferred",
+   "maker": "hongjiacheng",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25778",
+   "mpn": "0402WGF3303TCE",
+   "value": "330k",
+   "refs": [
+    "R1"
+   ],
+   "qty": 1,
+   "price": 0.003,
+   "line": 0.006,
+   "stock": 131660,
+   "kind": "Preferred",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25741",
+   "mpn": "0402WGF1003TCE",
+   "value": "100k",
+   "refs": [
+    "R2",
+    "R8",
+    "R15",
+    "R20"
+   ],
+   "qty": 4,
+   "price": 0.0015,
+   "line": 0.012,
+   "stock": 9721665,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C32574",
+   "mpn": "TP4054-42-SOT25R",
+   "value": "TP4054",
+   "refs": [
+    "U2"
+   ],
+   "qty": 1,
+   "price": 0.1323,
+   "line": 0.2646,
+   "stock": 35661,
+   "kind": "Preferred",
+   "maker": "TOPPOWER Nanjing Extension Microelectronics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25792",
+   "mpn": "0402WGF4702TCE",
+   "value": "47k",
+   "refs": [
+    "R3"
+   ],
+   "qty": 1,
+   "price": 0.0026,
+   "line": 0.0052,
+   "stock": 5135462,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25779",
+   "mpn": "0402WGF3302TCE",
+   "value": "33k",
+   "refs": [
+    "R4"
+   ],
+   "qty": 1,
+   "price": 0.0059,
+   "line": 0.0118,
+   "stock": 1088821,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C15525",
+   "mpn": "CL05A106MQ5NUNC",
+   "value": "10u",
+   "refs": [
+    "C4",
+    "C6"
+   ],
+   "qty": 2,
+   "price": 0.0258,
+   "line": 0.1032,
+   "stock": 10769454,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C5446",
+   "mpn": "XC6206P332MR-G",
+   "value": "XC6206P332",
+   "refs": [
+    "U3"
+   ],
+   "qty": 1,
+   "price": 0.1438,
+   "line": 0.2876,
+   "stock": 405951,
+   "kind": "Basic",
+   "maker": "Torex Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C52923",
+   "mpn": "CL05A105KA5NQNC",
+   "value": "1u",
+   "refs": [
+    "C5",
+    "C11"
+   ],
+   "qty": 2,
+   "price": 0.0081,
+   "line": 0.0324,
+   "stock": 7514754,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C26083",
+   "mpn": "0402WGF1004TCE",
+   "value": "1M",
+   "refs": [
+    "R5",
+    "R6"
+   ],
+   "qty": 2,
+   "price": 0.0024,
+   "line": 0.0096,
+   "stock": 2050671,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1525",
+   "mpn": "CL05B104KO5NNNC",
+   "value": "100n",
+   "refs": [
+    "C7",
+    "C8",
+    "C12",
+    "C13",
+    "C14",
+    "C23",
+    "C24",
+    "C30",
+    "C27"
+   ],
+   "qty": 9,
+   "price": 0.0043,
+   "line": 0.0774,
+   "stock": 22560770,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C77540",
+   "mpn": "NRF52832-QFAA-R",
+   "value": "nRF52832-QFAA",
+   "refs": [
+    "U1"
+   ],
+   "qty": 1,
+   "price": 4.0355,
+   "line": 8.071,
+   "stock": 22028,
+   "kind": "Extended",
+   "maker": "Nordic Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1546",
+   "mpn": "0402CG101J500NT",
+   "value": "100p",
+   "refs": [
+    "C9"
+   ],
+   "qty": 1,
+   "price": 0.0031,
+   "line": 0.0062,
+   "stock": 3984949,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C23733",
+   "mpn": "CL05A475MP5NRNC",
+   "value": "4.7u",
+   "refs": [
+    "C15"
+   ],
+   "qty": 1,
+   "price": 0.0168,
+   "line": 0.0336,
+   "stock": 1858838,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C2965582",
+   "mpn": "XL7EL89CKI-111YLC-32M",
+   "value": "32MHz 8pF",
+   "refs": [
+    "Y1"
+   ],
+   "qty": 1,
+   "price": 0.0812,
+   "line": 0.1624,
+   "stock": 440131,
+   "kind": "Extended",
+   "maker": "YXC Crystal Oscillators",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1547",
+   "mpn": "0402CG120J500NT",
+   "value": "12p",
+   "refs": [
+    "C16",
+    "C17"
+   ],
+   "qty": 2,
+   "price": 0.0037,
+   "line": 0.0148,
+   "stock": 1726444,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C32346",
+   "mpn": "Q13FC13500004",
+   "value": "32.768kHz",
+   "refs": [
+    "Y2"
+   ],
+   "qty": 1,
+   "price": 0.1731,
+   "line": 0.3462,
+   "stock": 380576,
+   "kind": "Basic",
+   "maker": "Seiko Epson",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1549",
+   "mpn": "0402CG180J500NT",
+   "value": "18p",
+   "refs": [
+    "C18",
+    "C19"
+   ],
+   "qty": 2,
+   "price": 0.0027,
+   "line": 0.0108,
+   "stock": 914422,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C14033",
+   "mpn": "SDCL1005C3N9STDF",
+   "value": "3.9nH",
+   "refs": [
+    "L1"
+   ],
+   "qty": 1,
+   "price": 0.0046,
+   "line": 0.0092,
+   "stock": 78394,
+   "kind": "Preferred",
+   "maker": "Sunlord",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1550",
+   "mpn": "0402CG1R0C500NT",
+   "value": "1p",
+   "refs": [
+    "C20"
+   ],
+   "qty": 1,
+   "price": 0.0029,
+   "line": 0.0058,
+   "stock": 875371,
+   "kind": "Preferred",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C17168",
+   "mpn": "0402WGF0000TCE",
+   "value": "0R",
+   "refs": [
+    "R7"
+   ],
+   "qty": 1,
+   "price": 0.0011,
+   "line": 0.0022,
+   "stock": 9136350,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C97521",
+   "mpn": "W25Q128JVSIQ",
+   "value": "W25Q128JVSIQ",
+   "refs": [
+    "U4"
+   ],
+   "qty": 1,
+   "price": 2.5734,
+   "line": 5.1468,
+   "stock": 66921,
+   "kind": "Basic",
+   "maker": "Winbond Elec",
+   "by_hand": true
+  },
+  {
+   "lcsc": "C11360",
+   "mpn": "MMA8452QR1",
+   "value": "MMA8452Q",
+   "refs": [
+    "U5"
+   ],
+   "qty": 1,
+   "price": 3.1455,
+   "line": 6.291,
+   "stock": 2326,
+   "kind": "Extended",
+   "maker": "NXP Semicon",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C7420339",
+   "mpn": "BSS138",
+   "value": "BSS138",
+   "refs": [
+    "Q5",
+    "Q4",
+    "Q1",
+    "Q2",
+    "Q3"
+   ],
+   "qty": 5,
+   "price": 0.0266,
+   "line": 0.266,
+   "stock": 126833,
+   "kind": "Preferred",
+   "maker": "hongjiacheng",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25104",
+   "mpn": "0402WGF3300TCE",
+   "value": "330R",
+   "refs": [
+    "R9",
+    "R10"
+   ],
+   "qty": 2,
+   "price": 0.0041,
+   "line": 0.0164,
+   "stock": 1355581,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C2297",
+   "mpn": "KT-0805G",
+   "value": "green",
+   "refs": [
+    "LED6",
+    "LED1",
+    "LED2",
+    "LED3"
+   ],
+   "qty": 4,
+   "price": 0.0164,
+   "line": 0.1312,
+   "stock": 2722958,
+   "kind": "Basic",
+   "maker": "Hubei KENTO Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C2286",
+   "mpn": "KT-0603R",
+   "value": "red",
+   "refs": [
+    "LED7",
+    "LED4"
+   ],
+   "qty": 2,
+   "price": 0.0077,
+   "line": 0.0308,
+   "stock": 7858146,
+   "kind": "Basic",
+   "maker": "Hubei KENTO Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C131196",
+   "mpn": "PD70-01C/TR7",
+   "value": "PD70-01C",
+   "refs": [
+    "PD1",
+    "PD2"
+   ],
+   "qty": 2,
+   "price": 0.2133,
+   "line": 0.8532,
+   "stock": 77538,
+   "kind": "Extended",
+   "maker": "Everlight Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C7377",
+   "mpn": "MCP6002T-I/SN",
+   "value": "MCP6002T-I/SN",
+   "refs": [
+    "U6"
+   ],
+   "qty": 1,
+   "price": 0.3041,
+   "line": 0.6082,
+   "stock": 36043,
+   "kind": "Preferred",
+   "maker": "Microchip Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25767",
+   "mpn": "0402WGF2203TCE",
+   "value": "220k",
+   "refs": [
+    "R11"
+   ],
+   "qty": 1,
+   "price": 0.0018,
+   "line": 0.0036,
+   "stock": 109484,
+   "kind": "Preferred",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1555",
+   "mpn": "0402CG220J500NT",
+   "value": "22p",
+   "refs": [
+    "C25"
+   ],
+   "qty": 1,
+   "price": 0.0026,
+   "line": 0.0052,
+   "stock": 1979984,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25744",
+   "mpn": "0402WGF1002TCE",
+   "value": "10k",
+   "refs": [
+    "R12"
+   ],
+   "qty": 1,
+   "price": 0.0033,
+   "line": 0.0066,
+   "stock": 21489602,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C11702",
+   "mpn": "0402WGF1001TCE",
+   "value": "1k",
+   "refs": [
+    "R13"
+   ],
+   "qty": 1,
+   "price": 0.0036,
+   "line": 0.0072,
+   "stock": 14385321,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C15195",
+   "mpn": "CL05B103KB5NNNC",
+   "value": "10n",
+   "refs": [
+    "C26"
+   ],
+   "qty": 1,
+   "price": 0.0041,
+   "line": 0.0082,
+   "stock": 6322666,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25764",
+   "mpn": "0402WGF2003TCE",
+   "value": "200k",
+   "refs": [
+    "R14"
+   ],
+   "qty": 1,
+   "price": 0.0018,
+   "line": 0.0036,
+   "stock": 2131485,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25794",
+   "mpn": "0402WGF5102TCE",
+   "value": "51k",
+   "refs": [
+    "R16"
+   ],
+   "qty": 1,
+   "price": 0.0019,
+   "line": 0.0038,
+   "stock": 1755834,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25879",
+   "mpn": "0402WGF2201TCE",
+   "value": "2.2k",
+   "refs": [
+    "R17"
+   ],
+   "qty": 1,
+   "price": 0.0011,
+   "line": 0.0022,
+   "stock": 2038473,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C25077",
+   "mpn": "0402WGF100JTCE",
+   "value": "10R",
+   "refs": [
+    "R18",
+    "R19"
+   ],
+   "qty": 2,
+   "price": 0.0013,
+   "line": 0.0052,
+   "stock": 3996873,
+   "kind": "Basic",
+   "maker": "UNI ROYAL Uniroyal Elec",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C965886",
+   "mpn": "XL-1608IRC940",
+   "value": "infrared 940nm",
+   "refs": [
+    "LED5"
+   ],
+   "qty": 1,
+   "price": 0.03,
+   "line": 0.06,
+   "stock": 14560,
+   "kind": "Extended",
+   "maker": "XINGLIGHT",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C59461",
+   "mpn": "CL10A226MQ8NRNC",
+   "value": "22u",
+   "refs": [
+    "C28"
+   ],
+   "qty": 1,
+   "price": 0.0314,
+   "line": 0.0628,
+   "stock": 7271585,
+   "kind": "Basic",
+   "maker": "Samsung Electro Mechanics",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C2128",
+   "mpn": "1N4148WS",
+   "value": "1N4148WS",
+   "refs": [
+    "D7"
+   ],
+   "qty": 1,
+   "price": 0.0151,
+   "line": 0.0302,
+   "stock": 2567411,
+   "kind": "Basic",
+   "maker": "Jiangsu Changjing Electronics Technology Co Ltd",
+   "by_hand": false
+  },
+  {
+   "lcsc": "C1523",
+   "mpn": "0402B102K500NT",
+   "value": "1n",
+   "refs": [
+    "C29"
+   ],
+   "qty": 1,
+   "price": 0.0041,
+   "line": 0.0082,
+   "stock": 3139326,
+   "kind": "Basic",
+   "maker": "FH Guangdong Fenghua Advanced Tech",
+   "by_hand": false
+  }
+ ],
+ "parts_total": 18.18,
+ "extended": 5,
+ "joints": 454
+}

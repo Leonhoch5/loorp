@@ -1,0 +1,9 @@
+__pycache__/
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.elf
+build/
+firmware/tests/t_*
+*.pem
+*.key

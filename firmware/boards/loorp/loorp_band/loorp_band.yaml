@@ -1,0 +1,7 @@
+identifier: loorp_band
+name: loorp wrist band
+type: mcu
+arch: arm
+toolchain: [zephyr]
+ram: 64
+flash: 512

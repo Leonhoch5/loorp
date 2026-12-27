@@ -1,0 +1,2 @@
+config BOARD_LOORP_BAND
+	select SOC_NRF52832_QFAA
