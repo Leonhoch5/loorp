@@ -8,10 +8,15 @@
 |---|---|---|
 | Schematic and board rules, both boards | KiCad 10, ERC and DRC with comparison | 0 errors, 0 open connections, 0 differences |
 | Charging: talk, heat, metal, restarts | `make` in `firmware/tests` | pass |
-| Pulse and variability on made-up signals | same | pass, at most 7 ms off, noisy minutes refused |
+| Pulse and variability on one made-up pulse shape | same | pass, at most 7 ms off. **This is the shape the code was tuned on, so it proves little** |
+| Variability on six pulse shapes with breathing and slow noise | `make shapes` | typically 2 to 6 ms off, worst shape 10 ms with single conditions 20 ms too low |
+| Main program of the band on stand-in parts, 13 cases | `make` | pass |
+| Main program of the pack on simulated registers, 6 cases | `make DEV=...` | pass |
 | Raw log with restarts | same | pass, no page lost |
 | LOOPØ's own core tests | its `test_core.c` on our files | 132,578 checks, 0 failed |
-| App calculations | `node app/test.mjs` | 15 pass |
+| LOOPØ's own health tests | its `test_health.c` on our files | **5 of 148,535 fail**: variability at 100 beats and above, one oxygen reading. LOOPØ's own code passes all |
+| Order files | made again from the boards and compared | equal |
+| App calculations | `node app/test.mjs` | 16 pass |
 | App with a simulated band | `python3 app/test_page.py` | pass |
 | Case with both boards inside | `case/fit_check.py` | 0 collisions |
 | Coils, light amplifier, battery | `sim/` | see reports |
@@ -54,7 +59,7 @@ Thermocouples at: cell, charger chip U2, skin plate, pack coil. A fireproof base
 | Charger really stops | Oscilloscope at VR or current probe | current falls to 0 several times every 0.6 s |
 | Full charge, 25 °C room | Record all four temperatures | cell below 42, skin plate below 41, pack outside below 45 °C. Ends by itself at 4.15 to 4.22 V |
 | The same at 35 °C | Warm box | same limits, or it slows down or stops by itself |
-| Thermistor pulled off | During a charge, skin side not calibrated | goes down to about 21 mA within 20 s |
+| Thermistor pulled off | During a charge, with and without a calibrated skin side | goes down to about 21 mA within 20 s |
 | Heat stop | Hair dryer on the cell, up to 45 °C | stops within 20 s, does not start again by itself for 20 min |
 | Processor stopped | Hold RST of the band on ground | after 60 s the pack is off or gives less than 66 mA |
 | Metal | Coin, key, foil on the pack, 30 min each | pack never "charges", metal below 45 °C |
@@ -95,13 +100,13 @@ Compare with a chest strap that gives beat intervals, for example a Polar H10. A
 | Steps, 500 counted | 450 to 550 |
 | Sleep, one week against a diary | start and end within 30 min |
 
-**If the variability misses its goal, do not show it.** The next step is then more light per reading (`adc_on` in `afe.c`), and after that a ready-made optical chip.
+In simulation the variability misses this goal for some pulse shapes. **If it misses it here, do not show it.** The next step is then more light per reading (`adc_on` in `afe.c`), and after that a ready-made optical chip.
 
 ## 8. Time
 
 | Test | Pass |
 |---|---|
-| Three full battery runs | 9 days or more, below 80 % spread between them explained |
+| Three full battery runs | 8 days or more, below 80 % spread between them explained |
 | 4 weeks of wearing, 2 people | no restart without a reason (app, "Restarts"), no loose strap bar, no skin problem |
 | 500 times pack on and off | still clicks, no crack |
 

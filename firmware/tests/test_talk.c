@@ -62,12 +62,20 @@ int main(void) {
     /* heat: what the charger is told, minute by minute. skin/cell in degrees, true = calibrated */
     struct { const char *n; float skin0, skin1, cell0, cell1; bool tr; int want; } h[] = { /* want: 0 fast to the end, 1 slow, 2 stops */
         {"all normal", 33, 35, 33, 36, true, 0}, {"cell too hot", 33, 36, 33, 44, true, 2}, {"skin side too hot", 35, 42, 33, 38, true, 2}, {"cell frozen", 20, 20, 2, 3, true, 2},
-        {"no thermistor, not calibrated", 23, 25, -999, -999, false, 1}, {"the same, 9 degrees warmer", 23, 32.5f, -999, -999, false, 2}, {"thermistor broken, calibrated", 33, 35, -999, -999, true, 0},
+        {"no thermistor, not calibrated", 23, 25, -999, -999, false, 1}, {"the same, 9 degrees warmer", 23, 32.5f, -999, -999, false, 2}, {"thermistor broken, calibrated", 33, 35, -999, -999, true, 1},
         {"diode reads 10 low, cell hot", 23, 30, 33, 43, false, 2}, {"no thermometer at all", 0, 0, -999, -999, false, 1}};
     for (unsigned k = 0; k < sizeof h / sizeof *h; k++) { talk_band_t b = {0}; int fast = 0, slow = 0, stop = 0;
         for (int i = 0; i < 25 * 600; i++) { float f = i / (25 * 600.f); talk_in_t in = {5000, 3800, 1000, false, (int16_t)(100 * (h[k].skin0 + f * (h[k].skin1 - h[k].skin0))), h[k].tr, h[k].cell0 < -100 ? TALK_NO_CELL : (int16_t)(100 * (h[k].cell0 + f * (h[k].cell1 - h[k].cell0)))};
             int c = talk_band_tick(&b, &in); if (i > 25 * 60) { fast += c == CUR_FAST; slow += c == CUR_SLOW; } stop |= b.word == SAY_STOP; }
         int got = stop ? 2 : fast ? 0 : 1; printf("%-32s %s\n", h[k].n, got == 2 ? "stops" : got ? "slow only" : "fast"); ok(got == h[k].want, h[k].n, 0, 0); }
+    { /* too hot, then the voltage drops out for 5 s: still stopped. After 3 minutes without the pack it may try again */
+        talk_band_t b = {0}; talk_in_t in = {5000, 3800, 1000, false, 3500, true, 4500}; int c = 0, early = 0, late = 0;
+        for (int i = 0; i < 25 * 30; i++) talk_band_tick(&b, &in);
+        in.cell_c100 = 3500; in.rect_mv = 0; for (int i = 0; i < 25 * 5; i++) talk_band_tick(&b, &in);
+        in.rect_mv = 5000; for (int i = 0; i < 25 * 30; i++) { c = talk_band_tick(&b, &in); early += c == CUR_FAST; }
+        in.rect_mv = 0; for (int i = 0; i < 25 * 180; i++) talk_band_tick(&b, &in);
+        in.rect_mv = 5000; for (int i = 0; i < 25 * 30; i++) { c = talk_band_tick(&b, &in); late += c == CUR_FAST; }
+        printf("heat is not forgotten in a dropout: fast for %d ticks after 5 s, %d after 3 min\n", early, late); ok(!early && late > 100, "heat memory", 0, 0); }
     { talk_pack_t p; talk_pack_init(&p); p.state = PK_RUN; p.duty = 300; talk_pack_hot(&p); ok(p.duty == 0 && p.state == PK_FAULT, "pack too hot", 0, 0); }
     printf(bad ? "talk: %d FAILED\n" : "band and pack: pass\n", bad); return bad != 0;
 }

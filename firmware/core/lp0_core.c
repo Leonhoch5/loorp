@@ -9,22 +9,32 @@ void lp0_ppg_init(lp0_ppg_t *p) {
 static float at(const lp0_ppg_t *p, int i) {
     return p->win[(p->head + i) % LP0_PPG_WIN];
 }
+/* height of a peak between the lags: at 200 beats a minute the true lag, 7.5, falls right between two of them */
+static float top(const float *r, int l) {
+    float d = r[l - 1] - 2 * r[l] + r[l + 1], off = fabsf(d) > 1e-6f ? 0.5f * (r[l - 1] - r[l + 1]) / d : 0;
+    return r[l] - 0.25f * (r[l - 1] - r[l + 1]) * off;
+}
+#define RATE_HALF 12 /* samples to each side: 1 s together */
 static void ppg_rate(lp0_ppg_t *p) {
     if (p->n < LP0_PPG_WIN) {
         p->conf = 0;
         return;
     }
-    /* loorp: the window in one piece and without its mean, and running sums of the squares. The first version asked for every
-     * value through a division and added the same squares again for each lag: about five times the work for the same numbers */
+    /* loorp: the window in one piece, less its own mean over 1 s around each value, and running sums of the squares.
+     * The 1 s mean takes breathing out (0.15 to 0.35 Hz). LOOPØ's filter lets half of it through, and with a breath as high as half a
+     * pulse no pulse below 50 beats a minute was found at all. The sums save about four fifths of the work */
     static float x[LP0_PPG_WIN], e[LP0_PPG_WIN + 1];
-    float mean = 0;
-    for (int i = 0; i < LP0_PPG_WIN; i++)
-        mean += x[i] = at(p, i);
-    mean /= LP0_PPG_WIN;
+    float run = 0;
+    int lo = 0, hi = 0;
     for (int i = 0; i < LP0_PPG_WIN; i++) {
-        x[i] -= mean;
-        e[i + 1] = e[i] + x[i] * x[i];
+        while (hi < LP0_PPG_WIN && hi <= i + RATE_HALF)
+            run += at(p, hi++);
+        while (lo < i - RATE_HALF)
+            run -= at(p, lo++);
+        x[i] = at(p, i) - run / (float)(hi - lo);
     }
+    for (int i = 0; i < LP0_PPG_WIN; i++)
+        e[i + 1] = e[i] + x[i] * x[i];
     float r[56];
     float best = 0;
     int bl = 0; /* lags 7..52 = 214..29 bpm */
@@ -49,7 +59,7 @@ static void ppg_rate(lp0_ppg_t *p) {
     }
     /* The first strong peak is the beat; later ones are whole multiples of it. */
     for (int l = 7; l < bl; l++)
-        if (r[l] > r[l - 1] && r[l] >= r[l + 1] && r[l] > 0.85f * best) {
+        if (r[l] > r[l - 1] && r[l] >= r[l + 1] && top(r, l) > 0.85f * top(r, bl)) {
             bl = l;
             break;
         }

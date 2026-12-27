@@ -136,7 +136,7 @@ int main(void) {
     static talk_pack_t p;
     talk_pack_init(&p);
     uint32_t next = ms / 5 * 5, cell = 3800, loaded = 3800, show = 3000, held = 0;
-    bool usb = false, fill = true;
+    bool usb = false, fill = true, fresh = false;
     int warm = 250;
     for (;;) {
         bool still = p.state == PK_REST || p.state == PK_FULL || p.state == PK_BLOCK || p.state == PK_EMPTY;
@@ -146,6 +146,7 @@ int main(void) {
             IWDG->KR = 0xAAAA;
             talk_pack_slept(&p, 995);
             next = ms / 5 * 5; /* the round numbers below count on steps of 5 */
+            fresh = true;
         }
         /* 5 ms of coil current. 16 bits of sum are plenty */
         uint32_t sum = 0, n = 0;
@@ -157,7 +158,8 @@ int main(void) {
         }
         next += 5;
         float ma = n ? (float)sum / (float)n * (float)vdd / 4095.0f / 0.5f : 0;
-        if (next % 100 == 0) {
+        if (next % 100 == 0 || fresh) { /* also after every nap: awake it is only for 5 ms then */
+            fresh = false;
             vdd = (uint16_t)(3300u * *(const uint16_t *)0x1FFFF7BAu / adc(17)); /* factory value of the reference */
             uint32_t c = mv(1) * 2;
             if (!p.duty) /* the lights go by the cell at rest */

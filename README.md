@@ -4,7 +4,7 @@ A cheap, WHOOP-style wrist band without a screen. It is worn all day, measures p
 
 ![loorp with its pack](docs/images/band_with_pack.png)
 
-**Version 0.2, an untested prototype.** Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
+**Version 0.2.1, an untested prototype.** Do not use the files of the first 0.2: its band could restart every few seconds. Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
 
 ## What it costs
 
@@ -25,7 +25,7 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 
 ## Reports of version 0.2
 
-[Audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
+[Review of our own work](docs/v0.2/REVIEW.md), [audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
 
 ## What it can do
 
@@ -34,7 +34,7 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 | Pod | 39 x 25 x 10.0 mm, 48 mm with the strap bars | 34.7 x 24 x 10.6 mm |
 | Screen | none | none |
 | Charging | pack slides on while you wear it, wireless | pack slides on while you wear it |
-| Battery | 9 to 20 days, calculated. Plan with 9 | 14 days, stated by the maker |
+| Battery | 8 to 20 days, calculated. Plan with 8 | 14 days, stated by the maker |
 | Pulse, variability, sleep, steps | yes, unproven. Unclear readings are left out | yes |
 | Skin temperature | trend only | yes |
 | Recovery | compared with your own nights, with reasons, not validated | score |

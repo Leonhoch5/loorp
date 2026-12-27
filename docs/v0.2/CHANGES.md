@@ -1,6 +1,6 @@
 # Every changed file, V0.1 to V0.2
 
-V0.1 is the branch `main`, commit `ef355ec`. V0.2 is the branch `v0.2`. Nothing in V0.2 has run on real hardware. "Tested" means: by a program on a computer.
+V0.1 is the branch `main`, commit `ef355ec`. V0.2 is the branch `v0.2`. Nothing in V0.2 has run on real hardware. Changes of the review are at the end. "Tested" means: by a program on a computer.
 
 ## Hardware
 
@@ -20,7 +20,7 @@ V0.1 is the branch `main`, commit `ef355ec`. V0.2 is the branch `v0.2`. Nothing 
 |---|---|---|---|
 | `firmware/core/loorp_talk.c`, `.h` | New heat rules: cell, skin, rise since the start, slow without a trusted thermometer (S1). Pack stops when hot (S2) and after 8 h | `test_talk.c`, 9 heat cases | real heat |
 | `firmware/core/lp0_health.c`, `.h` | Noise is measured, its share taken out, bad minutes refused (Q1). Beats around a movement are dropped (N2) | `test_hrv.c` | real light, real pulse shapes |
-| `firmware/core/lp0_core.c`, `.h` | Pulse search about five times less work (F1). Command DIAG and flag NO_CLOCK (A3, F4) | same results as before in 12,000 s; LOOPØ's 132,578 checks | |
+| `firmware/core/lp0_core.c`, `.h` | Pulse search about five times less work (F1). Command DIAG and flag NO_CLOCK (A3, F4) | LOOPØ's 132,578 checks | real light |
 | `firmware/band/src/afe.c` | Thermistor, no lost samples (Q2), sign of life (F6) | compiled | on a board |
 | `firmware/band/src/imu.c` | Notices a dead motion sensor, starts it again (Q3, F3), asks for taps less often (F7) | compiled | on a board |
 | `firmware/band/src/main.c` | No variability without motion data (Q3), mean confidence (Q5), clock and alarm survive (F4), light tries again after a fault (F5), watchdog watches both threads (F6), self-calibration, DIAG, no raw signals off the arm (N3) | compiled | on a board |
@@ -59,3 +59,23 @@ No file in `case/` was changed. The new boards were put into the case by `fit_ch
 | `docs/v0.2/*` | Audit, battery, cost, tests, limits, protocol, iPhone, this list |
 | `docs/images/*` | New boards and new app |
 | `sim/battery.py` | New: the battery budget |
+
+## Changes of the review, 0.2.0 to 0.2.1
+
+Reasons and proofs: [REVIEW.md](REVIEW.md). Boards, order files and case were not changed.
+
+| File | What |
+|---|---|
+| `firmware/band/src/main.c` | Watchdog arithmetic (R1), clock after an empty cell (R3), noise "not known" (R5) |
+| `firmware/core/lp0_core.c` | Breathing is taken out before the pulse search (R2) |
+| `firmware/core/lp0_health.c` | Noise "not known" (R5) |
+| `firmware/core/loorp_talk.c`, `.h` | Heat is remembered (R6), 8 h really end it (R7), fast only with a thermistor (R8) |
+| `firmware/pack/src/main.c` | Measures at once after a nap (R9) |
+| `firmware/band/src/afe.c` | Shorter look for the pack, larger stack for the light thread |
+| `firmware/band/VERSION` | 0.2.1 |
+| `firmware/ready-to-flash/*` | All four built again from this source |
+| `app/loorp_data.js`, `loorp_page.html`, `loorp.html` | R5, R10, R11 |
+| `firmware/tests/test_main.c`, `test_pack.c`, `host/`, `host_pack/`, `study_shapes.c`, `Makefile` | New tests |
+| `firmware/tests/test_talk.c`, `app/test.mjs`, `app/test_page.py` | More cases |
+| `sim/battery.py` | One consumer was missing |
+| `README.md`, `docs/` | Claims corrected |

@@ -35,6 +35,7 @@ with sync_playwright() as p:
     g.click('#connect'); g.wait_for_function("document.querySelector('#connect').textContent==='Connect band'"); g.evaluate('SIM.diag=false'); g.click('#connect'); g.wait_for_selector('dialog[open]'); ok('New band' in g.inner_text('dialog'),'a LOOPØ or older band without serial number still works'); g.click('dialog button[value=cancel]'); g.wait_for_timeout(200); g.click('#connect')
     g.click('nav [data-t=people]'); g.click('#demo'); g.wait_for_function("document.querySelector('#who').selectedOptions[0]?.textContent==='Demo'"); g.wait_for_selector('.part'); t=g.inner_text('#view'); ok('Below your usual' in t and 'invented' in t,'made-up data: verdict with reasons, marked as made up')
     ok(g.evaluate('document.documentElement.scrollWidth')<=412,'fits a phone')
+    k=g.evaluate('SIM.opens'); g.click('#connect'); g.wait_for_timeout(300); ok('do not mix' in say() and g.evaluate('SIM.opens')==k,'a real band is never given to the made-up person')
     if PIC: g.screenshot(path=PIC+'/app.png',full_page=True); g.click('nav [data-t=trends]'); g.wait_for_selector('h2:text("Temperature inside")'); g.screenshot(path=PIC+'/app_trends.png',full_page=True); g.emulate_media(color_scheme='dark'); g.click('nav [data-t=workouts]'); g.wait_for_selector('#health'); g.screenshot(path=PIC+'/app_dark.png'); g.emulate_media(color_scheme='light')
     g.click('nav [data-t=people]')
     with g.expect_download() as d: g.click('section:has(h2:text-is("Anna")) [data-a=json]')

@@ -73,7 +73,8 @@ static void beat(lp0_hrv_t *h, float t) { /* t in samples, exact to a part of on
     h->have_last = true;
 }
 static void hrv_minute(lp0_hrv_t *h) {
-    h->hr = h->rmssd = h->sdnn = h->pnn50 = h->noise = 0;
+    h->hr = h->rmssd = h->sdnn = h->pnn50 = 0;
+    h->noise = 1; /* not known */
     h->beats = h->good_pct = 0;
     int n = h->rr_n, good = 0;
     float rate = h->rate_n ? h->rate_sum / (float)h->rate_n : 0;

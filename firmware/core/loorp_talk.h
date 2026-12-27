@@ -13,6 +13,7 @@ typedef struct {
     uint8_t cur, thin; /* what the charger was told last; ticks in a row with little current */
     bool gentle, full, stop_heat; /* stop_heat: too hot, too cold or warmed up too much. Stays until the pack is off */
     int16_t coolest; /* lowest skin side reading since the band lies on the pack */
+    uint16_t away;   /* ticks without the pack. Heat is only forgotten after two minutes of them */
     uint16_t high;  /* rectified volts between the dips, mV */
     uint32_t since; /* ticks on the pack */
 } talk_band_t;

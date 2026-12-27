@@ -1,7 +1,7 @@
 """Battery life of the band, part by part. Everything here is calculated. Currents are typical values from data sheets where marked D,
 times come from the firmware (C) or are assumptions (A). Nothing was measured. Run: python3 sim/battery.py"""
-CPU=7.4      # mA  D  nRF52832 running from flash, linear regulator, 3 V
-TX,RX=16.6,11.7 # mA D radio at +4 dBm and receiving, linear regulator
+CPU=7.4      # mA  D  nRF52832 running from flash, linear regulator, 3 V. Checked again on 27 Dec 2026 in Nordic's product specification
+TX,RX=16.6,11.7 # mA D radio at +4 dBm and receiving, linear regulator. The same
 def light(hz=25,level=3,adc_us=45):
     """pulse light: op-amp awake, LED, busy waits. level 1..7 = 7 mA each"""
     on=60+adc_us; busy=2*adc_us+on+40+30
@@ -10,7 +10,8 @@ def band(hz=25,level=3,raw=True,linked=False,vibr=5,extra=0,worn=.95,old=False):
     p={k:v*(worn+(1-worn)*40/340) for k,v in light(hz,level).items()}
     p['processor, filters']=CPU*70e-6*hz*1e3                    # A about 4500 cycles a sample
     p['processor, pulse search']=CPU*(5.1e-3 if old else 1.2e-3)*1e3     # C cycles counted from the compiled loop, once a second
-    p['motion bus']=.9*(.36e-3*25+(.15e-3*(25 if old else 5)))*1e3
+    p['looking for the pack']=(CPU+.7)*(8*42e-6 if old else 8*12e-6)*5*1e3 # C missing in the first version of this table
+    p['motion bus']=.9*(.36e-3*25+(.15e-3*(25 if old else 5)))*1e3 # A
     p['motion sensor']=24.                                       # D 50 Hz, normal
     p['memory, minutes']=.4
     if raw: p['memory, raw signals']=(20*16*.6e-3/15.5+20*(.36 if old else .12)/124)*1e3+CPU*12e-3/15.5*1e3  # D 0.6 ms a page of 256, 120 ms for 32 KB

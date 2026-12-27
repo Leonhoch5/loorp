@@ -25,14 +25,14 @@ Since July 2026 the EU charges €3 duty for each customs number in a parcel, an
 | | A: you solder the pack | B: JLCPCB solders everything |
 |---|---|---|
 | JLCPCB | $48 | $77 |
-| Spare parts JLCPCB adds | $1 | $2 |
+| Spare parts JLCPCB adds | $1 to 3 (A) | $2 to 6 (A) |
 | Shipping | $10 (A) | $10 (A) |
 | Loose electronic parts from China | $10 | none |
 | Their shipping and duty, 5 numbers | $36 (A) | none |
 | Duty and handling for the boards | $6 (A) | $6 (A) |
 | VAT 19 % | about $20 | about $18 |
 | Cells, motor, strap and so on for two | $39 | $39 |
-| **Together, for two devices** | **about $170** | **about $152** |
+| **Together, for two devices** | **about $170** | **about $155** |
 
 **B is probably cheaper in total and much easier, although it breaks the $50 limit at JLCPCB.** Or keep A and buy the pack parts in a shop inside the EU, where the duty does not apply. Look at the real numbers in the cart before you decide: shipping and the number of customs lines are assumptions.
 
@@ -56,7 +56,7 @@ Not in there: a motion sensor that is still made, approvals (radio, battery tran
 | Idea | Saves | Loses |
 |---|---|---|
 | Leave out the infrared LED | $3.13 an order | blood oxygen, which is only a rough guess anyway |
-| Smaller memory chip | nothing: the 16 MB one is the only one without the $3.07 fee | |
+| Smaller memory chip | nothing: the 16 MB one is the only one found without the $3.07 fee | |
 | One cell size for band and pack | about $1 | pack fills the band only 0.4 times |
 | No pack, charge by wire | about $15 a device | the main idea of the project |
 

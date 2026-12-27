@@ -145,7 +145,7 @@ static int do_diag(lp0_dev_t *d, uint8_t *o) {
     const uint32_t id[2] = {NRF_FICR->DEVICEID[0], NRF_FICR->DEVICEID[1]};
     int16_t skin = INT16_MIN, cell = afe_cell_temp();
     afe_temp(&skin);
-    uint16_t v[5] = {afe_cell_mv(), afe_rect_mv(), (uint16_t)skin, (uint16_t)cell, (uint16_t)lroundf(MIN(hrv.noise, 1.0f) * 1000)};
+    uint16_t v[5] = {afe_cell_mv(), afe_rect_mv(), (uint16_t)skin, (uint16_t)cell, (uint16_t)(hrv.noise > 0 ? lroundf(MIN(hrv.noise, 1.0f) * 1000) : 1000) /* 1000 = not known */};
     o[0] = 1; /* version of this layout */
     memcpy(o + 1, id, 8);
     memcpy(o + 9, &keep.cause, 4);
@@ -372,6 +372,8 @@ int main(void) {
                 bt_disable();
                 while (!power_charging()) {
                     k_sleep(K_SECONDS(2));
+                    keep.unix_s = clock_s(); /* this can take days, and the clock must be right afterwards */
+                    keep_save();
                     if (ch >= 0) {
                         wdt_feed(wdt, ch);
                     }
@@ -439,7 +441,7 @@ int main(void) {
         }
         lp0_log_pump(&band, 8); /* as many as ble_room lets through: a day of minutes in about 7 s */
         update_tick(now, ble_paired());
-        if (ch >= 0 && now - afe_alive_at() < 3000) { /* the light thread also does the talking with the pack */
+        if (ch >= 0 && (int32_t)(now - afe_alive_at()) < 3000) { /* the light thread also does the talking with the pack. Signed: it can have run after `now` was read */
             wdt_feed(wdt, ch);
         }
         k_mutex_unlock(&lock);

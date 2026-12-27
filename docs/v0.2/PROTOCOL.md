@@ -24,7 +24,7 @@ An app that does not know command 65 never sends it. An app that asks an older b
 | 16 | u16 | charging voltage, mV |
 | 18 | i16 | skin side, degrees x 100, -32768 = unknown |
 | 20 | i16 | cell, degrees x 100, -32768 = no thermistor |
-| 22 | u16 | noise of the light against the pulse, x 1000, from the last minute |
+| 22 | u16 | noise of the light against the pulse, x 1000, from the last minute. 1000 = not known |
 | 24 | u8 | brightness of the green light, 1 to 7 |
 | 25 | u8 | bits: 1 motion sensor, 2 light, 4 minute log, 8 raw log, 16 thermistor, 32 skin side calibrated, 64 charging stopped by temperature |
 | 26 | u8 | share of usable beats in the last minute, per cent |

@@ -42,7 +42,7 @@ The band calibrates its skin temperature by itself after 30 minutes on a table, 
 
 ## Buttons and lights
 
-- Press the pack's button: it shows its charge with 1 to 4 lights and looks for the band.
+- Press the pack's button: it shows its charge with 1 to 4 lights and looks for the band. Press it too if you switched the pack on with the band already on it.
 - One running light: the band is charging. A light blinking fast: pack empty or fault.
 - The pack stops when the band is nearly full and looks again after 20 minutes.
 - Double tap on the band stops the alarm.
@@ -52,10 +52,11 @@ The band calibrates its skin temperature by itself after 30 minutes on a table, 
 ## Safety
 
 - Charging the band stops when its cell is above 42 or below 5 °C, the skin side above 41 °C, or when it has warmed up by more than 8 °C. Without a thermistor it stays slow.
-- The pack stops at 50 °C on its own board, after 8 hours, and when the band falls silent. It does not fill its own cell above 40 or below 5 °C.
+- The pack stops at 50 °C on its own board, when the band falls silent, and after 8 hours. After 8 hours it stays off until you take the band off or press the button. It does not fill its own cell above 40 or below 5 °C.
 - These limits were tested in simulation only. **The pack is not safe for use on the wrist until tests 4 and 5 have passed.**
 - If the band's processor is not running, its charger still takes 21 mA. The pack ends that after 10 minutes at most.
 - Do not use a cell that is swollen, dented or was shorted. Keep metal off the pack.
+- Do not charge in bed or under a blanket.
 - Not for swimming. Not for health decisions. Not for children.
 
 ## Known limits

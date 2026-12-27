@@ -20,6 +20,10 @@ export function toMinutes(records) {
   return out.map(({ up, ...m }) => m);
 }
 
+/** Two bands on one person, or a clock that was set back: the same time only counts once. In v sorted by t. The clearer minute stays. */
+export function oncePerMinute(v) {
+  const out = []; for (const m of v) { const a = out.at(-1); if (!a || m.t - a.t >= 45) out.push(m); else if (m.b !== a.b ? m.conf > a.conf : m.i > a.i) out[out.length - 1] = m; } return out;
+}
 /** What one minute is worth: clear, weak, moving (no clear pulse because of movement), off, charging. */
 export function kind(m) {
   if (m.flags & F.CHARGING) return 'charging';

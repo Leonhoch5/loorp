@@ -177,7 +177,7 @@ static void work(void *a, void *b, void *c) {
         if (light || slow)
             gpio_pin_set_dt(&pwr, 0);
         if (look) /* five times a second is enough to notice the pack */
-            atomic_set(&rect_mv, (atomic_val_t)((uint32_t)adc(AIN_RECT, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_40US) * 3000u / FULL * 43 / 10)); /* 330k and 100k */
+            atomic_set(&rect_mv, (atomic_val_t)((uint32_t)adc(AIN_RECT, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_10US) * 3000u / FULL * 43 / 10)); /* 330k and 100k: 77k, 10 us will do. 40 us cost 10 uA on average */
         uint16_t prog = power_charging() ? (uint16_t)((uint32_t)adc(AIN_PROG, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_40US) * 3000u / FULL) : 0;
         if (light || slow || look)
             adc_on(false);
@@ -186,7 +186,7 @@ static void work(void *a, void *b, void *c) {
         power_talk((uint16_t)atomic_get(&rect_mv), prog, t, afe_cell_temp());
     }
 }
-static K_THREAD_STACK_DEFINE(stack, 1024);
+static K_THREAD_STACK_DEFINE(stack, 1536);
 static struct k_thread thread;
 int afe_init(void) {
     int e = gpio_pin_configure_dt(&pwr, GPIO_OUTPUT_INACTIVE);
