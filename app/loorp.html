@@ -1,32 +1,23 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>loorp</title>
 <style>
-:root{--bg:#101215;--card:#191c21;--ink:#eef0f2;--dim:#98a0aa;--line:#2a2f36;--go:#5fd38d;--hot:#ff7a66;--cool:#7cb7ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}header{display:flex;align-items:center;gap:12px;margin-bottom:18px}h1{font-size:22px;margin:0;letter-spacing:.02em}
-#state{color:var(--dim);font-size:14px;margin-left:auto;text-align:right}button{font:inherit;color:var(--ink);background:#242931;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--cool);outline-offset:2px}button.main{background:var(--go);color:#08140d;border:0;font-weight:600}button:disabled{opacity:.45;cursor:default}
-section{background:var(--card);border-radius:16px;padding:16px;margin-top:12px}h2{font-size:14px;font-weight:600;color:var(--dim);margin:0 0 10px}
-.hr{display:flex;align-items:baseline;gap:10px}.hr b{font-size:72px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}.hr span{color:var(--dim)}
-canvas{width:100%;height:120px;display:block;margin-top:10px}#day{height:170px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.t{background:#20242a;border-radius:12px;padding:12px}.t b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.t span{color:var(--dim);font-size:13px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}input{font:inherit;color:var(--ink);background:#20242a;border:1px solid var(--line);border-radius:10px;padding:9px 10px}p.n{color:var(--dim);font-size:14px;margin:10px 0 0}
-#msg{min-height:1.4em;color:var(--cool);font-size:14px;margin-top:12px}
+:root{color-scheme:light;--bg:#f2f4f3;--card:#fff;--in:#eef1f0;--ink:#15201c;--dim:#5b6762;--line:#d9dfdc;--go:#0f7a4a;--on:#fff;--pulse:#c2452d;--band:#dfeae4;--clear:#2f9a66;--weak:#c9a227;--moving:#d9824a;--off:#c3cbc7;--charging:#5b8fd6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1312;--card:#181e1c;--in:#212927;--ink:#ecf1ef;--dim:#9aa7a2;--line:#2c3633;--go:#54d08d;--on:#06140d;--pulse:#ff8a70;--band:#22352c;--clear:#4cc185;--weak:#d8b440;--moving:#e08d55;--off:#46514d;--charging:#6ea3ec}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px;margin:0 auto 0 0}h2{font-size:17px;margin:0 0 8px;font-weight:600}h3{font-size:15px;margin:16px 0 6px;font-weight:600}
+button,select,input{font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}button{cursor:pointer}button.main{background:var(--go);color:var(--on);border-color:transparent;font-weight:600}button.bad{color:var(--pulse)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}nav{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim)}nav button[aria-selected=true]{color:var(--ink);border-color:var(--go);font-weight:600}
+section{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dim{color:var(--dim);font-size:14px}p{margin:6px 0}#say{min-height:1.5em;margin:0 0 8px}
+.big{font-size:30px;font-weight:600;line-height:1.2}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.grid b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.grid span{color:var(--dim);font-size:14px}
+.part{padding:10px 0;border-top:1px solid var(--line)}.part div{display:flex;justify-content:space-between;gap:8px}.part svg{display:block;margin-top:4px}svg{width:100%;height:auto;display:block}svg text{fill:var(--dim);font:12px system-ui,sans-serif}
+.strip{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--in);gap:1px}.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim);margin-top:6px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.note{border-left:3px solid var(--weak);padding-left:10px}dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:20px}dialog::backdrop{background:#0008}dialog .row{margin-top:14px}label{display:block;font-size:14px;color:var(--dim)}label input,label select{display:block;width:100%;color:var(--ink);font-size:16px;margin:4px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 </style></head><body><main>
-<header><h1>loorp</h1><div id="state">not connected</div></header>
-<div class="row"><button class="main" id="connect">Connect the band</button><button id="demo">Show made-up data</button></div>
-<div id="msg" role="status"></div>
-<section><h2>Pulse</h2><div class="hr"><b id="bpm">--</b><span id="bpmn">beats a minute</span></div><canvas id="wave" aria-label="Live pulse wave"></canvas></section>
-<section><div class="grid">
-<div class="t"><b id="hrv">--</b><span>variability, RMSSD ms</span></div><div class="t"><b id="temp">--</b><span>skin temperature</span></div>
-<div class="t"><b id="steps">--</b><span>steps since start</span></div><div class="t"><b id="bat">--</b><span id="batn">battery</span></div><div class="t"><b id="ox">--</b><span id="oxn">oxygen, rough estimate</span></div></div></section>
-<section><h2>Stored on the band</h2><div class="row"><button id="sync">Fetch minutes</button><button id="csv" disabled>Save as CSV</button><button id="raw">Fetch raw signals</button></div>
-<canvas id="day" aria-label="Pulse over the stored time"></canvas><p class="n" id="night"></p></section>
-<section><h2>Do something</h2><div class="row"><button id="buzz">Buzz</button><button id="spo2">Measure oxygen, 35 s</button><label>Wake me <input type="time" id="alarm" value="07:00"></label><button id="setalarm">Set</button><button id="noalarm">No alarm</button></div>
-<div class="row" style="margin-top:10px"><label>The band is at <input type="number" id="cal" step="0.1" style="width:90px" placeholder="22.0"> °C</label><button id="setcal">Calibrate</button></div>
-<p class="n">Calibrate once: leave the band off the wrist beside a thermometer for half an hour, then enter the reading. For research and curiosity, not a medical device. Nothing leaves this page.</p></section>
-</main><script type="module">
-// ---- LOOPØ JavaScript SDK by Het Bhavsar, Apache-2.0, joined into one file for loorp ----
+<header><h1>loorp</h1><select id="who" aria-label="Person"></select><button id="connect" class="main">Connect band</button></header>
+<nav role="tablist"></nav><p id="say" role="status" class="dim"></p><div id="view"></div></main><dialog id="dlg"></dialog>
+<script type="module">
+// ---- LOOPØ JavaScript SDK by Het Bhavsar, Apache-2.0, unchanged, joined into one file
 // Generated from protocol/protocol.json. Do not edit.
 const VERSION=7, MAX_PAYLOAD=236, REPLY=128;
 const UUID={"service": "4c500001-6c6f-6f70-3063-6f6d6d6f6e31", "command": "4c500002-6c6f-6f70-3063-6f6d6d6f6e31", "event": "4c500003-6c6f-6f70-3063-6f6d6d6f6e31"};
@@ -238,68 +229,289 @@ class WebBluetoothTransport {
   close() { this.device?.gatt.disconnect(); }
 }
 
-// Three daily scores, 0 to 100. Same formulas as the Python SDK. Weights are our own choice and untested.
-const clip = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-const spread = (v, floor) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return [m, Math.max(floor, Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / v.length))]; };
-function ready(hrv, hrvNights, rest, restNights, asleep, need) {
-  if (hrvNights.length < 7 || restNights.length < 7 || Math.min(...hrvNights) <= 0 || hrv <= 0) return null;
-  const [m, s] = spread(hrvNights.map(Math.log), 0.08), [r, q] = spread(restNights, 1.5);
-  const parts = { start: 60, variability: 14 * clip((Math.log(hrv) - m) / s, -2, 2), restingHeart: -8 * clip((rest - r) / q, -2, 2), sleep: 40 * (Math.min(1, asleep / need) - 0.9) };
-  return { score: Math.round(clip(Object.values(parts).reduce((a, b) => a + b), 0, 100)), parts };
-}
-function zones(bpm, max) { const z = [0, 0, 0, 0, 0]; for (const b of bpm) if (b >= 0.5 * max) z[Math.min(4, Math.floor((b / max - 0.5) * 10 + 1e-9))]++; return z; }
-const effort = (z) => Math.round(100 * (1 - Math.exp(-z.reduce((a, m, i) => a + (i + 1) * m, 0) / 180)));
-const sleep = (asleep, need, inBed) => inBed ? Math.round(80 * Math.min(1, asleep / need) + 20 * Math.min(1, asleep / inBed)) : null;
-/** Splits a log where the time does not go on: the band has started again, or its clock was set back. How the parts lie to each other is not known. */
-function stretches(rec) { const out = []; for (const r of rec) { if (!out.length || r.time < out.at(-1).at(-1).time) out.push([]); out.at(-1).push(r); } return out; }
-/** The longest sleep in the minute log (records from sync, oldest first), or null below one hour. Same rules as night() in the Python SDK:
- * the 5 still minutes before the flag are added back, pauses under an hour belong to the night, lying still but awake counts as asleep.
- * A night never reaches over a restart of the band, see stretches(). A start below 1700000000 is seconds since the band started: nobody had told it the time. */
-function night(records, flag = 64, delay = 5, gap = 60) {
-  const nights = [];
-  for (const rec of stretches(records)) {
-    const keep = new Set(); let last = null;
-    rec.forEach((r, i) => { if (r.flags & flag) for (let k = i; k >= 0 && r.time - rec[k].time <= 60 * delay + 30; k--) keep.add(k); });
-    for (const i of [...keep].sort((a, b) => a - b)) { if (last === null || rec[i].time - last > 60 * gap) nights.push([]); nights.at(-1).push(rec[i]); last = rec[i].time; }
+
+// ---- loorp_data.js
+// loorp: everything that is calculated or decided, without a page or a database, so that it can be tested (node app/test.mjs).
+// Times are unix seconds. A minute is {i, t, hr, hrv, temp, steps, conf, flags, tq}; hr in beats, hrv in ms, temp in degrees, 0 or null = not known.
+const F = { CHARGING: 1, WORN: 2, MOVING: 4, SIMULATED: 8, FAULT: 16, NOT_CHARGING: 32, ASLEEP: 64, NO_CLOCK: 128 };
+const REAL_TIME = 1700000000;
+const med = (v) => { const s = [...v].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const median = med;
+
+/** Records from the band to minutes. Minutes from before the band knew the time get one when the count goes on without a break (tq 'repaired'), otherwise t is null. */
+function toMinutes(records) {
+  const out = records.map((r) => {
+    const known = !(r.flags & F.NO_CLOCK) && r.time > REAL_TIME;
+    return { i: r.index, t: known ? r.time : null, up: known ? null : r.time, hr: r.hr_x10 ? r.hr_x10 / 10 : 0, hrv: r.rmssd_ms, temp: r.temp_c100 ? r.temp_c100 / 100 : null, steps: r.steps, conf: r.confidence, flags: r.flags & 127, tq: known ? 'ok' : 'unknown' };
+  });
+  for (let k = out.length - 2; k >= 0; k--) {
+    const a = out[k], b = out[k + 1];
+    if (a.t !== null || b.t === null || b.i !== a.i + 1) continue;
+    if (b.up !== null && !(b.up - a.up >= 50 && b.up - a.up <= 70)) continue; // the band has started again in between
+    a.t = b.t - 60; a.tq = 'repaired';
   }
-  const n = nights.reduce((a, b) => (b.length > a.length ? b : a), []);
-  if (n.length < 60) return null;
-  const hrv = n.map((r) => r.rmssd_ms).filter(Boolean).sort((a, b) => a - b), low = [];
-  for (let k = 4; k < n.length; k++) { const q = n.slice(k - 4, k + 1); if (q.every((r) => r.hr_x10) && q[4].time - q[0].time < 330) low.push(q.reduce((a, r) => a + r.hr_x10, 0) / 50); }
-  return { start: n[0].time, end: n.at(-1).time + 60, asleepMin: n.length, inBedMin: Math.round((n.at(-1).time - n[0].time) / 60) + 1,
-    hrvMs: hrv.length ? hrv[hrv.length >> 1] : null, restBpm: low.length ? Math.round(Math.min(...low) * 10) / 10 : null };
+  return out.map(({ up, ...m }) => m);
 }
 
-// ---- loorp page ----
-const $=(i)=>document.getElementById(i),say=(t)=>{$('msg').textContent=t};let band=null,wave=[],log=[],timer=null;
-const stamp=(s)=>new Date(s*1000);
-function plot(c,pts,col,opt={}){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.clearRect(0,0,w,h);if(pts.length<2)return;
- const xs=pts.map(p=>p[0]),ys=pts.filter(p=>p[1]!=null).map(p=>p[1]);if(!ys.length)return;const x0=xs[0],x1=xs.at(-1),pad=opt.axis?26:4;let lo=Math.min(...ys),hi=Math.max(...ys);if(opt.min){lo=Math.min(lo,opt.min);hi=Math.max(hi,opt.max)}if(hi-lo<1e-6)hi=lo+1;
- const X=x=>pad+(x-x0)/(x1-x0||1)*(w-pad-4),Y=y=>h-(opt.axis?20:4)-(y-lo)/(hi-lo)*(h-(opt.axis?28:8));
- if(opt.axis){g.fillStyle='#98a0aa';g.font='12px system-ui';g.strokeStyle='#2a2f36';for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20){g.beginPath();g.moveTo(pad,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(v,0,Y(v)+4)}
-  const n=Math.min(6,Math.floor(w/90));for(let i=0;i<n;i++){const t=x0+(x1-x0)*i/n;g.fillText(stamp(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),X(t),h-4)}}
- g.strokeStyle=col;g.lineWidth=1.8;g.lineJoin='round';g.beginPath();let up=true;for(const[x,y]of pts){if(y==null){up=true;continue}up?g.moveTo(X(x),Y(y)):g.lineTo(X(x),Y(y));up=false}g.stroke()}
-function vitals(v){$('bpm').textContent=v.hr_x10?Math.round(v.hr_x10/10):'--';$('bpmn').textContent=v.hr_x10?'beats a minute':v.flags&Flag.CHARGING?'charging':v.flags&Flag.MOVING?'hold still for a clear pulse':'no clear pulse yet';
- if(v.rmssd_ms)$('hrv').textContent=v.rmssd_ms;$('temp').textContent=v.temp_c100?(v.temp_c100/100).toFixed(1)+' °C':'--';$('steps').textContent=v.steps;$('bat').textContent=v.battery_pct+' %';
- $('batn').textContent=v.flags&Flag.NOT_CHARGING?'on the pack, but not filling':v.flags&Flag.CHARGING?'charging':'battery'}
-function light(t,y){wave.push([t,-y]);if(wave.length>150)wave.shift();const m=wave.map(p=>p[1]),k=12;plot($('wave'),wave.map((p,i)=>{const a=m.slice(Math.max(0,i-k),i+k+1);return[p[0],p[1]-a.reduce((x,z)=>x+z,0)/a.length]}),'#5fd38d')}
-function stored(){plot($('day'),log.map(r=>[r.time,r.hr_x10?r.hr_x10/10:null]),'#ff7a66',{axis:true,min:50,max:90});$('csv').disabled=!log.length;const n=night(log);
- $('night').textContent=!log.length?'':n?`Longest sleep: ${stamp(n.start).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})} to ${stamp(n.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}, ${Math.floor(n.asleepMin/60)} h ${n.asleepMin%60} min. Resting pulse ${n.restBpm??'--'}, variability ${n.hrvMs??'--'} ms.`:`${log.length} minutes stored. No sleep of an hour or more in them yet.`}
-const act=(id,f)=>$(id).addEventListener('click',async()=>{if(!band){say('Connect the band first.');return}$(id).disabled=true;try{await f()}catch(e){say(({NO_SENSOR:'The band says that part is not answering.',REFUSED_CHARGING:'Not while charging. Take the pack off first.',BUSY:'The band is busy. Try again in a moment.',TIMEOUT:'No answer. Come closer and try again.',DISCONNECTED:'The connection is gone. Connect again.'})[e.code]??`That did not work: ${e.message}`)}finally{$(id).disabled=false}});
-async function start(b){band=b;b.addEventListener('vitals',e=>vitals(e.detail));b.addEventListener('hrv',e=>{if(e.detail.rmssd_x10)$('hrv').textContent=Math.round(e.detail.rmssd_x10/10)});
- b.addEventListener('ppg',e=>{const v=new DataView(e.detail.buffer,e.detail.byteOffset);light(v.getUint32(0,true)/1000,v.getUint32(4,true))});b.addEventListener('disconnect',()=>{band=null;$('state').textContent='not connected';say('The band has disconnected.')});
- await b.setTime();const i=await b.info();$('state').textContent=`firmware ${i.fw_major}.${i.fw_minor}, ${i.log_count} minutes stored`;await b.stream(Stream.VITALS|Stream.PPG);say('Connected.')}
-$('connect').addEventListener('click',async()=>{clearInterval(timer);if(!navigator.bluetooth){say('This browser has no Web Bluetooth. Use Chrome or Edge on a computer or on Android. On an iPhone, the Bluefy browser can do it.');return}
- try{say('Pick “loorp” in the list. The first time, confirm pairing.');const b=new Band(new WebBluetoothTransport());await b.connect();await start(b)}catch(e){say(e.name==='NotFoundError'?'No band chosen.':`Could not connect: ${e.message}`)}});
-act('sync',async()=>{say('Fetching…');log=await band.sync(0,(a,n)=>say(`Fetching minute ${a} of ${n}`));say(`${log.length} minutes fetched.`);stored()});
-act('buzz',()=>band.haptic(14));act('setalarm',async()=>{const[h,m]=$('alarm').value.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);await band.setAlarm(d);say(`The band will buzz on ${d.toLocaleString([],{weekday:'long',hour:'2-digit',minute:'2-digit'})}. A double tap stops it.`)});
-act('noalarm',async()=>{await band.setAlarm(null);say('No alarm set.')});
-act('setcal',async()=>{const t=parseFloat($('cal').value);if(!(t>5&&t<45)){say('Enter a temperature between 5 and 45 °C.');return}const b=new Uint8Array(2);new DataView(b.buffer).setInt16(0,Math.round(t*100),true);await band.request(64,b);say('Calibrated. The band keeps this.')});
-act('spo2',async()=>{const r=await band.spo2(p=>{$('oxn').textContent=`measuring, ${p} %. Keep the arm still`});$('oxn').textContent='oxygen, rough estimate';$('ox').textContent=r.percent?r.percent.toFixed(0)+' %':'--';say(r.percent?'Not calibrated: do not use this number for health decisions.':'No clear reading. Wear the band snug and hold still.')});
-const save=(name,parts)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'text/csv'}));a.download=name;a.click()};
-act('raw',async()=>{const out=['time,green,x_g,y_g,z_g\n'];let n=0;await band.rawSync(0,p=>{n++;say(`Fetching raw page ${n}`);p.ppg.forEach(([t,v],i)=>{const a=p.acc[i];out.push(`${t.toFixed(3)},${v},${a?a.slice(1).map(q=>q.toFixed(4)).join(','):',,'}\n`)})});save('loorp_raw.csv',out);say(`${n} pages saved.`)});
-$('csv').addEventListener('click',()=>save('loorp_minutes.csv',['time,pulse,rmssd_ms,skin_c,steps,confidence,flags\n',...log.map(r=>`${stamp(r.time).toISOString()},${r.hr_x10/10||''},${r.rmssd_ms||''},${r.temp_c100?r.temp_c100/100:''},${r.steps},${r.confidence},${r.flags}\n`)]));
-$('demo').addEventListener('click',()=>{clearInterval(timer);wave=[];const now=Math.floor(Date.now()/60000)*60;log=[];for(let i=1440;i>0;i--){const t=now-i*60,h=((t-new Date().getTimezoneOffset()*60)%86400)/3600,s=h<6.9||h>23.1,w=!s&&Math.random()<.02?40:0;log.push({index:1440-i,time:t,hr_x10:Math.round((s?52+4*Math.sin(h*4.2):71+9*Math.sin(h*1.3)+w)*10+Math.random()*30),rmssd_ms:Math.round((s?58:36)+Math.random()*10),temp_c100:Math.round((s?3480:3320)+Math.random()*30),steps:s?0:Math.round(Math.random()*14),confidence:90,flags:(s?64:0)|2})}
- stored();let i=0;$('state').textContent='made-up data';say('These numbers are invented, to show the page.');const f=(x,c,w)=>Math.exp(-(((x-c)/w)**2)/2);timer=setInterval(()=>{i++;const p=(i/25*1.05)%1;light(i/25,200000-1500*(f(p,.2,.09)+.35*f(p,.5,.12))+Math.random()*60);if(i%25===1)vitals({hr_x10:630,rmssd_ms:47,temp_c100:3342,steps:4180+(i/25|0),battery_pct:81,flags:2})},40)});
-addEventListener('resize',()=>{if(log.length)stored()});
+/** What one minute is worth: clear, weak, moving (no clear pulse because of movement), off, charging. */
+function kind(m) {
+  if (m.flags & F.CHARGING) return 'charging';
+  if (m.hr && m.conf >= 60) return 'clear';
+  if (m.hr) return 'weak';
+  return m.flags & F.MOVING ? 'moving' : 'off';
+}
+const usable = (m) => m.hr > 0 && m.conf >= 45 && !(m.flags & (F.CHARGING | F.SIMULATED));
+
+/** Every sleep in the minutes (sorted by t). Rule of the band: the arm did not turn for 5 minutes. The 5 minutes before belong to it, pauses under an hour too. */
+function sleeps(min) {
+  const keep = new Set();
+  min.forEach((m, i) => { if (m.flags & F.ASLEEP) for (let k = i; k >= 0 && m.t - min[k].t <= 330; k--) keep.add(k); });
+  const out = [];
+  for (const i of [...keep].sort((a, b) => a - b)) { const m = min[i], s = out.at(-1); if (!s || m.t - s.at(-1).t > 3600) out.push([m]); else s.push(m); }
+  return out;
+}
+/** One night from its minutes, or null. asleep: minutes counted as sleep. seen: share of the time in bed that was recorded at all. */
+function night(list) {
+  if (!list || list.length < 60) return null;
+  const start = list[0].t, end = list.at(-1).t + 60, inBed = Math.round((end - start) / 60), good = list.filter(usable), hrv = good.filter((m) => m.hrv > 0).map((m) => m.hrv), low = [];
+  for (let k = 4; k < list.length; k++) { const q = list.slice(k - 4, k + 1); if (q.every(usable) && q[4].t - q[0].t < 330) low.push(q.reduce((a, m) => a + m.hr, 0) / 5); }
+  const temps = list.filter((m) => m.temp !== null).map((m) => m.temp), pulse = good.length / list.length;
+  const n = { start, end, inBed, asleep: list.length, pulse, hrvMinutes: hrv.length, hrv: null, rest: null, temp: null };
+  if (hrv.length >= 30) n.hrv = med(hrv);             // half an hour of clean minutes, or no number
+  if (good.length >= 60 && low.length) n.rest = Math.round(Math.min(...low) * 10) / 10;
+  if (temps.length >= 60) n.temp = med(temps);
+  n.quality = list.length >= 180 && pulse >= 0.8 && hrv.length >= 90 ? 'good' : list.length >= 180 && pulse >= 0.5 && hrv.length >= 30 ? 'fair' : 'poor';
+  return n;
+}
+/** Local midnight of a day, `add` days away. */
+function midnight(t, add = 0) { const d = new Date(t * 1000); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate() + add) / 1000); }
+function dayKey(t) { const d = new Date(t * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+const maxPulse = (p, year) => p.maxHr || (p.birthYear ? Math.round(208 - 0.7 * (year - p.birthYear)) : null); // Tanaka 2001: an average, single people are 10 beats off and more
+/** Minutes in five zones (50, 60, 70, 80, 90 % of the highest pulse) and their weighted sum, weights 1 to 5 (Edwards 1993). Unknown minutes are counted, not guessed. */
+function load(min, max) {
+  const zones = [0, 0, 0, 0, 0]; let unknown = 0;
+  for (const m of min) {
+    if (m.flags & F.CHARGING) continue;
+    if (!usable(m)) { if (m.flags & F.MOVING) unknown++; continue; }
+    if (max && m.hr >= 0.5 * max) zones[Math.min(4, Math.floor((m.hr / max - 0.5) * 10 + 1e-9))]++;
+  }
+  return { zones, points: max ? zones.reduce((a, n, i) => a + n * (i + 1), 0) : null, unknown };
+}
+/** One calendar day. `all` must reach back to 18:00 of the day before. The night belongs to the day of waking up. */
+function day(all, t0, person) {
+  const t1 = midnight(t0, 1), own = all.filter((m) => m.t >= t0 && m.t < t1), count = { clear: 0, weak: 0, moving: 0, off: 0, charging: 0 };
+  for (const m of own) count[kind(m)]++;
+  const list = sleeps(all.filter((m) => m.t >= t0 - 6 * 3600 && m.t < t1)).filter((s) => s.at(-1).t >= t0 && s.at(-1).t < t0 + 15 * 3600), n = night(list.reduce((a, b) => (b.length > (a?.length ?? 0) ? b : a), null));
+  return { day: dayKey(t0), t0, night: n, count, recorded: own.length, repaired: own.filter((m) => m.tq === 'repaired').length, steps: own.reduce((a, m) => a + m.steps, 0), simulated: own.some((m) => m.flags & F.SIMULATED),
+    load: load(own, maxPulse(person, new Date(t0 * 1000).getFullYear())) };
+}
+
+/** The person's own range from earlier nights: middle and usual spread. Nights of poor quality do not count. */
+function range(nights, key, floor, log = false) {
+  const v = nights.filter((n) => n && n.quality !== 'poor' && n[key] !== null && n[key] > 0).map((n) => (log ? Math.log(n[key]) : n[key]));
+  if (v.length < 7) return { n: v.length, ready: false };
+  const m = med(v), s = Math.max(floor, 1.4826 * med(v.map((x) => Math.abs(x - m)))), back = log ? Math.exp : (x) => x;
+  return { n: v.length, ready: true, firm: v.length >= 14, m, s, log, mid: back(m), lo: back(m - s), hi: back(m + s), z: (x) => ((log ? Math.log(x) : x) - m) / s };
+}
+/** Today against the 28 days before. No score: a direction, and the reasons for it. The steps are our own choice, nobody has validated them. */
+function recovery(today, before, need) {
+  const past = before.map((d) => d.night), hrv = range(past, 'hrv', 0.1, true), rest = range(past, 'rest', 1.5), temp = range(past, 'temp', 0.3), n = today?.night, r = { hrv, rest, temp, parts: [], state: 'unknown', why: '' };
+  if (!n) { r.why = 'No sleep of an hour or more was recorded for this day.'; return r; }
+  if (n.quality === 'poor') { r.why = 'The night was recorded too badly to judge it: too few minutes with a clear pulse.'; return r; }
+  const left = 7 - Math.min(hrv.n, rest.n);
+  if (left > 0) { r.why = `loorp first has to learn what is usual for you: ${left} more good ${left === 1 ? 'night' : 'nights'}.`; return r; }
+  let sum = 0; const add = (name, value, points, text) => { sum += points; r.parts.push({ name, value, points, text }); };
+  if (n.hrv) { const z = hrv.z(n.hrv); add('Variability', n.hrv, z <= -2 ? -2 : z <= -1 ? -1 : z >= 1 ? 1 : 0, z <= -1 ? 'lower than usual for you' : z >= 1 ? 'higher than usual for you' : 'in your usual range'); }
+  if (n.rest) { const z = rest.z(n.rest); add('Resting pulse', n.rest, z >= 2 ? -2 : z >= 1 ? -1 : z <= -1 ? 1 : 0, z >= 1 ? 'higher than usual for you' : z <= -1 ? 'lower than usual for you' : 'in your usual range'); }
+  const short = need - n.asleep; add('Sleep', n.asleep, short > 120 ? -2 : short > 45 ? -1 : 0, short > 45 ? `about ${Math.round(short / 15) * 15} minutes less than your goal` : 'close to your goal or above');
+  if (temp.ready && n.temp && temp.z(n.temp) >= 2.5) add('Skin temperature', n.temp, -1, 'warmer than usual. A warm room or a tight band can do that too');
+  if (r.parts.length < 2) { r.why = 'Too few of the values could be measured.'; return r; }
+  r.state = sum <= -2 ? 'lower' : sum >= 1 ? 'higher' : 'usual';
+  r.sure = n.quality === 'good' && hrv.firm && rest.firm ? 'good' : 'fair';
+  return r;
+}
+
+/** Whose minutes are these? Decides before anything is saved. band: what is stored about it, or undefined. log: {first, next} on the band. */
+function ownership(band, active, log) {
+  if (!band) return { action: log.next > log.first ? 'ask-new' : 'take', from: log.next };
+  const erased = log.next < band.next; // another memory chip, or a new start of the count
+  return { action: band.owner === active ? 'sync' : 'ask-other', owner: band.owner, from: erased ? log.first : Math.max(band.next, log.first), run: band.run + (erased ? 1 : 0), lost: erased ? 0 : Math.max(0, log.first - band.next), fresh: log.next - (erased ? log.first : Math.max(band.next, log.first)) };
+}
+
+// ---- workouts from Apple Health: export.zip or export.xml. They stay apart from the band's own minutes.
+const attr = (s, k) => s.match(new RegExp(`\\b${k}="([^"]*)"`))?.[1], when = (s) => { const m = s?.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)$/); return m ? Date.parse(`${m[1]}T${m[2]}${m[3]}:${m[4]}`) / 1000 : NaN; };
+function workoutFrom(xml) {
+  const head = xml.slice(0, xml.indexOf('>') + 1), start = when(attr(head, 'startDate')), end = when(attr(head, 'endDate')); if (!(end > start)) return null;
+  const stat = (id) => { const m = xml.match(new RegExp(`<WorkoutStatistics[^>]*HKQuantityTypeIdentifier${id}"[^>]*>`)); return m ? m[0] : ''; }, dist = xml.match(/<WorkoutStatistics[^>]*HKQuantityTypeIdentifierDistance\w+"[^>]*>/)?.[0] ?? '';
+  return { id: `${start}-${end}-${attr(head, 'workoutActivityType')}`, type: (attr(head, 'workoutActivityType') ?? 'Other').replace('HKWorkoutActivityType', '').replace(/([a-z])([A-Z])/g, '$1 $2'), start, end, source: (attr(head, 'sourceName') ?? '').replace(/&amp;/g, '&'),
+    pulse: +attr(stat('HeartRate'), 'average') || null, distance: +attr(dist, 'sum') || null, unit: attr(dist, 'unit') ?? null, energy: +attr(stat('ActiveEnergyBurned'), 'sum') || null, energyUnit: attr(stat('ActiveEnergyBurned'), 'unit') ?? null };
+}
+async function readWorkouts(stream, onWorkout) { // an export can be gigabytes: never hold more than one workout
+  const rd = stream.pipeThrough(new TextDecoderStream()).getReader(); let buf = '', n = 0;
+  for (;;) {
+    const { value, done } = await rd.read(); if (value) buf += value;
+    for (;;) {
+      const a = buf.search(/<Workout\s/); if (a < 0) { buf = buf.slice(-20); break; }
+      const g = buf.indexOf('>', a); if (g < 0) { buf = buf.slice(a); break; }
+      let z = g + 1; if (buf[g - 1] !== '/') { const c = buf.indexOf('</Workout>', g); if (c < 0) { buf = buf.slice(a); break; } z = c + 10; }
+      const w = workoutFrom(buf.slice(a, z)); if (w) { n++; onWorkout(w); } buf = buf.slice(z);
+    }
+    if (done) return n;
+  }
+}
+async function openHealthFile(file) {
+  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer()); if (!(head[0] === 0x50 && head[1] === 0x4b)) return file.stream();
+  const size = Math.min(file.size, 70000), tail = new DataView(await file.slice(file.size - size).arrayBuffer()); let e = tail.byteLength - 22; while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('This ZIP file is damaged.');
+  const count = tail.getUint16(e + 10, true), dir = new DataView(await file.slice(tail.getUint32(e + 16, true), tail.getUint32(e + 16, true) + tail.getUint32(e + 12, true)).arrayBuffer());
+  for (let i = 0, p = 0; i < count; i++) {
+    const nl = dir.getUint16(p + 28, true), name = new TextDecoder().decode(new Uint8Array(dir.buffer, p + 46, nl)), at = dir.getUint32(p + 42, true), packed = dir.getUint32(p + 20, true), how = dir.getUint16(p + 10, true);
+    if (/(^|\/)(export|Export)\.xml$/.test(name) || (/\.xml$/.test(name) && !/cda/i.test(name) && count < 4)) {
+      const l = new DataView(await file.slice(at, at + 30).arrayBuffer()), from = at + 30 + l.getUint16(26, true) + l.getUint16(28, true), part = file.slice(from, from + packed).stream();
+      return how === 8 ? part.pipeThrough(new DecompressionStream('deflate-raw')) : part;
+    }
+    p += 46 + nl + dir.getUint16(p + 30, true) + dir.getUint16(p + 32, true);
+  }
+  throw new Error('No export.xml in this file.');
+}
+/** How well the band saw a workout: share of its minutes with a usable pulse. */
+function during(min, w) { const v = min.filter((m) => m.t >= w.start - 30 && m.t < w.end), g = v.filter(usable), all = Math.max(1, Math.round((w.end - w.start) / 60)); return { seen: Math.min(1, g.length / all), pulse: g.length / all >= 0.5 ? Math.round(g.reduce((a, m) => a + m.hr, 0) / g.length) : null }; }
+function csv(min) { return ['time,pulse,rmssd_ms,skin_c,steps,confidence,quality,asleep,charging,moving,time_source\n', ...min.map((m) => `${m.t ? new Date(m.t * 1000).toISOString() : ''},${m.hr || ''},${m.hrv || ''},${m.temp ?? ''},${m.steps},${m.conf},${kind(m)},${m.flags & F.ASLEEP ? 1 : 0},${m.flags & F.CHARGING ? 1 : 0},${m.flags & F.MOVING ? 1 : 0},${m.tq}\n`)]; }
+/** Answer of command 65. */
+function readDiag(b) {
+  if (b.length < 27 || b[0] !== 1) return null; const v = new DataView(b.buffer, b.byteOffset, b.byteLength), t = (o) => { const x = v.getInt16(o, true); return x === -32768 ? null : x / 100; }, f = b[25];
+  return { id: [...b.slice(1, 9)].reverse().map((x) => x.toString(16).padStart(2, '0')).join(''), cause: v.getUint32(9, true), restarts: b[13], cell_mv: v.getUint16(14, true), rect_mv: v.getUint16(16, true), skin: t(18), cell: t(20), noise: v.getUint16(22, true) / 1000, light: b[24], beats: b[26],
+    motion: !!(f & 1), front: !!(f & 2), log: !!(f & 4), raw: !!(f & 8), thermistor: !!(f & 16), calibrated: !!(f & 32), heat: !!(f & 64) };
+}
+
+// ---- small helpers
+const $ = (s, r = document) => r.querySelector(s), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), say = (t) => { $('#say').textContent = t; };
+const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), hm = (m) => `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')} min`, now = () => Math.floor(Date.now() / 1000), one = (x) => (Math.round(x * 10) / 10).toFixed(1);
+/** A question in the page. Resolves to the value of the button, or null. */
+function ask(html, buttons, form) { const d = $('#dlg'); d.innerHTML = `<form method="dialog">${html}<div class="row">${buttons.map(([v, t, c]) => `<button value="${v}" class="${c ?? ''}" ${v === 'cancel' ? 'formnovalidate' : ''}>${t}</button>`).join('')}</div></form>`; d.returnValue = ''; d.showModal(); return new Promise((ok) => { d.onclose = () => { const v = d.returnValue; ok(!v || v === 'cancel' ? null : form ? Object.fromEntries(new FormData($('form', d))) : v); }; }); }
+function save(name, parts, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+// ---- database: every minute and workout carries the person it belongs to
+const dbp = new Promise((ok, no) => { const r = indexedDB.open('loorp', 1); r.onerror = () => no(r.error); r.onsuccess = () => ok(r.result); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('people', { keyPath: 'id' }); d.createObjectStore('bands', { keyPath: 'id' }); d.createObjectStore('minutes', { keyPath: ['p', 'b', 'r', 'i'] }).createIndex('pt', ['p', 't']); d.createObjectStore('workouts', { keyPath: ['p', 'id'] }).createIndex('ps', ['p', 'start']); }; });
+const done = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const all = async (s) => done((await dbp).transaction(s).objectStore(s).getAll()), get = async (s, k) => done((await dbp).transaction(s).objectStore(s).get(k));
+async function put(s, list) { const tx = (await dbp).transaction(s, 'readwrite'), o = tx.objectStore(s); for (const x of [].concat(list)) o.put(x); return new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
+const between = async (s, ix, p, a, b) => done((await dbp).transaction(s).objectStore(s).index(ix).getAll(IDBKeyRange.bound([p, a], [p, b])));
+async function wipe(p) { const tx = (await dbp).transaction(['people', 'minutes', 'workouts', 'bands'], 'readwrite'); tx.objectStore('people').delete(p); for (const s of ['minutes', 'workouts']) tx.objectStore(s).delete(IDBKeyRange.bound([p], [p, []])); const b = tx.objectStore('bands'); b.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { if (c.value.owner === p) c.delete(); c.continue(); } }; return new Promise((ok, no) => { tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
+// ---- state
+let people = [], me = null, tab = 'today', shown = midnight(now()), link = null, live = { wave: [] }, busy = false;
+const remember = (v) => { try { if (v) localStorage.setItem('loorp.who', v); else return localStorage.getItem('loorp.who'); } catch { return null; } };
+async function reload() { people = await all('people'); me = people.find((p) => p.id === (me?.id ?? remember())) ?? people[0] ?? null; $('#who').innerHTML = people.map((p) => `<option value="${p.id}" ${p.id === me?.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') || '<option>Nobody yet</option>'; if (me) remember(me.id); await draw(); }
+$('#who').onchange = async (e) => { me = people.find((p) => p.id === e.target.value); remember(me.id); say(''); await draw(); };
+const TABS = { today: 'Day', trends: 'Trends', workouts: 'Workouts', band: 'Band', people: 'People' };
+$('nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" data-t="${k}">${v}</button>`).join('');
+$('nav').onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; say(''); draw(); } };
+let turn = 0;
+async function draw() { const my = ++turn; W = Math.max(260, Math.min(760, document.documentElement.clientWidth) - 64); for (const b of $('nav').children) b.setAttribute('aria-selected', b.dataset.t === tab); const f = me || tab === 'people' || tab === 'band' ? VIEW[tab] : VIEW.welcome, r = await f(); if (my === turn) $('#view').replaceChildren(...[].concat(r).filter(Boolean)); paint(); }
+// ---- charts
+let W = 700; // as wide as the card, so that text in charts keeps its size
+function lines(pts, { h = 170, lo, hi, gap = 1.5, color = 'var(--pulse)', ticks = [], bands = [], y = (v) => v, dots = false, label }) { // pts [x 0..1, value or null]; bands [x0, x1, lo, hi]
+  const v = pts.filter((p) => p[1] !== null).map((p) => p[1]).concat(bands.flatMap((b) => [b[2], b[3]])); if (!v.length) return `<p class="dim">Nothing measured here.</p>`;
+  let a = lo ?? Math.min(...v), b = hi ?? Math.max(...v); if (b - a < 1e-9) { a -= 1; b += 1; } const m = (b - a) * 0.08; a -= lo === undefined ? m : 0; b += hi === undefined ? m : 0; const X = (x) => 40 + x * (W - 50), Y = (q) => 8 + (h - 32) * (1 - (q - a) / (b - a));
+  let d = '', up = true, last = null; for (const [x, q] of pts) { if (q === null) { up = true; continue; } if (last !== null && (x - last) * (pts.length - 1) > gap) up = true; d += `${up ? 'M' : 'L'}${X(x).toFixed(1)} ${Y(q).toFixed(1)}`; up = false; last = x; }
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}">${bands.map((q) => `<rect x="${X(q[0])}" y="${Y(q[3])}" width="${X(q[1]) - X(q[0])}" height="${Math.max(1, Y(q[2]) - Y(q[3]))}" fill="var(--band)"/>`).join('')}${[a + (b - a) * 0.1, (a + b) / 2, b - (b - a) * 0.1].map((q) => `<line x1="40" x2="${W - 10}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="34" y="${Y(q) + 4}" text-anchor="end">${y(q)}</text>`).join('')}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${dots ? pts.filter((p) => p[1] !== null).map((p) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${color}"/>`).join('') : ''}${ticks.map(([x, t]) => `<text x="${X(x)}" y="${h - 6}" text-anchor="${x > 0.95 ? 'end' : x < 0.05 ? 'start' : 'middle'}">${esc(t)}</text>`).join('')}</svg>`;
+}
+function rangeBar(r, v, y) { const a = r.m - 3.2 * r.s, b = r.m + 3.2 * r.s, X = (q) => 10 + (W - 20) * Math.min(1, Math.max(0, (q - a) / (b - a))), q = r.log ? Math.log(v) : v; return `<svg viewBox="0 0 ${W} 40" role="img" aria-label="Your usual range is ${y(r.lo)} to ${y(r.hi)}"><rect x="10" y="8" width="${W - 20}" height="8" rx="4" fill="var(--in)"/><rect x="${X(r.m - r.s)}" y="8" width="${X(r.m + r.s) - X(r.m - r.s)}" height="8" rx="4" fill="var(--clear)" opacity=".55"/><circle cx="${X(q)}" cy="12" r="8" fill="var(--ink)"/><text x="${W / 2}" y="36" text-anchor="middle">usual for you: ${y(r.lo)} to ${y(r.hi)}</text></svg>`; }
+const KINDS = { clear: 'clear pulse', weak: 'weak pulse', moving: 'moving, no pulse', off: 'not worn or no pulse', charging: 'charging', missing: 'nothing recorded' };
+function strip(c, total) { const miss = Math.max(0, total - Object.values(c).reduce((a, b) => a + b, 0)), v = { ...c, missing: miss }; return `<div class="strip">${Object.entries(v).filter(([, n]) => n).map(([k, n]) => `<div style="flex:${n};background:${k === 'missing' ? 'transparent' : `var(--${k})`}"></div>`).join('')}</div><div class="key">${Object.entries(v).filter(([, n]) => n).map(([k, n]) => `<span><i style="background:${k === 'missing' ? 'var(--in)' : `var(--${k})`}"></i>${KINDS[k]} ${hm(n)}</span>`).join('')}</div>`; }
+const minutesOf = (p, a, b) => between('minutes', 'pt', p, a, b).then((v) => v.filter((m, i) => !i || m.t !== v[i - 1].t));
+async function daysBack(n, end) { const a = midnight(end, 1 - n), min = await minutesOf(me.id, a - 6 * 3600, midnight(end, 1)); const out = []; let lo = 0; for (let k = 0; k < n; k++) { const t0 = midnight(end, k - n + 1), t1 = midnight(t0, 1); while (lo < min.length && min[lo].t < t0 - 6 * 3600) lo++; let hi = lo; while (hi < min.length && min[hi].t < t1) hi++; out.push(day(min.slice(lo, hi), t0, me)); } return { days: out, min }; }
+// ---- views
+const VIEW = {
+  welcome: () => [el(`<section><h2>Welcome</h2><p>Everybody who wears a loorp gets an own profile here. Nothing leaves this browser.</p><div class="row"><button class="main" id="add">Add a person</button><button id="demo">Look around with made-up data</button></div></section>`)],
+  async today() {
+    const { days, min } = await daysBack(29, shown), d = days.at(-1), r = recovery(d, days.slice(0, -1), me.sleepGoal), n = d.night, w = await between('workouts', 'ps', me.id, d.t0, midnight(d.t0, 1)), isToday = d.t0 === midnight(now()), total = isToday ? Math.round((now() - d.t0) / 60) : 1440, own = min.filter((m) => m.t >= d.t0), at = new Map(own.map((m) => [Math.floor((m.t - d.t0) / 60), m]));
+    const curve = Array.from({ length: 288 }, (_, k) => { const v = [0, 1, 2, 3, 4].map((q) => at.get(k * 5 + q)).filter((m) => m && usable(m)); return [k / 287, v.length ? v.reduce((a, m) => a + m.hr, 0) / v.length : null]; });
+    const word = { lower: 'Below your usual', usual: 'As usual', higher: 'Above your usual', unknown: 'No verdict' }[r.state], tip = { lower: 'An easy day may do you good. Only you know how you feel.', usual: 'Nothing stands out.', higher: 'Your body looks well rested.', unknown: '' }[r.state], val = { Variability: (p) => [`${Math.round(p.value)} ms`, r.hrv, (x) => `${Math.round(x)} ms`], 'Resting pulse': (p) => [one(p.value), r.rest, one], Sleep: (p) => [hm(p.value)], 'Skin temperature': (p) => [`${one(p.value)} °C`, r.temp, one] };
+    return [me.demo && el(`<p class="note">These numbers are invented, to show the app.</p>`),
+      el(`<section><div class="row"><button id="prev" aria-label="Day before">‹</button><strong style="flex:1;text-align:center">${isToday ? 'Today' : new Date(d.t0 * 1000).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</strong><button id="next" aria-label="Day after" ${isToday ? 'disabled' : ''}>›</button></div></section>`),
+      el(`<section><h2>Recovery</h2><div class="big">${word}</div><p>${esc(r.why || tip)}</p>${r.parts.map((p) => { const [t, g, y] = val[p.name](p); return `<div class="part"><div><span>${p.name}</span><b>${t}</b></div><span class="dim">${esc(p.text)}</span>${g?.ready ? rangeBar(g, p.value, y) : ''}</div>`; }).join('')}${r.parts.length ? `<p class="dim">${r.sure === 'good' ? 'Based on a well recorded night and at least 14 earlier ones.' : 'Take it lightly: the night has gaps, or loorp knows fewer than 14 of your nights.'} The comparison with your own nights is a calculation. What it means for your day is a guess that nobody has tested, and no medical advice.</p>` : ''}</section>`),
+      el(`<section><h2>Night</h2>${n ? `<div class="grid"><div><b>${hm(n.asleep)}</b><span>asleep, estimated</span></div><div><b>${clock(n.start)} to ${clock(n.end)}</b><span>${hm(n.inBed)} in between</span></div><div><b>${n.rest ?? 'not known'}</b><span>resting pulse, lowest 5 minutes</span></div><div><b>${n.hrv ? Math.round(n.hrv) + ' ms' : 'not known'}</b><span>variability, RMSSD, from ${n.hrvMinutes} clean minutes</span></div></div><p class="dim">Recording: ${{ good: 'good', fair: 'with gaps', poor: 'too poor to compare' }[n.quality]}. Clear pulse in ${Math.round(100 * n.pulse)} % of the minutes. Sleep is guessed from an arm that lies still, so quiet time awake counts too.</p>` : '<p class="dim">No sleep of an hour or more is recorded.</p>'}</section>`),
+      el(`<section><h2>Day</h2>${lines(curve, { label: 'Pulse over the day', y: Math.round, ticks: [[0, '0:00'], [0.25, '6:00'], [0.5, '12:00'], [0.75, '18:00'], [1, '24:00']] })}<div class="grid" style="margin:12px 0"><div><b>${d.steps.toLocaleString()}</b><span>steps, estimated</span></div><div><b>${d.load.points ?? 'not known'}</b><span>${d.load.points === null ? 'load: add a birth year or highest pulse' : 'load: minutes above half of your highest pulse, harder ones count up to 5 times'}</span></div></div>${strip(d.count, total)}${d.load.unknown > 10 ? `<p class="dim">While you moved, ${d.load.unknown} minutes had no clear pulse. A sensor on the wrist often loses it during sport. They are missing in the load, not counted as rest.</p>` : ''}${d.repaired ? `<p class="dim">${d.repaired} minutes were recorded before the band knew the time. Their time was worked out afterwards.</p>` : ''}</section>`),
+      w.length && el(`<section><h2>Workouts from Apple Health</h2>${w.map((q) => wrow(q, min)).join('')}</section>`)];
+  },
+  async trends() {
+    const N = 60, { days } = await daysBack(N, midnight(now())), chart = (title, key, floor, y, log) => { const ready = days.filter((d) => d.night && d.night[key] !== null && d.night.quality !== 'poor'), bands = days.map((d, k) => { const r = range(days.slice(Math.max(0, k - 28), k).map((q) => q.night), key, floor, log); return r.ready ? [k / N, (k + 1) / N, r.lo, r.hi] : null; }).filter(Boolean); return el(`<section><h2>${title}</h2>${lines(days.map((d, k) => [(k + 0.5) / N, d.night && d.night.quality !== 'poor' ? d.night[key] : null]), { bands, dots: true, gap: 1.6, color: 'var(--ink)', y, label: title, ticks: [0, 20, 40, 59].map((k) => [(k + 0.5) / N, new Date(days[k].t0 * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' })]) })}<p class="dim">${ready.length} of ${N} nights could be used.</p></section>`); };
+    return [me.demo && el(`<p class="note">These numbers are invented, to show the app.</p>`), el(`<p class="dim">Dots are nights. The shaded area is what was usual for you in the 28 days before. Nights with a poor recording are left out.</p>`), chart('Resting pulse', 'rest', 1.5, Math.round), chart('Variability, RMSSD in ms', 'hrv', 0.1, Math.round, true), chart('Sleep', 'asleep', 20, (m) => (m / 60).toFixed(1) + ' h'), chart('Temperature inside the band at night, °C', 'temp', 0.3, one)];
+  },
+  async workouts() {
+    const w = (await between('workouts', 'ps', me.id, 0, 1e11)).reverse().slice(0, 100), min = w.length ? await minutesOf(me.id, w.at(-1).start - 60, w[0].end + 60) : [];
+    return [el(`<section><h2>Workouts from Apple Health</h2><p>On the iPhone: Health, your picture, Export All Health Data. Choose the file export.zip here. Only workouts are read. They stay separate from what loorp measured.</p><div class="row"><button class="main" id="health">Choose export.zip</button></div></section>`), el(`<section>${w.map((q) => wrow(q, min)).join('') || '<p class="dim">No workouts yet.</p>'}</section>`)];
+  },
+  async band() {
+    const bands = await all('bands'), d = live.diag, b = d && bands.find((x) => x.id === d.id), row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+    return [!link && el(`<section><h2>Not connected</h2><p>${navigator.bluetooth ? 'Wear the band or put it next to you, then press Connect band. The first time the computer or phone asks to pair.' : 'This browser cannot reach the band. Use Chrome or Edge on a computer or on Android. iPhones need the app Bluefy.'}</p></section>`),
+      link && el(`<section><h2>Live</h2><div class="grid"><div><b id="lbpm">--</b><span id="lbpmn">pulse</span></div><div><b id="lconf">--</b><span>how clear, 0 to 100</span></div><div><b id="lbat">--</b><span id="lbatn">battery</span></div><div><b id="ltemp">--</b><span>inside the band</span></div></div><canvas id="wave" height="120" style="width:100%;height:120px;margin-top:10px" aria-label="Pulse wave"></canvas></section>`),
+      link && el(`<section><h2>Do something</h2><div class="row"><button id="sync">Fetch new minutes</button><button id="buzz">Buzz</button><button id="oxy">Measure oxygen, 35 s</button><button id="rawd">Save raw signals</button></div><div class="row" style="margin-top:10px"><input type="time" id="wake" value="07:00" aria-label="Alarm time" style="width:auto"><button id="setwake">Set alarm</button><button id="nowake">No alarm</button></div><p class="dim">Oxygen is a rough estimate and not calibrated. Never use it to decide about your health.</p></section>`),
+      d && el(`<section><h2>State of the band</h2><table>${row('Belongs to', esc(people.find((p) => p.id === b?.owner)?.name ?? 'nobody'))}${row('Serial number', d.id)}${row('Firmware', live.info ? `${live.info.fw_major}.${live.info.fw_minor}` : '')}${row('Motion sensor', d.motion ? 'works' : '<b>does not answer</b>')}${row('Light sensor', d.front ? 'works' : '<b>fault</b>')}${row('Memory', d.log ? 'works' : '<b>does not answer</b>')}${row('Thermistor on the cell', d.thermistor ? `${one(d.cell)} °C` : '<b>not found: charges slowly</b>')}${row('Temperature at the skin side', `${d.skin === null ? 'not known' : one(d.skin) + ' °C'}${d.calibrated ? '' : ', not calibrated'}`)}${row('Cell', `${(d.cell_mv / 1000).toFixed(2)} V`)}${row('From the pack', d.rect_mv > 1000 ? `${(d.rect_mv / 1000).toFixed(2)} V${d.heat ? ', stopped by temperature' : ''}` : 'pack is not on')}${row('Noise in the light', `${Math.round(d.noise * 100)} % of the pulse`)}${row('Brightness of the green light', `${d.light} of 7`)}${row('Restarts', d.restarts)}</table><div class="row" style="margin-top:12px"><button id="again">Read again</button><button id="cal">Calibrate temperature</button>${b ? '<button id="hand">Give the band to somebody else</button>' : ''}</div></section>`)];
+  },
+  people: () => [...people.map((p) => el(`<section data-p="${p.id}"><h2>${esc(p.name)}${p.demo ? ', made-up data' : ''}</h2><p class="dim">Sleep goal ${hm(p.sleepGoal)}. Highest pulse ${p.maxHr ? p.maxHr : p.birthYear ? `${maxPulse(p, new Date().getFullYear())}, estimated from the age` : 'not known'}.</p><div class="row"><button data-a="edit">Change</button><button data-a="json">Save everything</button><button data-a="csv">Save minutes as CSV</button><button data-a="del" class="bad">Delete</button></div></section>`)),
+    el(`<section><div class="row"><button class="main" id="add">Add a person</button><button id="restore">Load a saved person</button>${people.some((p) => p.demo) ? '' : '<button id="demo">Add made-up data to look around</button>'}</div><p class="dim">All data is in this browser only. If you clear its website data, it is gone. Save everything now and then.</p></section>`)],
+};
+function wrow(q, min) { const s = during(min, q); return `<div class="part"><div><span>${esc(q.type)}</span><b>${hm((q.end - q.start) / 60)}</b></div><span class="dim">${new Date(q.start * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, ${esc(q.source)}${q.distance ? `, ${Math.round(q.distance * 100) / 100} ${esc(q.unit)}` : ''}${q.pulse ? `, pulse there ${Math.round(q.pulse)}` : ''}. loorp ${s.seen ? `saw ${Math.round(100 * s.seen)} % of it${s.pulse ? `, pulse ${s.pulse}` : ', too little for a number'}` : 'did not record it'}.</span></div>`; }
+function paint() { const v = live.v, c = $('#wave'); if (v && $('#lbpm')) { $('#lbpm').textContent = v.hr_x10 ? Math.round(v.hr_x10 / 10) : '--'; $('#lbpmn').textContent = v.hr_x10 ? 'pulse' : v.flags & F.CHARGING ? 'charging' : v.flags & F.MOVING ? 'hold still' : 'no clear pulse'; $('#lconf').textContent = v.confidence; $('#lbat').textContent = v.battery_pct + ' %'; $('#lbatn').textContent = v.flags & F.NOT_CHARGING ? 'on the pack, but not filling' : v.flags & F.CHARGING ? 'charging' : 'battery'; $('#ltemp').textContent = v.temp_c100 ? one(v.temp_c100 / 100) + ' °C' : '--'; }
+  if (c && live.wave.length > 2) { const d = devicePixelRatio || 1, w = (c.width = c.clientWidth * d), h = (c.height = 120 * d), g = c.getContext('2d'), k = 12, y = live.wave.map((q) => q[1]), s = y.map((q, i) => { const a = y.slice(Math.max(0, i - k), i + k + 1); return q - a.reduce((x, z) => x + z, 0) / a.length; }), lo = Math.min(...s), hi = Math.max(...s), t0 = live.wave[0][0], t1 = live.wave.at(-1)[0]; g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--pulse'); g.lineWidth = 2 * d; g.beginPath(); s.forEach((q, i) => g.lineTo(((live.wave[i][0] - t0) / (t1 - t0 || 1)) * w, h - 6 * d - ((q - lo) / (hi - lo || 1)) * (h - 12 * d))); g.stroke(); } }
+// ---- people
+async function editPerson(p) { const y = new Date().getFullYear(), v = await ask(`<h2>${p ? 'Change' : 'New person'}</h2><label>Name<input name="name" required maxlength="40" value="${esc(p?.name ?? '')}"></label><label>Birth year, for an estimate of the highest pulse<input name="birthYear" type="number" min="1900" max="${y}" value="${p?.birthYear ?? ''}"></label><label>Highest pulse, if you know it<input name="maxHr" type="number" min="100" max="230" value="${p?.maxHr ?? ''}"></label><label>Sleep goal in hours<input name="goal" type="number" min="4" max="12" step="0.25" required value="${(p?.sleepGoal ?? 480) / 60}"></label>`, [['ok', 'Save', 'main'], ['cancel', 'Cancel']], true); if (!v) return; const q = { ...(p ?? { id: crypto.randomUUID(), created: now() }), name: v.name.trim(), birthYear: +v.birthYear || null, maxHr: +v.maxHr || null, sleepGoal: Math.round(+v.goal * 60) }; await put('people', q); if (!p) { me = q; navigator.storage?.persist?.(); } await reload(); }
+async function minutesAll(p) { return done((await dbp).transaction('minutes').objectStore('minutes').getAll(IDBKeyRange.bound([p], [p, []]))); }
+const pickFile = (accept) => new Promise((ok) => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => ok(i.files[0] ?? null); i.oncancel = () => ok(null); i.click(); });
+async function restore() { const f = await pickFile('.json'); if (!f) return; let d; try { d = JSON.parse(await f.text()); } catch { say('This is not a saved person.'); return; } if (d.format !== 'loorp-person-1' || !d.person?.name) { say('This is not a saved person.'); return; } const id = crypto.randomUUID(); await put('people', { ...d.person, id, name: people.some((p) => p.name === d.person.name) ? `${d.person.name} (loaded)` : d.person.name }); await put('minutes', d.minutes.map((m) => ({ ...m, p: id }))); await put('workouts', d.workouts.map((w) => ({ ...w, p: id }))); me = { id }; await reload(); say(`${d.minutes.length} minutes loaded.`); }
+async function demo() { const id = crypto.randomUUID(), p = { id, name: 'Demo', demo: true, birthYear: 1992, maxHr: null, sleepGoal: 480, created: now() }, out = [], end = Math.floor(now() / 60) * 60; let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let i = 0;
+  for (let d = -60; d <= 0; d++) { const m0 = midnight(end, d), bad = [-41, -23, -9, 0].includes(d), miss = [-33, -32, -15].includes(d), rest = 52 + 1.5 * Math.sin(d / 5) + rnd() * 1.6 + (bad ? 6 : 0), hrv = (58 + 6 * Math.sin(d / 7) + rnd() * 7) * (bad ? 0.62 : 1), bed = Math.round(-60 + rnd() * 70), up = Math.round(410 + rnd() * 50 - (bad ? 70 : 0));
+    for (let k = bed; k < (d ? 1380 : 1440); k++) { const t = m0 + k * 60; if (t > end) break; if (out.length && t <= out.at(-1).t) continue; if (miss && k < 700) continue; const sl = k < up, sport = !sl && d % 3 === 0 && k > 1080 && k < 1125, off = !sl && k > 1200 && k < 1230, h = off ? 0 : sl ? rest + 3 + 3 * Math.sin(k / 45) + rnd() * 2 : sport ? 142 + 12 * Math.sin(k / 6) + rnd() * 6 : 74 + 9 * Math.sin(k / 70) + rnd() * 8, lost = sport && rnd() < 0.45; out.push({ p: id, b: 'demo', r: 0, i: i++, t, tq: 'ok', hr: lost || off ? 0 : Math.round(h * 10) / 10, hrv: sl && rnd() < 0.8 ? Math.round(hrv + rnd() * 14 - 7) : 0, temp: off ? 25 : 33.2 + (sl ? 1.4 : 0) + (bad ? 0.7 : 0) + rnd() * 0.3, steps: sl || off ? 0 : sport ? 150 : Math.round(rnd() * 16), conf: lost || off ? 0 : sport ? 55 : 70 + Math.round(rnd() * 28), flags: (off ? F.CHARGING : F.WORN) | (sl && k > bed + 5 ? F.ASLEEP : 0) | (sport ? F.MOVING : 0) }); } }
+  await put('people', p); await put('minutes', out); await put('workouts', [-3, -6, -9].map((d) => { const a = midnight(end, d) + 1080 * 60; return { p: id, id: `demo${d}`, type: d === -6 ? 'Swimming' : 'Running', start: a, end: a + 2700, source: 'Apple Watch', pulse: 147, distance: d === -6 ? 1500 : 8.2, unit: d === -6 ? 'm' : 'km', energy: null }; })); me = p; shown = midnight(now()); tab = 'today'; say(''); await reload(); }
+// ---- the band
+class Transport extends WebBluetoothTransport { // the same band again after a lost connection, without a new question
+  async open(f, c) { if (!this.device) return super.open(f, c); const s = await (await this.device.gatt.connect()).getPrimaryService(UUID.service); this.cmd = await s.getCharacteristic(UUID.command); const e = await s.getCharacteristic(UUID.event); e.addEventListener('characteristicvaluechanged', (x) => { const v = x.target.value; if (link?.t === this) f(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); }); await e.startNotifications(); }
+}
+const why = (e) => ({ NO_SENSOR: 'The band says that this part does not answer.', REFUSED_CHARGING: 'Not while charging. Take the pack off first.', BUSY: 'The band is busy. Try again in a moment.', TIMEOUT: 'No answer. Come closer and try again.', DISCONNECTED: 'The connection is gone.', LINK_FAILED: 'The connection is gone.' })[e.code] ?? `That did not work: ${e.message}`;
+async function connect(t = new globalThis.LoorpTransport()) {
+  if (!me) { await editPerson(); if (!me) return; } const b = new Band(t); link = { b, t }; live = { wave: [] };
+  try { await b.connect(); } catch (e) { link = null; throw e; }
+  b.addEventListener('disconnect', () => lost(b, t)); b.addEventListener('vitals', (e) => { live.v = e.detail; paint(); }); b.addEventListener('ppg', (e) => { const v = new DataView(e.detail.buffer, e.detail.byteOffset); live.wave.push([v.getUint32(0, true), -v.getUint32(4, true)]); if (live.wave.length > 150) live.wave.shift(); if (live.wave.length % 3 === 0) paint(); });
+  await b.setTime(); live.info = await b.info(); await diag(); $('#connect').textContent = 'Disconnect'; await sync(); await b.stream(Stream.VITALS | Stream.PPG); await draw();
+}
+async function diag() { let d = null; try { d = readDiag(await link.b.request(65)); } catch (e) { if (e.code !== 'UNKNOWN') throw e; } live.diag = d ?? { id: 'phone:' + (link.t.device?.id ?? 'unknown'), cell_mv: 0, rect_mv: 0, skin: null, cell: null, noise: 0, light: 0, restarts: 0, motion: true, front: true, log: true }; }
+async function lost(b, t) { if (link?.b !== b) return; live.wave = []; if (link.bye) { link = null; $('#connect').textContent = 'Connect band'; say('Disconnected.'); await draw(); return; }
+  for (let k = 0; k < 6; k++) { say(`Connection lost. Trying again (${k + 1} of 6).`); await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); if (link?.b !== b) return; try { await connect(t); return; } catch { link = { b, t }; } }
+  link = null; $('#connect').textContent = 'Connect band'; say('The band is out of reach. Nothing is lost: it keeps its minutes for about 70 days.'); await draw(); }
+/** Fetches new minutes for their owner. Saved in small parts, so that a lost connection costs nothing. */
+async function sync() {
+  if (busy) return; busy = true;
+  try {
+    const id = live.diag.id, r = await link.b.request(Cmd.LOG_INFO), v = new DataView(r.buffer, r.byteOffset, r.byteLength), log = { first: v.getUint32(0, true), next: v.getUint32(4, true) }; let band = await get('bands', id), o = ownership(band, me.id, log), later = false;
+    if (o.action === 'ask-new') { const a = await ask(`<h2>New band</h2><p>There are ${hm(log.next - log.first)} of recordings on this band. Did ${esc(me.name)} wear it all that time?</p>`, [['mine', `Yes, save them for ${esc(me.name)}`, 'main'], ['skip', 'No, start from now'], ['cancel', 'Decide later']]); if (!a) { say('Nothing was saved.'); return; } band = { id, owner: me.id, next: a === 'mine' ? log.first : log.next, run: 0 }; await put('bands', band); }
+    else if (o.action === 'take') { band = { id, owner: me.id, next: log.next, run: 0 }; await put('bands', band); }
+    else if (o.action === 'ask-other') { const other = people.find((p) => p.id === o.owner), a = await ask(`<h2>This band belongs to ${esc(other.name)}</h2><p>${hm(o.fresh)} of new recordings are on it. They will be saved for ${esc(other.name)}, never for ${esc(me.name)}.</p>`, [['keep', `Save for ${esc(other.name)}`, 'main'], ['hand', `Save, then give the band to ${esc(me.name)}`], ['cancel', 'Cancel']]); if (!a) { say('Nothing was saved.'); return; } later = a === 'hand'; }
+    o = ownership(band, band.owner, log); if (o.lost) say(`${hm(o.lost)} were overwritten on the band before they could be fetched.`);
+    const from = o.from; let buf = [], n = 0, top = from; const mine = { p: band.owner, b: id, r: o.run }, flush = async () => { const x = buf; buf = []; if (!x.length) return; x.sort((a, b) => a.index - b.index); for (const q of x) if (q.index === top) top++; await put('minutes', toMinutes(x).map((m) => ({ ...m, ...mine }))); };
+    let chain = Promise.resolve(); const on = (e) => { buf.push(e.detail); n++; if (n % 200 === 0) { say(`${n} of ${log.next - from} minutes`); chain = chain.then(flush); } }; link.b.addEventListener('log_record', on);
+    let list = null; try { list = await link.b.sync(from); } finally { link?.b.removeEventListener('log_record', on); await chain; await flush(); if (list) { await put('minutes', toMinutes(list).map((m) => ({ ...m, ...mine }))); top = log.next; } band = { ...band, next: Math.max(o.run === band.run ? band.next : 0, top), run: o.run, seen: now() }; await put('bands', band); }
+    if (later) await put('bands', { ...band, owner: me.id }); const name = people.find((p) => p.id === mine.p)?.name ?? ''; say(`${list.length} new minutes saved for ${name}.${link.b.missing.length ? ` ${link.b.missing.length} could not be read.` : ''}${later ? ` From now on the band records for ${me.name}.` : ''}`);
+  } finally { busy = false; }
+}
+globalThis.LoorpTransport ??= Transport; // tests put a simulated band here
+const act = { add: () => editPerson(), demo, restore, prev: () => { shown = midnight(shown, -1); return draw(); }, next: () => { shown = midnight(shown, 1); return draw(); }, sync: async () => { await sync(); await draw(); }, buzz: () => link.b.haptic(14), again: async () => { await diag(); await draw(); },
+  async setwake() { const [h, m] = $('#wake').value.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1); await link.b.setAlarm(d); say(`The band will buzz on ${d.toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. A double tap stops it.`); }, async nowake() { await link.b.setAlarm(null); say('No alarm set.'); },
+  async oxy() { say('Hold your arm still for 35 seconds.'); const r = await link.b.spo2((p) => say(`Measuring, ${p} %. Hold still.`)); say(r.percent ? `About ${Math.round(r.percent)} %. A rough estimate, not calibrated.` : 'No clear reading. Wear the band snugly and hold still.'); },
+  async cal() { const v = await ask(`<h2>Calibrate the temperature</h2><p>Leave the band off your arm next to a thermometer for half an hour. With a thermistor on the cell the band does this by itself.</p><label>The thermometer shows, in °C<input name="t" type="number" min="5" max="45" step="0.1" required></label>`, [['ok', 'Calibrate', 'main'], ['cancel', 'Cancel']], true); if (!v) return; const b = new Uint8Array(2); new DataView(b.buffer).setInt16(0, Math.round(+v.t * 100), true); await link.b.request(64, b); await diag(); await draw(); say('Calibrated. The band keeps this.'); },
+  async hand() { const others = people.filter((p) => p.id !== me.id && !p.demo), v = await ask(`<h2>Give the band to somebody else</h2><p>New minutes are saved for the person who wore it until now. Everything after that belongs to the new person.</p><label>New person<select name="p">${others.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>`, others.length ? [['ok', 'Hand over', 'main'], ['cancel', 'Cancel']] : [['cancel', 'Add the person first']], true); if (!v?.p) return; const b = await get('bands', live.diag.id), keep = me; me = people.find((p) => p.id === b.owner) ?? me; await sync(); await put('bands', { ...(await get('bands', b.id)), owner: v.p }); me = keep; await draw(); say(`The band now records for ${people.find((p) => p.id === v.p).name}.`); },
+  async rawd() { const out = ['time,green,x_g,y_g,z_g\n']; let n = 0; await link.b.rawSync(0, (p) => { say(`Raw page ${++n}`); p.ppg.forEach(([t, v], i) => { const a = p.acc[i]; out.push(`${t.toFixed(3)},${v},${a ? a.slice(1).map((q) => q.toFixed(4)).join(',') : ',,'}\n`); }); }); save('loorp_raw.csv', out, 'text/csv'); say(`${n} pages saved.`); },
+  async health() { const f = await pickFile('.zip,.xml'); if (!f) return; let buf = [], n = 0; const p = me.id; try { await readWorkouts(await openHealthFile(f), (w) => { buf.push({ ...w, p }); if (++n % 50 === 0) say(`${n} workouts`); }); } catch (e) { say(`This file could not be read: ${e.message}`); return; } await put('workouts', buf); await draw(); say(n ? `${n} workouts loaded for ${me.name}.` : 'There are no workouts in this file.'); } };
+document.addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b || b.closest('dialog') || b.closest('nav')) return; const p = people.find((x) => x.id === b.closest('[data-p]')?.dataset.p);
+  try {
+    if (b.id === 'connect') { if (link) { link.bye = true; await link.b.close(); return; } if (!navigator.bluetooth && globalThis.LoorpTransport === Transport) { tab = 'band'; await draw(); return; } b.disabled = true; try { say('Choose loorp in the list.'); await connect(); } finally { b.disabled = false; } return; }
+    if (act[b.id]) { b.disabled = true; try { await act[b.id](); } finally { b.disabled = false; } return; }
+    if (b.dataset.a === 'edit') await editPerson(p); if (b.dataset.a === 'csv') save(`loorp_${p.name}_minutes.csv`, csv((await minutesAll(p.id)).sort((x, y) => (x.t ?? 0) - (y.t ?? 0))), 'text/csv');
+    if (b.dataset.a === 'json') save(`loorp_${p.name}_${dayKey(now())}.json`, [JSON.stringify({ format: 'loorp-person-1', person: p, minutes: await minutesAll(p.id), workouts: await done((await dbp).transaction('workouts').objectStore('workouts').getAll(IDBKeyRange.bound([p.id], [p.id, []]))) })], 'application/json');
+    if (b.dataset.a === 'del' && (await ask(`<h2>Delete ${esc(p.name)}?</h2><p>All minutes and workouts of ${esc(p.name)} in this browser are deleted. This cannot be undone. Minutes that are still on the band stay there.</p>`, [['yes', 'Delete', 'bad'], ['cancel', 'Keep']]))) { await wipe(p.id); if (me?.id === p.id) me = null; await reload(); say('Deleted.'); }
+  } catch (x) { say(x.name === 'NotFoundError' ? 'No band chosen.' : why(x)); console.warn(x); } });
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide && !$('#dlg').open) { wide = innerWidth; draw(); } else paint(); }); setInterval(() => { if (link && live.diag && tab === 'band' && !busy && !$('#dlg').open) diag().catch(() => {}); }, 15000);
+reload().catch((e) => say(`This browser does not let the page store data (${e?.name}). Private windows often forbid it.`));
 </script></body></html>
