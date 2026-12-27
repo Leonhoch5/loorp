@@ -1,5 +1,7 @@
 # 2. Build
 
+Do the tests in [TESTS.md](v0.2/TESTS.md) at the steps marked with **T**. Nothing is glued before T4.
+
 ## Print
 
 0.4 mm nozzle, 0.12 to 0.16 mm layers, 4 walls, 100 % infill. **PETG or ASA in black.** Not PLA: it softens in a hot car. Black matters, because light must not leak from the LEDs straight into the sensors.
@@ -34,18 +36,19 @@ Screw or clamp the cover onto the tool, wind flat from the inside to the outside
 ![The open pack](images/pack_open.png)
 
 1. Solder the small parts first, then U3 and U1, USB last. [Picture](images/board_pack_top.png), values in the [schematic](../hardware/pack/loorp_pack_schematic.pdf). Leave C11 empty. The metal pad under U1 only carries heat; at this low current it also works without solder.
-2. **Before the cell goes on:** power it from USB. There should be about 4.2 V between CELL + and −, and 3.3 V on pad 3V3.
-3. Flash it (see part 3), then solder the coil to the two COIL pads. Direction does not matter.
+2. **Before the cell goes on:** power it from USB, limited to 100 mA. There should be about 4.2 V between CELL + and −, and 3.3 V on pad 3V3.
+3. **T2.** Flash it (see part 3), then solder the coil to the two COIL pads. Direction does not matter.
 4. Unplug USB. Solder the cell: red to +, black to −.
 5. Coil with ferrite into the base, board above it, cell on top with Kapton between, lid on.
 
 ## Band
 
-1. Solder the memory chip U4. Its dot points to the corner with the small triangle.
-2. Flash the board while the back is still free.
+1. **T1**, above all the direction of the light sensors. Then solder the memory chip U4: its dot belongs next to the small triangle, bottom right in [the picture](images/board_band_top.png).
+2. **T2.** Flash the board while the back is still free.
 3. Pour a thin layer of clear UV resin into the three windows of the skin plate, on a strip of smooth tape. Let it cure fully.
-4. Solder the coil (COIL), the motor (M+, M−) and at the very end the cell (BAT+, BAT−). **Check the cell's polarity twice.** There is no protection against swapped wires.
-5. Cover the board's back with Kapton. Then from the top: coil, ferrite, cell and motor, board with its parts towards the skin, skin plate.
-6. Test everything before you glue. Then seal the plate and the side light slot with skin-safe silicone.
+4. Glue the thermistor with thermal glue to the narrow side of the cell, next to the motor, and solder its thin wires to the two NTC pads. Direction does not matter. Insulate them.
+5. Solder the coil (COIL), the motor (M+, M−) and at the very end the cell (BAT+, BAT−), with wire no thicker than 0.5 mm including insulation: only half a millimetre is free between cell and board. **Check the cell's polarity twice.** There is no protection against swapped wires.
+6. Cover the board's back with Kapton. Then from the top: coil, ferrite, cell and motor, board with its parts towards the skin, skin plate.
+7. **T3 and T4 before you glue.** Then seal the plate and the side light slot with skin-safe silicone.
 
 The strap runs through both slots and over the top of the pod, as on a WHOOP. The pack slides over pod and strap.

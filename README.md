@@ -4,25 +4,28 @@ A cheap, WHOOP-style wrist band without a screen. It is worn all day, measures p
 
 ![loorp with its pack](docs/images/band_with_pack.png)
 
-**This is an untested first prototype.** Boards, firmware and case were checked by computer only. Nobody has built one yet. Order it to experiment with. It is not a medical device.
+**Version 0.2, an untested prototype.** Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
 
-## What the boards cost at JLCPCB
+## What it costs
 
 | | |
 |---|---|
-| Band board: 5 boards, 2 of them assembled | $45.97 |
-| Pack board: 5 bare boards | $2.00 |
-| **Together** | **$47.97** |
+| Boards at JLCPCB: 5 band boards (2 assembled) and 5 bare pack boards | **$47.99** |
+| Material for one complete device, if you build two | **about $49** |
+| A first order in Germany for two devices, with parts, shipping, duty and VAT | **about $150 to $170** |
 
-Prices of 22 to 27 December 2026. JLCPCB also bills a few spare parts, about $1. **Shipping and import VAT come on top.** So do the parts below.
-
-To stay under $50, two things are left for you to solder: the pack board (large parts) and one 8-pin memory chip on the band. If JLCPCB fits the memory chip too, the total is $53.12. If it also assembles the pack, it is about $74.
+The first line keeps the $50 limit for the boards. The other two are the honest ones: [cost report](docs/v0.2/COST.md).
 
 ## Start here
 
 1. [Order the boards and parts](docs/1_order.md)
 2. [Print the case, wind the coils, put it together](docs/2_build.md)
-3. [First start, safety, what is still open](docs/3_first_start.md)
+3. [First start, app and safety](docs/3_first_start.md)
+4. [Test plan with pass and fail](docs/v0.2/TESTS.md)
+
+## Reports of version 0.2
+
+[Audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
 
 ## What it can do
 
@@ -31,20 +34,24 @@ To stay under $50, two things are left for you to solder: the pack board (large 
 | Pod | 39 x 25 x 10.0 mm, 48 mm with the strap bars | 34.7 x 24 x 10.6 mm |
 | Screen | none | none |
 | Charging | pack slides on while you wear it, wireless | pack slides on while you wear it |
-| Battery | about 10 days, calculated | 14 days, stated by the maker |
-| Pulse, variability, sleep, skin temperature, steps | yes | yes |
+| Battery | 9 to 20 days, calculated. Plan with 9 | 14 days, stated by the maker |
+| Pulse, variability, sleep, steps | yes, unproven. Unclear readings are left out | yes |
+| Skin temperature | trend only | yes |
+| Recovery | compared with your own nights, with reasons, not validated | score |
 | Blood oxygen | rough estimate, not calibrated | yes |
 | Buzzing alarm | yes, a double tap stops it | yes |
 | ECG | no | only the MG model |
 | Water | splashes at best, untested | waterproof |
 | Data | stays with you, no subscription | subscription |
 
+![The app, with made-up data](docs/images/app_trends.png)
+
 ## What is in the folders
 
 - `hardware/` KiCad 10 projects, schematics as PDF, and the files for JLCPCB in `production/`
 - `firmware/` source for both boards, tests, and finished files in `ready-to-flash/`
 - `case/` STL for printing, STEP for changing, and the CadQuery source
-- `app/loorp.html` the app: one file, runs in Chrome or Edge on a computer or Android
+- `app/loorp.html` the app: one file, several people, all data stays in the browser. Chrome or Edge
 - `sim/` the calculations for the coils and the light sensor
 
 The scripts in `hardware/src` built the boards. They contain paths of the machine they ran on. For changes, simply open the KiCad files.

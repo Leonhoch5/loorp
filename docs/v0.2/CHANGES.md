@@ -1,0 +1,61 @@
+# Every changed file, V0.1 to V0.2
+
+V0.1 is the branch `main`, commit `ef355ec`. V0.2 is the branch `v0.2`. Nothing in V0.2 has run on real hardware. "Tested" means: by a program on a computer.
+
+## Hardware
+
+| File | What and why | Tested | Left |
+|---|---|---|---|
+| `hardware/src/band.py`, `place_band.py` | Thermistor input (R21, C31, pads NTC) against wrong heat limits (S1). Test pads VR and PPG (P3). Memory chip turned, next to its capacitor (P2) | rule check | on a board |
+| `hardware/src/pack.py` | Fuse F1 (S3), charger switch by the processor with R19 and R20 (S2) | rule check | on a board |
+| `hardware/src/pcb.py` | Two ground pins of the processor go straight to its centre pad. Made room for routing, shorter ground | rule check | |
+| `hardware/src/par.sh` | New: tries several router starts side by side | used | |
+| `hardware/band/*.kicad_sch, *.kicad_pcb, *_schematic.pdf` | The changed band board, routed again | ERC, DRC, comparison: 0 errors | antenna, light direction |
+| `hardware/pack/*.kicad_sch, *.kicad_pcb, *_schematic.pdf, *-lib-table` | The changed pack board, routed again. The tables also name the project's own library | ERC, DRC, comparison: 0 errors | |
+| `hardware/*/production/*` | Gerbers, part lists, positions and prices, made from the new boards | made by `fab.py` from the same source | JLCPCB's preview |
+
+## Firmware
+
+| File | What and why | Tested | Left |
+|---|---|---|---|
+| `firmware/core/loorp_talk.c`, `.h` | New heat rules: cell, skin, rise since the start, slow without a trusted thermometer (S1). Pack stops when hot (S2) and after 8 h | `test_talk.c`, 9 heat cases | real heat |
+| `firmware/core/lp0_health.c`, `.h` | Noise is measured, its share taken out, bad minutes refused (Q1). Beats around a movement are dropped (N2) | `test_hrv.c` | real light, real pulse shapes |
+| `firmware/core/lp0_core.c`, `.h` | Pulse search about five times less work (F1). Command DIAG and flag NO_CLOCK (A3, F4) | same results as before in 12,000 s; LOOPØ's 132,578 checks | |
+| `firmware/band/src/afe.c` | Thermistor, no lost samples (Q2), sign of life (F6) | compiled | on a board |
+| `firmware/band/src/imu.c` | Notices a dead motion sensor, starts it again (Q3, F3), asks for taps less often (F7) | compiled | on a board |
+| `firmware/band/src/main.c` | No variability without motion data (Q3), mean confidence (Q5), clock and alarm survive (F4), light tries again after a fault (F5), watchdog watches both threads (F6), self-calibration, DIAG, no raw signals off the arm (N3) | compiled | on a board |
+| `firmware/band/src/keep.c` | New: clock and alarm in memory that a restart leaves alone (F4) | compiled; lies above the boot loader's memory | on a board |
+| `firmware/band/src/power.c`, `app.h` | Pass the new temperatures on | compiled | |
+| `firmware/band/prj.conf` | 32 KB erase (F2), 10 ms limit for the motion bus (F3) | compiled | on a board |
+| `firmware/boards/.../loorp_band.dts` | Strong amplifier supply (N1), smaller boot area (F8) | compiled | |
+| `firmware/band/CMakeLists.txt`, `VERSION` | New file; version is now 0.2, because 1.0 promised too much | compiled | |
+| `firmware/pack/src/main.c` | Temperature of the board, stops coil and charging (S2) | compiled; formula checked by hand | sensor is only good to about 5 °C |
+| `firmware/ready-to-flash/*` | Built from exactly this source | checksums; update signature checked | never flashed |
+| `firmware/tests/test_talk.c`, `test_hrv.c` | Heat cases, noise, lost samples, movement | they are the tests | |
+
+A band with V0.1 firmware cannot be updated by radio, because the memory areas moved. Flash it once by wire.
+
+## App
+
+| File | What and why | Tested | Left |
+|---|---|---|---|
+| `app/loorp_data.js` | New: all rules and calculations. Quality, night, own range, recovery with reasons, load, owner of a band, Apple Health (A1, A2, H1) | `test.mjs`, 15 tests | real people |
+| `app/loorp_page.html` | New page: people, local database, day, trends, workouts, state of the band, saving, deleting | `test_page.py` with a simulated band | real band |
+| `app/loorp.html` | Both joined with LOOPØ's kit by `build.py` | same | |
+| `app/build.py` | Joins the new file too. LOOPØ's `scores.js` is no longer used: its weights were untested | used | |
+| `app/test.mjs`, `test_page.py` | New tests | | |
+
+Everything the old page could do is still there: live pulse, fetch, CSV, raw signals, buzz, alarm, oxygen, calibration, made-up data.
+
+## Case
+
+No file in `case/` was changed. The new boards were put into the case by `fit_check.py`: 0 collisions. The thermistor fits beside the cell, next to the motor. Print and wear must show the rest.
+
+## Documents and calculations
+
+| File | What |
+|---|---|
+| `README.md`, `docs/1_order.md`, `2_build.md`, `3_first_start.md` | Honest costs, new parts, tests as build steps, safety, app |
+| `docs/v0.2/*` | Audit, battery, cost, tests, limits, protocol, iPhone, this list |
+| `docs/images/*` | New boards and new app |
+| `sim/battery.py` | New: the battery budget |

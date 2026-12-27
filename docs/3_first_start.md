@@ -2,7 +2,7 @@
 
 ## Flash
 
-Band, pads on the back: IO, CK, RST, 3V3, G. Pack, pads along the edge from left to right: IO, CK, RS, 3V3, G, TX. Connect IO, CK, G and 3V3 of the probe. A new nRF52832 can be locked, so erase it first.
+Band, pads on the back: IO, CK, RST, 3V3, G. Pack, pads along the edge from left to right: IO, CK, RS, 3V3, G, CE. Connect IO, CK, G and 3V3 of the probe. A new nRF52832 can be locked, so erase it first.
 
 ```
 pyocd erase --chip -t nrf52832
@@ -21,15 +21,24 @@ pyocd flash -t stm32f030f4 firmware/ready-to-flash/pack.hex
 
 The private key that signs the updates is not in this project. A band flashed with `band_with_update.hex` from here only takes updates that the owner of this project has signed. To make your own updates, use [your own key](../firmware/keys/README.md) and build again. `band.hex` takes no wireless updates.
 
-## Test, in this order
+## The app
 
-1. Band on a lab supply at 3.8 V, limited to 100 mA, instead of the cell. After the start it should draw well under 1 mA on average.
-2. Open `app/loorp.html` in Chrome, press "Connect the band" and pick loorp.
-3. Lay a finger on the windows. The green lights go on and a pulse wave appears.
-4. "Buzz" tests the motor.
-5. Calibrate the temperature. Before that it can be wrong by 10 °C.
-6. Now solder the cell. Slide the pack on: after 1 to 5 seconds one light runs along the pack. That means the band answers.
-7. **Stay with it for the whole first charge.** Feel the pod every few minutes. It may get lukewarm, not hot. Do this on the table, not on the wrist.
+`app/loorp.html` runs in Chrome or Edge. On a computer a double click is enough. On an Android phone the page must come from a web address with https: switch on GitHub Pages for this project (Settings, Pages, branch) and open `/app/loorp.html` there.
+
+1. Add a person. Each person has own data and an own range.
+2. Press "Connect band" and pick loorp. The band belongs to the person who was chosen. Somebody else has to take it over on purpose.
+3. The tab Band shows whether all parts answer. That is also the best tool for the first tests.
+4. Data lives in this browser only. Press "Save everything" now and then.
+
+The band calibrates its skin temperature by itself after 30 minutes on a table, if the thermistor is fitted.
+
+## Tests
+
+[TESTS.md](v0.2/TESTS.md) has the order, the limits, and what to do when one fails. The three that matter most:
+
+1. Before power: direction of the light sensors.
+2. **The first ten charges on a table, with thermometers, somebody present, never on the wrist.**
+3. Before you believe a number: a night next to a chest strap.
 
 ## Buttons and lights
 
@@ -38,33 +47,17 @@ The private key that signs the updates is not in this project. A band flashed wi
 - The pack stops when the band is nearly full and looks again after 20 minutes.
 - Double tap on the band stops the alarm.
 
+- All four lights dark except the last one, blinking, while on USB: the pack is too hot or too cold to be charged.
+
 ## Safety
 
-- Charging stops above 43 °C, slows down above 39 °C and does not start below 10 °C. The sensor for this sits on the skin side, not on the cell.
+- Charging the band stops when its cell is above 42 or below 5 °C, the skin side above 41 °C, or when it has warmed up by more than 8 °C. Without a thermistor it stays slow.
+- The pack stops at 50 °C on its own board, after 8 hours, and when the band falls silent. It does not fill its own cell above 40 or below 5 °C.
+- These limits were tested in simulation only. **The pack is not safe for use on the wrist until tests 4 and 5 have passed.**
 - If the band's processor is not running, its charger still takes 21 mA. The pack ends that after 10 minutes at most.
-- The pack finds a band by the way it changes the coil. In the simulation coins and steel were never charged, and at most 92 J went into a coin. Still, keep metal off it.
-- Do not use a cell that is swollen, dented or was shorted.
-- Not for swimming. Not for health decisions.
+- Do not use a cell that is swollen, dented or was shorted. Keep metal off the pack.
+- Not for swimming. Not for health decisions. Not for children.
 
-## What nobody knows yet
+## Known limits
 
-These things can only be found out on a real one:
-
-- **Light sensor direction** (PD1, PD2), see part 1.
-- **Radio range on the wrist.** The antenna is a standard one from TI, but skin and cell detune it. C21, R7 and C22 are there to correct it.
-- **Quality of the pulse signal.** The brightness of the green lights drops when the cell is below about 3.8 V.
-- **Whether the charger chip really stops** when its PROG pin is pulled up. Its datasheet names two different thresholds. Test: during charging the current must fall to zero several times a second.
-- **Warmth on the skin, battery life, tightness against water, how it feels.**
-- **An empty band on a loosely fitting pack** may need the button pressed more than once.
-
-## What was checked by computer
-
-| Check | Result |
-|---|---|
-| KiCad rules, both boards | no errors, no open connections |
-| Board and schematic match | yes |
-| Case with both boards inside | no collisions |
-| Charging: 3 fits, 4 cell voltages | charges, holds about 5 V, stops at about 13 mA |
-| Taken off and put back, band restarts, pack switched on with band on it | charges again |
-| Raw log | 15.4 hours, no lost page in 5 restarts |
-| LOOPØ's core tests on the changed code | 132,578 checks, 0 failed |
+[LIMITS.md](v0.2/LIMITS.md)
