@@ -1,4 +1,4 @@
-(kicad_sch (version 20250114) (generator "loorp_schgen") (generator_version "9.0") (uuid "9d669320-5b6a-54fe-a6dd-ede388bafb3d") (paper "A3") (title_block (title "loorp power pack: slides onto the band") (date "2026-12-27") (rev "1.0") (company "loorp, open wrist band") (comment 1 "Use only a cell with its own protection board")(comment 2 "Coil runs at 128 kHz. Not for phones or other chargers"))
+(kicad_sch (version 20250114) (generator "loorp_schgen") (generator_version "9.0") (uuid "9d669320-5b6a-54fe-a6dd-ede388bafb3d") (paper "A3") (title_block (title "loorp power pack: slides onto the band") (date "2026-12-27") (rev "0.2") (company "loorp, open wrist band") (comment 1 "Use only a cell with its own protection board")(comment 2 "Coil runs at 128 kHz. Not for phones or other chargers"))
 (lib_symbols
 (symbol "power:PWR_FLAG" 
 		(power global) 
@@ -2263,6 +2263,124 @@
 					(effects 
 						(font 
 							(size 1.27 1.27)))))) 
+		(embedded_fonts no))
+(symbol "Device:Polyfuse" 
+		(pin_numbers 
+			(hide yes)) 
+		(pin_names 
+			(offset 0)) 
+		(exclude_from_sim no) 
+		(in_bom yes) 
+		(on_board yes) 
+		(in_pos_files yes) 
+		(duplicate_pin_numbers_are_jumpers no) 
+		(property "Reference" "F" 
+			(at -2.54 0 90) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(property "Value" "Polyfuse" 
+			(at 2.54 0 90) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(property "Footprint" "" 
+			(at 1.27 -5.08 0) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(hide yes) 
+			(effects 
+				(font 
+					(size 1.27 1.27)) 
+				(justify left))) 
+		(property "Datasheet" "" 
+			(at 0 0 0) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(hide yes) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient" 
+			(at 0 0 0) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(hide yes) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch" 
+			(at 0 0 0) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(hide yes) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(property "ki_fp_filters" "*polyfuse* *PTC*" 
+			(at 0 0 0) 
+			(show_name no) 
+			(do_not_autoplace no) 
+			(hide yes) 
+			(effects 
+				(font 
+					(size 1.27 1.27)))) 
+		(symbol "Polyfuse_0_1" 
+			(polyline 
+				(pts 
+					(xy -1.524 2.54) 
+					(xy -1.524 1.524) 
+					(xy 1.524 -1.524) 
+					(xy 1.524 -2.54)) 
+				(stroke 
+					(width 0) 
+					(type default)) 
+				(fill 
+					(type none))) 
+			(rectangle 
+				(start -0.762 2.54) 
+				(end 0.762 -2.54) 
+				(stroke 
+					(width 0.254) 
+					(type default)) 
+				(fill 
+					(type none))) 
+			(polyline 
+				(pts 
+					(xy 0 2.54) 
+					(xy 0 -2.54)) 
+				(stroke 
+					(width 0) 
+					(type default)) 
+				(fill 
+					(type none)))) 
+		(symbol "Polyfuse_1_1" 
+			(pin passive line 
+				(at 0 3.81 270) 
+				(length 1.27) 
+				(name "" 
+					(effects 
+						(font 
+							(size 1.27 1.27)))) 
+				(number "1" 
+					(effects 
+						(font 
+							(size 1.27 1.27))))) 
+			(pin passive line 
+				(at 0 -3.81 90) 
+				(length 1.27) 
+				(name "" 
+					(effects 
+						(font 
+							(size 1.27 1.27)))) 
+				(number "2" 
+					(effects 
+						(font 
+							(size 1.27 1.27)))))) 
 		(embedded_fonts no)))
 (rectangle (start 10 14) (end 190 104) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "cec1e559-f55c-5270-8795-fb5ed25d0f21"))
 (text "1  USB-C AND CELL CHARGER, 255 mA" (exclude_from_sim no) (at 11.5 15.5 0) (effects (font (size 2.2 2.2) (bold yes)) (justify left top)) (uuid "2e619e4a-0707-5d1d-953f-db5b3360b0ec"))
@@ -2322,7 +2440,7 @@
 (wire (pts (xy 116.84 60.96) (xy 114.3 60.96)) (stroke (width 0) (type default)) (uuid "2aec1adc-2b50-57f2-bbac-0568cb187073"))
 (global_label "CHRG_N" (shape passive) (at 114.3 60.96 180) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "771598c0-20fb-5b9b-8888-d2d03699eb05") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.3 60.96 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 116.84 55.88) (xy 114.3 55.88)) (stroke (width 0) (type default)) (uuid "fba34dff-abf1-5c29-ba95-c94d4af11852"))
-(global_label "VUSB" (shape passive) (at 114.3 55.88 180) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "2425104b-7c3d-503c-9ad9-4b98270c25be") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.3 55.88 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(global_label "CE" (shape passive) (at 114.3 55.88 180) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "f73c6a6a-9914-5100-94a2-587bc12ddf95") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 114.3 55.88 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 124.46 73.66) (xy 124.46 76.2)) (stroke (width 0) (type default)) (uuid "083e0ec2-0fca-5f7c-884a-0a2f8febe4a9"))
 (symbol (lib_id "power:GND") (at 124.46 76.2 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "df021455-744a-5260-b2b2-8ab6a35f331a") (property "Reference" "#PWR010" (at 127.26 75 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 127.26 77.2 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 124.46 76.2 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 124.46 76.2 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "4790b151-4858-591e-bf59-b62e69daf3e6"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR010") (unit 1)))))
 (symbol (lib_id "Device:R") (at 152.4 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d0618962-e79d-5935-b985-2649be15b17a") (property "Reference" "R3" (at 155.2 77.54 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "4.7k" (at 155.2 79.74 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 152.4 78.74 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 152.4 78.74 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C17673" (at 152.4 78.74 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 152.4 78.74 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "ac63b9bd-0691-5a7d-aac5-e6f8cb862c37"))(pin "2" (uuid "f9e6ac15-f289-5bff-9ce7-ca7785384650"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "R3") (unit 1)))))
@@ -2337,7 +2455,7 @@
 (symbol (lib_id "power:GND") (at 165.1 69.85 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9a159421-6b92-5326-a443-d0941bd54891") (property "Reference" "#PWR012" (at 167.9 68.65 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 167.9 70.85 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 165.1 69.85 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 165.1 69.85 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "450b8625-6e26-560d-89d6-6b599e45d938"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR012") (unit 1)))))
 (symbol (lib_id "Connector:TestPoint") (at 177.8 45.72 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "a7e1af1c-b7ff-59df-9040-9817c424b082") (property "Reference" "J2" (at 180.6 44.52 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "CELL +" (at 180.6 46.72 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" (at 177.8 45.72 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 177.8 45.72 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 177.8 45.72 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 177.8 45.72 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "49336a80-202b-51b3-9b14-40bad00d9d17"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "J2") (unit 1)))))
 (wire (pts (xy 177.8 45.72) (xy 177.8 48.26)) (stroke (width 0) (type default)) (uuid "8c27f5c5-6dc1-5b99-bd1d-70d63397784c"))
-(global_label "VBAT" (shape passive) (at 177.8 48.26 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "7c3d029d-3fb1-59e6-b2ea-209597a3fad7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.8 48.26 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(global_label "CELLP" (shape passive) (at 177.8 48.26 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "caa11b17-a0e7-525f-b414-7542c2db500c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 177.8 48.26 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (symbol (lib_id "Connector:TestPoint") (at 177.8 66.04 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "d8fbb28d-a985-59b9-afc4-e3361dc1badd") (property "Reference" "J3" (at 180.6 64.84 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "CELL -" (at 180.6 67.04 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" (at 177.8 66.04 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 177.8 66.04 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 177.8 66.04 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 177.8 66.04 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "a3414103-5927-5216-8229-7718ec459c5d"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "J3") (unit 1)))))
 (wire (pts (xy 177.8 66.04) (xy 177.8 68.58)) (stroke (width 0) (type default)) (uuid "0e7410f7-787b-5bbd-9c78-52f4c381b9b5"))
 (symbol (lib_id "power:GND") (at 177.8 68.58 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "846f8bc5-7ef9-5c1c-8970-a0efca358f28") (property "Reference" "#PWR013" (at 180.6 67.38 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 180.6 69.58 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 177.8 68.58 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 177.8 68.58 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "b6623ca7-7c03-5466-b076-19bbb862e61c"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR013") (unit 1)))))
@@ -2407,7 +2525,7 @@
 (wire (pts (xy 76.2 147.32) (xy 76.2 144.78)) (stroke (width 0) (type default)) (uuid "c558ba5e-2434-52af-be1f-17d68944fc54"))
 (global_label "+3V3" (shape passive) (at 76.2 144.78 90) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "496020b5-35c7-5c13-b876-ce16a0cd4710") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 76.2 144.78 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 88.9 175.26) (xy 91.44 175.26)) (stroke (width 0) (type default)) (uuid "488e0558-dc03-5bd4-ba48-c1c0003cd7a8"))
-(global_label "TX" (shape passive) (at 91.44 175.26 0) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "cc3b8629-5c29-53c8-9c16-4b6884193fdf") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 175.26 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(global_label "CE" (shape passive) (at 91.44 175.26 0) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "9885feeb-cdb5-5f55-bd9b-ebc6e155558f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 175.26 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 88.9 177.8) (xy 91.44 177.8)) (stroke (width 0) (type default)) (uuid "db1a0381-b51b-5d1e-9b17-4070a00e8bbc"))
 (global_label "PWM_H" (shape passive) (at 91.44 177.8 0) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "2f4ecb50-a4ff-5f78-95fc-2cca8cf405c4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 91.44 177.8 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 88.9 180.34) (xy 91.44 180.34)) (stroke (width 0) (type default)) (uuid "71a8db6b-742b-5a63-a38a-96888fb485ff"))
@@ -2454,9 +2572,9 @@
 (symbol (lib_id "Connector:TestPoint") (at 86.36 226.06 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e83ac8dc-b494-5480-a660-46088b0282cc") (property "Reference" "TP5" (at 89.16 224.86 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "GND" (at 89.16 227.06 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 86.36 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 86.36 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 86.36 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 86.36 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "6de8d419-11b7-5a59-baa4-8f206dd55435"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "TP5") (unit 1)))))
 (wire (pts (xy 86.36 226.06) (xy 86.36 228.6)) (stroke (width 0) (type default)) (uuid "28e848a9-9bcd-5139-a6fe-737fdaf8afb3"))
 (symbol (lib_id "power:GND") (at 86.36 228.6 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4be6326a-7146-56ea-8139-d7060941e8c9") (property "Reference" "#PWR024" (at 89.16 227.4 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 89.16 229.6 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 86.36 228.6 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 86.36 228.6 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "39291462-4d2e-5eb2-9c98-267281093217"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR024") (unit 1)))))
-(symbol (lib_id "Connector:TestPoint") (at 101.6 226.06 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2604940c-1e5c-50c8-80b3-ed143eaa3125") (property "Reference" "TP6" (at 104.4 224.86 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "TX" (at 104.4 227.06 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "f1f271cc-4eb1-5638-b4eb-42480536d22f"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "TP6") (unit 1)))))
+(symbol (lib_id "Connector:TestPoint") (at 101.6 226.06 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "2604940c-1e5c-50c8-80b3-ed143eaa3125") (property "Reference" "TP6" (at 104.4 224.86 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "CE" (at 104.4 227.06 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 101.6 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "f1f271cc-4eb1-5638-b4eb-42480536d22f"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "TP6") (unit 1)))))
 (wire (pts (xy 101.6 226.06) (xy 101.6 228.6)) (stroke (width 0) (type default)) (uuid "03919452-d14f-5b89-b003-8f967b425e42"))
-(global_label "TX" (shape passive) (at 101.6 228.6 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "e3ef82ee-956e-53db-ba6c-5c10dd78d61d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 228.6 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(global_label "CE" (shape passive) (at 101.6 228.6 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "34818d2b-7baa-5dba-a89e-f1ed2ad9a225") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 101.6 228.6 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (symbol (lib_id "Switch:SW_Push") (at 129.54 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "72c30bbf-fdf2-5a94-8be9-c199724e36a2") (property "Reference" "SW1" (at 126.54 220.56 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "button" (at 126.54 222.76 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Button_Switch_SMD:SW_SPST_TS-1088-xR020" (at 129.54 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 129.54 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C720477" (at 129.54 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "TS-1088-AR02016" (at 129.54 226.06 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "be7c5cfe-6a07-5afa-a229-0a934acf783e"))(pin "2" (uuid "cd102cb9-d06c-57c2-b9b6-1075c4339015"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "SW1") (unit 1)))))
 (wire (pts (xy 124.46 226.06) (xy 121.92 226.06)) (stroke (width 0) (type default)) (uuid "8021da90-41ff-558c-b37b-a9b9bb5ac352"))
 (global_label "BTN" (shape passive) (at 121.92 226.06 180) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "d11aa35e-fdcb-57db-b1af-e48c5a2abd8a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 121.92 226.06 0) (effects (font (size 1.1 1.1)) (hide yes))))
@@ -2577,14 +2695,29 @@
 (symbol (lib_id "Connector:TestPoint") (at 317.5 185.42 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "e386ff65-ece6-5cc1-946b-d4a659e63fbf") (property "Reference" "J5" (at 320.3 184.22 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "TX COIL B" (at 320.3 186.42 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" (at 317.5 185.42 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 317.5 185.42 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "" (at 317.5 185.42 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 317.5 185.42 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "00fea8cf-e9aa-5aa6-a91f-dc49ecdc0474"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "J5") (unit 1)))))
 (wire (pts (xy 317.5 185.42) (xy 317.5 187.96)) (stroke (width 0) (type default)) (uuid "8a6516e3-083c-5013-97d6-e0baaa5fa391"))
 (global_label "SNS" (shape passive) (at 317.5 187.96 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "8e6933a0-5c9f-502b-864b-e1f921d6b166") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 317.5 187.96 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(symbol (lib_id "Device:Polyfuse") (at 182.88 27.94 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "53fa32fd-eba3-5f3a-80ac-cec443ff9ee5") (property "Reference" "F1" (at 185.68 26.74 90) (effects (font (size 1.1 1.1)) (justify right)))(property "Value" "0.5 A" (at 185.68 28.94 90) (effects (font (size 1.1 1.1)) (justify right)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 182.88 27.94 90) (effects (font (size 1.1 1.1)) (justify right) (hide yes)))(property "Datasheet" "" (at 182.88 27.94 90) (effects (font (size 1.1 1.1)) (justify right) (hide yes)))(property "LCSC" "C269104" (at 182.88 27.94 90) (effects (font (size 1.1 1.1)) (justify right) (hide yes)))(property "MPN" "SMD0805B050TF" (at 182.88 27.94 90) (effects (font (size 1.1 1.1)) (justify right) (hide yes)))(pin "1" (uuid "5d00d8b5-ab08-5d50-bba7-c4d0a329c862"))(pin "2" (uuid "c7724d3c-cb8b-5940-8611-a8f2e250ceee"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "F1") (unit 1)))))
+(wire (pts (xy 179.07 27.94) (xy 176.53 27.94)) (stroke (width 0) (type default)) (uuid "7df93bf8-b0e5-5f30-bb71-011675187d78"))
+(global_label "CELLP" (shape passive) (at 176.53 27.94 180) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "557309cc-a061-5774-b985-619d7fc70d0b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 176.53 27.94 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(wire (pts (xy 186.69 27.94) (xy 189.23 27.94)) (stroke (width 0) (type default)) (uuid "cd0283ec-6306-5af2-8d6a-feecc94cfe5f"))
+(global_label "VBAT" (shape passive) (at 189.23 27.94 0) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "c3089baa-7899-5d03-b237-5939361b3318") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 189.23 27.94 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(symbol (lib_id "Device:R") (at 109.22 40.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9f1edc14-f304-5fba-88e5-418074c84a2e") (property "Reference" "R19" (at 112.02 39.44 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "100k" (at 112.02 41.64 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 109.22 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 109.22 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C149504" (at 109.22 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 109.22 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "d8291658-6163-5cef-b13a-f32b6508c7da"))(pin "2" (uuid "3e78866d-595a-5580-b3e6-86ee9e1978e1"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "R19") (unit 1)))))
+(wire (pts (xy 109.22 36.83) (xy 109.22 34.29)) (stroke (width 0) (type default)) (uuid "ea2bd398-9038-5a72-8879-b3f3458c35c7"))
+(global_label "VUSB" (shape passive) (at 109.22 34.29 90) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "fb0248a1-9f3c-51d5-9db9-470b1b849be2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 109.22 34.29 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(wire (pts (xy 109.22 44.45) (xy 109.22 46.99)) (stroke (width 0) (type default)) (uuid "a7d29741-f606-5668-a2c4-2d717d726917"))
+(global_label "CE" (shape passive) (at 109.22 46.99 270) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify right)) (uuid "523b93e3-cbd4-5993-b9d3-b24f4d16d410") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 109.22 46.99 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(symbol (lib_id "Device:R") (at 96.52 40.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "669b63b8-c025-5f7f-a6f8-bc325e62ed63") (property "Reference" "R20" (at 99.32 39.44 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "100k" (at 99.32 41.64 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 96.52 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 96.52 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C149504" (at 96.52 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 96.52 40.64 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "e40ec2df-2882-50ce-8306-6b3a6e271a06"))(pin "2" (uuid "de5653b8-e7bd-5c0a-9405-8cb33ad3819b"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "R20") (unit 1)))))
+(wire (pts (xy 96.52 36.83) (xy 96.52 34.29)) (stroke (width 0) (type default)) (uuid "bcfb2240-dfa1-548a-a5e0-d68359fbdbf6"))
+(global_label "CE" (shape passive) (at 96.52 34.29 90) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "6c5b0d9a-02cf-5a9f-a370-3e781c773ce2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 96.52 34.29 0) (effects (font (size 1.1 1.1)) (hide yes))))
+(wire (pts (xy 96.52 44.45) (xy 96.52 46.99)) (stroke (width 0) (type default)) (uuid "c9e4cb9c-deed-5865-86a8-3ed910385322"))
+(symbol (lib_id "power:GND") (at 96.52 46.99 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f9ad8bb6-df9b-5837-b88b-00c78c89eb5d") (property "Reference" "#PWR033" (at 99.32 45.79 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 99.32 47.99 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 96.52 46.99 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 96.52 46.99 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "753d69bd-15f7-5f7d-8121-f8a9a58e82b9"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR033") (unit 1)))))
 (symbol (lib_id "Device:C") (at 208.28 137.16 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "41e4eb32-5283-5ee2-bcfd-b58111d9da8d") (property "Reference" "C12" (at 211.08 135.96 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "10u" (at 211.08 138.16 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" (at 208.28 137.16 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 137.16 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C15850" (at 208.28 137.16 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 208.28 137.16 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "83f92c4b-94ca-522f-a098-cc4d2c085647"))(pin "2" (uuid "d3d88ee5-3d49-58cd-9007-a8db21f9ad3b"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "C12") (unit 1)))))
 (wire (pts (xy 208.28 133.35) (xy 208.28 130.81)) (stroke (width 0) (type default)) (uuid "cd7249ae-13e7-585a-9fe9-bc2a966bd06d"))
 (global_label "VBAT" (shape passive) (at 208.28 130.81 90) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "ef02c337-d799-5add-b189-ae31012fe581") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 130.81 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 208.28 140.97) (xy 208.28 143.51)) (stroke (width 0) (type default)) (uuid "766d2233-7926-53e8-bad1-1ffb3279d5f0"))
-(symbol (lib_id "power:GND") (at 208.28 143.51 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f9ad8bb6-df9b-5837-b88b-00c78c89eb5d") (property "Reference" "#PWR033" (at 211.08 142.31 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 211.08 144.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 208.28 143.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 143.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "753d69bd-15f7-5f7d-8121-f8a9a58e82b9"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR033") (unit 1)))))
+(symbol (lib_id "power:GND") (at 208.28 143.51 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "721c8dd9-bc85-5723-bb0d-82d58091cdef") (property "Reference" "#PWR034" (at 211.08 142.31 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 211.08 144.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 208.28 143.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 143.51 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "0e2f84b2-fdd4-599a-9271-6affcb72bd67"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR034") (unit 1)))))
 (symbol (lib_id "Device:C") (at 208.28 160.02 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "3f842e15-bb6b-5ecc-94bc-b10187047522") (property "Reference" "C13" (at 211.08 158.82 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Value" "10u" (at 211.08 161.02 0) (effects (font (size 1.1 1.1)) (justify left)))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder" (at 208.28 160.02 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 160.02 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "LCSC" "C15850" (at 208.28 160.02 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "MPN" "" (at 208.28 160.02 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "991c1825-583b-5fd9-b9be-ae9f2e949b83"))(pin "2" (uuid "832e2b88-74d3-520d-bd05-fe7b49ddf381"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "C13") (unit 1)))))
 (wire (pts (xy 208.28 156.21) (xy 208.28 153.67)) (stroke (width 0) (type default)) (uuid "859db5c8-806d-5b65-9d35-6d131f9e6b7e"))
 (global_label "VBAT" (shape passive) (at 208.28 153.67 90) (fields_autoplaced yes) (effects (font (size 1.1 1.1)) (justify left)) (uuid "8c532d8a-1210-52f2-a0a8-8a0aea870dc7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 208.28 153.67 0) (effects (font (size 1.1 1.1)) (hide yes))))
 (wire (pts (xy 208.28 163.83) (xy 208.28 166.37)) (stroke (width 0) (type default)) (uuid "598bc061-8807-503b-a5c0-e4907601c7d1"))
-(symbol (lib_id "power:GND") (at 208.28 166.37 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "721c8dd9-bc85-5723-bb0d-82d58091cdef") (property "Reference" "#PWR034" (at 211.08 165.17 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 211.08 167.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 208.28 166.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 166.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "0e2f84b2-fdd4-599a-9271-6affcb72bd67"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR034") (unit 1)))))
+(symbol (lib_id "power:GND") (at 208.28 166.37 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f5ee0978-5515-5688-93c4-a3c6267592b4") (property "Reference" "#PWR035" (at 211.08 165.17 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Value" "GND" (at 211.08 167.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Footprint" "" (at 208.28 166.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(property "Datasheet" "" (at 208.28 166.37 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes)))(pin "1" (uuid "5e94f0ab-366a-58e8-9171-b1e037ef7077"))(instances (project "loorp_pack" (path "/9d669320-5b6a-54fe-a6dd-ede388bafb3d" (reference "#PWR035") (unit 1)))))
 (sheet_instances (path "/" (page "1"))) (embedded_fonts no))

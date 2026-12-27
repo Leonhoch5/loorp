@@ -87,11 +87,12 @@
     "R2",
     "R8",
     "R15",
-    "R20"
+    "R20",
+    "R21"
    ],
-   "qty": 4,
+   "qty": 5,
    "price": 0.0015,
-   "line": 0.012,
+   "line": 0.015,
    "stock": 9721665,
    "kind": "Basic",
    "maker": "UNI ROYAL Uniroyal Elec",
@@ -696,18 +697,19 @@
    "mpn": "0402B102K500NT",
    "value": "1n",
    "refs": [
-    "C29"
+    "C29",
+    "C31"
    ],
-   "qty": 1,
+   "qty": 2,
    "price": 0.0041,
-   "line": 0.0082,
+   "line": 0.0164,
    "stock": 3139326,
    "kind": "Basic",
    "maker": "FH Guangdong Fenghua Advanced Tech",
    "by_hand": false
   }
  ],
- "parts_total": 18.18,
+ "parts_total": 18.19,
  "extended": 5,
- "joints": 454
+ "joints": 462
 }

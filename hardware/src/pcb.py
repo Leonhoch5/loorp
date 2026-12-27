@@ -89,6 +89,7 @@ if __name__=='__main__':
         for i in range(3):
             for j in range(3): via(b,'GND',13.6+(i-1)*1.4,10+(j-1)*1.4)
         P={(f.GetReference(),q.GetNumber()):(q.GetPosition().x/1e6-100,q.GetPosition().y/1e6-100) for f in b.GetFootprints() for q in f.Pads()}
+        g1=P['U1','45']; g2=P['U1','31']; track(b,'GND',[g1,(g1[0],12.0)],.2); track(b,'GND',[g2,(12.0,g2[1])],.2)   # ground pins straight to the pad under the chip
         a=P['U1','30']; l1=P['L1','1']; l2=P['L1','2']; c=P['C20','1']; r1=P['R7','1']; r2=P['R7','2']
         track(b,'ANT',[a,(l1[0],a[1]),l1],.25)
         track(b,'RF1',[l2,(c[0],l2[1]),c],.34); track(b,'RF1',[(c[0],l2[1]),(r1[0]+.1,r1[1])],.34)

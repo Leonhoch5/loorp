@@ -1,7 +1,7 @@
 """loorp band board: every part, its connections, its place in the schematic (mm on an A3 sheet) and on the board (mm, seen from the skin side)."""
 from schgen import Sheet
 R='Resistor_SMD:R_0402_1005Metric'; C='Capacitor_SMD:C_0402_1005Metric'; C6='Capacitor_SMD:C_0603_1608Metric'
-S23='Package_TO_SOT_SMD:SOT-23'; WP='TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm'; TP='TestPoint:TestPoint_Pad_D1.0mm'
+S23='Package_TO_SOT_SMD:SOT-23'; WP='TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm'; TP='TestPoint:TestPoint_Pad_D1.0mm'; TW='TestPoint:TestPoint_Pad_D1.5mm'
 RV={'0R':'C17168','10R':'C25077','330R':'C25104','1k':'C11702','2.2k':'C25879','10k':'C25744','33k':'C25779','47k':'C25792','51k':'C25794','100k':'C25741','200k':'C25764','220k':'C25767','330k':'C25778','1M':'C26083'}
 CV={'1p':'C1550','12p':'C1547','18p':'C1549','22p':'C1555','100p':'C1546','1n':'C1523','10n':'C15195','22n':'C1532','100n':'C1525','1u':'C52923','4.7u':'C23733','10u':'C15525'}
 P=[]
@@ -35,7 +35,7 @@ r('R5','1M','VBAT','VBAT_SNS',(268,46),(18.6,14.2,90)); r('R6','1M','VBAT_SNS',G
 p('U1','MCU_Nordic:nRF52832-QFxx','nRF52832-QFAA','Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.6x4.6mm','C77540',{
  '1':'DEC1','2':'XL1','3':'XL2','4':'TEMP','5':'PPG','6':'AFE_PWR','7':'LEDI0','8':'LEDI1','9':'LEDI2','10':'LED_G','11':'LED_R','12':'LED_IR','13':V,
  '14':'FL_CS','15':'MISO','16':'SCK','17':'MOSI','18':'ACC_SDA','19':'ACC_SCL','20':'SIDE_G','21':None,'22':'SIDE_R','23':'MOTOR','24':'RESET_N','25':'SWDCLK','26':'SWDIO',
- '27':None,'28':None,'29':None,'30':'ANT','31':G,'32':None,'33':'DEC3','34':'XC1','35':'XC2','36':V,'37':None,'38':None,'39':'CHRG_N','40':'VBAT_SNS','41':'VRECT_SNS','42':'CHG_CTL','43':None,'44':None,'45':G,'46':'DEC4','47':None,'48':V,'49':G},
+ '27':None,'28':None,'29':None,'30':'ANT','31':G,'32':None,'33':'DEC3','34':'XC1','35':'XC2','36':V,'37':None,'38':None,'39':'CHRG_N','40':'VBAT_SNS','41':'VRECT_SNS','42':'CHG_CTL','43':'NTC','44':None,'45':G,'46':'DEC4','47':None,'48':V,'49':G},
  (104,160),(13.6,9.2,180),mpn='nRF52832-QFAA-R',dx=(14,-45))
 c('C8','100n','DEC1',G,(24,106),(17.7,11.6,0)); c('C9','100p','DEC3',G,(24,128),(9.7,9.3,180)); c('C11','1u','DEC4',G,(24,150),(15.4,13.3,0))
 c('C12','100n',V,G,(44,106),(16.9,5.3,0)); c('C13','100n',V,G,(44,128),(9.7,11.5,180)); c('C14','100n',V,G,(44,150),(17.7,12.5,0)); c('C15','4.7u',V,G,(44,172),(17.5,4.3,0))
@@ -77,12 +77,16 @@ p('LED5','Device:LED','infrared 940nm','LED_SMD:LED_0603_1608Metric','C965886',{
 c('C28','22u','VBAT',G,(288,204),(29.9,8.0,90),fp=C6,lcsc='C59461')
 p('D7','Device:D','1N4148WS',sD,'C2128',{'2':'TEMP','1':G},(396,212,90),(14.3,3.8,0),mpn='1N4148WS')
 r('R20','100k','AFE_PWR','TEMP',(396,186),(19.9,18.6,90)); c('C29','1n','TEMP',G,(408,212),(20.0,13.0,90))
+# thermistor on the cell, soldered by hand: 100k, B 3950. Without it the band only charges slowly
+r('R21','100k','AFE_PWR','NTC',(300,262),(17.1,17.85,0)); c('C31','1n','NTC',G,(316,262),(18.9,17.85,0))
+p('J7','Connector:TestPoint','NTC',TW,'',{'1':'NTC'},(330,262),(12.2,18.3),bom=False,side='B'); p('J8','Connector:TestPoint','NTC',TW,'',{'1':G},(342,262),(14.4,18.3),bom=False,side='B')
+p('TP6','Connector:TestPoint','VRECT',TP,'',{'1':'VRECT'},(200,240),(12.6,20.7),bom=False,side='B'); p('TP7','Connector:TestPoint','PPG',TP,'',{'1':'PPG'},(200,256),(23.0,19.6),bom=False,side='B')
 for q in P: q['pcb']=PCB[q['ref']]
-SILK=[('loorp',26.5,11.2,3.2,'B'),('band 1.0  CERN-OHL-S',26.4,14.4,.9,'B'),('JLCJLCJLCJLC',25.0,17.0,.8,'B'),('BAT+',33.4,18.3,.8,'B'),('BAT-',30.9,19.0,.8,'B'),
- ('COIL',8.5,18.6,.8,'B'),('M+',7.5,3.1,.8,'B'),('M-',9.9,3.1,.8,'B'),('IO',8.2,13.9,.7,'B'),('CK',10.0,13.9,.7,'B'),('RST',11.8,13.9,.7,'B'),('3V3',13.6,13.9,.7,'B'),('G',15.4,13.9,.7,'B'),('ANTENNA: NO METAL',3.0,20.6,.6,'F',0) if False else ('+',35.0,20.8,.8,'F')]
+SILK=[('loorp',26.5,11.2,3.2,'B'),('band 0.2  CERN-OHL-S',26.4,14.4,.9,'B'),('JLCJLCJLCJLC',25.0,17.0,.8,'B'),('BAT+',33.4,18.3,.8,'B'),('BAT-',30.9,19.0,.8,'B'),
+ ('COIL',8.5,18.6,.8,'B'),('M+',7.5,3.1,.8,'B'),('M-',9.9,3.1,.8,'B'),('IO',8.2,13.9,.7,'B'),('CK',10.0,13.9,.7,'B'),('RST',11.8,13.9,.7,'B'),('3V3',13.6,13.9,.7,'B'),('G',15.4,13.9,.7,'B'),('NTC',13.3,16.9,.8,'B'),('VR',14.0,20.7,.7,'B'),('PPG',24.9,19.6,.7,'B'),('ANTENNA: NO METAL',3.0,20.6,.6,'F',0) if False else ('+',35.0,20.8,.8,'F')]
 def sheet():
-    s=Sheet('loorp_band','loorp band: the whole wrist board','A3','1.0',('Research project, not a medical device','All parts sit on the skin side. The cell lies on the flat back'))
-    s.box(10,14,205,88,'1  WIRELESS POWER AND CHARGER'); s.box(205,14,292,88,'2  3.3 V AND CELL SENSE'); s.box(10,88,206,286,'3  PROCESSOR AND RADIO'); s.box(206,88,284,286,'4  MEMORY, MOTION, MOTOR, SIDE LIGHTS'); s.box(284,60,412,250,'5  PULSE LIGHT AND SKIN TEMPERATURE')
+    s=Sheet('loorp_band','loorp band: the whole wrist board','A3','0.2',('Research project, not a medical device','All parts sit on the skin side. The cell lies on the flat back'))
+    s.box(10,14,205,88,'1  WIRELESS POWER AND CHARGER'); s.box(205,14,292,88,'2  3.3 V AND CELL SENSE'); s.box(10,88,206,286,'3  PROCESSOR AND RADIO'); s.box(206,88,284,286,'4  MEMORY, MOTION, MOTOR, SIDE LIGHTS'); s.box(284,60,412,284,'5  PULSE LIGHT, SKIN AND CELL TEMPERATURE')
     s.text(118,20,'Coil: 2 x 13 turns of 0.2 mm wire, about 52 uH on ferrite. The pack drives it at 128 kHz.',1.5)
     s.text(118,24,'CHG_CTL open: 21 mA. Low: 51 mA. High: charging stops. The same pin talks to the pack and reads the charging current.',1.5)
     s.text(100,266,'RF: keep L1 and C20 as in Nordic reference. C21, R7, C22 tune the antenna on a real, worn band.',1.5)

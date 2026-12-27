@@ -117,11 +117,13 @@
    "value": "100k",
    "refs": [
     "R4",
-    "R5"
+    "R5",
+    "R19",
+    "R20"
    ],
-   "qty": 2,
+   "qty": 4,
    "price": 0.006,
-   "line": 0.024,
+   "line": 0.048,
    "stock": 3671721,
    "kind": "Basic",
    "maker": "UNI ROYAL Uniroyal Elec",
@@ -335,9 +337,24 @@
    "kind": "Preferred",
    "maker": "FH Guangdong Fenghua Advanced Tech",
    "by_hand": false
+  },
+  {
+   "lcsc": "C269104",
+   "mpn": "SMD0805B050TF",
+   "value": "0.5 A",
+   "refs": [
+    "F1"
+   ],
+   "qty": 1,
+   "price": 0.0245,
+   "line": 0.049,
+   "stock": 1887639,
+   "kind": "Extended",
+   "maker": "Brightking",
+   "by_hand": false
   }
  ],
- "parts_total": 4.71,
- "extended": 2,
- "joints": 240
+ "parts_total": 4.79,
+ "extended": 3,
+ "joints": 252
 }
