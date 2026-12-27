@@ -11,7 +11,8 @@ typedef struct {
     uint8_t tick, left, word;
     bool on, was;
     uint8_t cur, thin; /* what the charger was told last; ticks in a row with little current */
-    bool gentle, full;
+    bool gentle, full, stop_heat; /* stop_heat: too hot, too cold or warmed up too much. Stays until the pack is off */
+    int16_t coolest; /* lowest skin side reading since the band lies on the pack */
     uint16_t high;  /* rectified volts between the dips, mV */
     uint32_t since; /* ticks on the pack */
 } talk_band_t;
@@ -20,7 +21,19 @@ typedef struct {
     uint16_t prog_mv; /* pin PROG while CHG_CTL floats: 1000 mV = 21 mA, less when the cell takes less */
     bool done;        /* the charger chip says done */
     int16_t temp_c100; /* skin side, 0 = not known */
+    bool temp_true;    /* it has been calibrated. If not, only its changes can be trusted */
+    int16_t cell_c100; /* thermistor on the cell, TALK_NO_CELL = none fitted or broken */
 } talk_in_t;
+/* Heat. A calculation, never measured: about 0.11 W arrive in the band at 51 mA, 0.05 W at 21 mA (sim/link_report.py).
+ * The skin limit is below 43 degrees, the usual limit for long contact, because the sensor lies behind 1 mm of plastic. */
+#define TALK_NO_CELL INT16_MIN
+#define TALK_CELL_STOP 4200
+#define TALK_CELL_SLOW 3900
+#define TALK_CELL_COLD 500
+#define TALK_SKIN_STOP 4100
+#define TALK_SKIN_SLOW 3850
+#define TALK_RISE_STOP 800 /* warmer by this much since it lies on the pack. Works without calibration */
+#define TALK_RISE_SLOW 500
 #define TALK_MV 4900 /* wanted at the charger chip. Every volt more only makes heat */
 #define TALK_PRESENT_MV 4200
 #define TALK_GENTLE_MV 4060 /* a nearly full cell: 21 mA from here on, so that the current can be read */
@@ -28,6 +41,7 @@ typedef struct {
 /* Returns what the charger chip may take right now. */
 int talk_band_tick(talk_band_t *t, const talk_in_t *in);
 /* ---- pack side, call every 5 ms ---- */
+#define PACK_MAX_RUN_MS (8 * 3600000u) /* a full charge at the slow rate takes 6 hours */
 enum { PK_REST, PK_PING, PK_TRY, PK_WAKE, PK_RUN, PK_FULL, PK_FAULT, PK_EMPTY, PK_BLOCK };
 typedef struct {
     uint8_t state, dips, word;
@@ -57,4 +71,5 @@ typedef struct {
 void talk_pack_init(talk_pack_t *p);
 /* coil_ma: supply current of the coil driver, mean of the last 5 ms. cell_mv: the pack's cell, at rest while the coil is off. poke: button or USB just plugged */
 void talk_pack_tick(talk_pack_t *p, float coil_ma, uint16_t cell_mv, bool poke);
+void talk_pack_hot(talk_pack_t *p); /* the pack itself is too hot: coil off, and no new try until the band was taken off */
 void talk_pack_slept(talk_pack_t *p, uint32_t ms);

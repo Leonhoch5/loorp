@@ -31,13 +31,19 @@ typedef struct {
     int head, n, rr_n, rate_n, moves;
     float rate, rate_sum, amp, y1, y2, peak_y, peak_t, last_t;
     bool have_last, have_peak, rough, fast;
+    uint8_t rate_hold;             /* the same for the pulse rate, which looks back 8 s */
+    uint8_t hold;                  /* samples until the filter has forgotten a movement */
+    float d4, tops;                /* sum of squares of the fourth difference, and of the pulse tops */
+    int d4_n, tops_n;
     uint16_t rr[LP0_HRV_BEATS]; /* ms */
     bool ok[LP0_HRV_BEATS];
     /* the last full minute; all 0 when it was not good enough */
     float hr, rmssd, sdnn, pnn50;
+    float noise; /* noise of one sample against the height of the pulse. Known also when the minute was refused for it */
     uint8_t beats, good_pct;
 } lp0_hrv_t;
 #define LP0_HRV_MAX_BPM 120 /* above this the variability is only a few ms, less than this method can see */
+#define LP0_HRV_NOISE_MAX 0.10f /* above this the minute is refused: 20 to 26 ms of the reading would be noise */
 #define LP0_HRV_GOOD_PCT 80 /* share of the beat intervals that must survive the filters */
 void lp0_hrv_restart(lp0_hrv_t *h); /* after lost samples: a gap would count as a long beat */
 /* One light sample at 25 Hz; still = false while the wrist moves; rate = the pulse from lp0_ppg, 0 if not clear. True once a minute, when the results are new. */

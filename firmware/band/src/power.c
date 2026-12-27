@@ -5,11 +5,11 @@
 #include <zephyr/drivers/gpio.h>
 #define U DT_PATH(zephyr_user)
 static const struct gpio_dt_spec ctl = GPIO_DT_SPEC_GET(U, chg_ctl_gpios), done = GPIO_DT_SPEC_GET(U, chrg_gpios);
-static atomic_t on_pack, full;
+static atomic_t on_pack, full, heat;
 int power_init(void) {
     return gpio_pin_configure_dt(&ctl, GPIO_INPUT) | gpio_pin_configure_dt(&done, GPIO_INPUT);
 }
-void power_talk(uint16_t mv, uint16_t prog, int16_t temp) {
+void power_talk(uint16_t mv, uint16_t prog, int16_t temp, int16_t cell) {
     static talk_band_t t;
     static int is = -1;
     static uint16_t quiet; /* turns without the charger's "busy" while current is allowed */
@@ -17,16 +17,18 @@ void power_talk(uint16_t mv, uint16_t prog, int16_t temp) {
         quiet = 0;
     else if (is != CUR_NONE) /* our own pause proves nothing */
         quiet = gpio_pin_get_dt(&done) == 1 ? 0 : quiet < 1000 ? quiet + 1 : quiet;
-    talk_in_t in = {.rect_mv = mv, .cell_mv = afe_cell_mv(), .prog_mv = prog, .done = quiet > 10 * LP0_PPG_HZ, .temp_c100 = temp};
+    talk_in_t in = {.rect_mv = mv, .cell_mv = afe_cell_mv(), .prog_mv = prog, .done = quiet > 10 * LP0_PPG_HZ, .temp_c100 = temp, .temp_true = afe_temp_true(), .cell_c100 = cell};
     int c = talk_band_tick(&t, &in);
     atomic_set(&full, t.was && t.full);
     atomic_set(&on_pack, t.was);
+    atomic_set(&heat, t.was && t.stop_heat);
     if (c != is) {
         is = c;
         gpio_pin_configure_dt(&ctl, c == CUR_SLOW ? GPIO_INPUT : c == CUR_FAST ? GPIO_OUTPUT_LOW : GPIO_OUTPUT_HIGH);
     }
 }
 bool power_charging(void) { return atomic_get(&on_pack); }
+bool power_heat(void) { return atomic_get(&heat); }
 bool power_full(void) { return atomic_get(&full); }
 uint8_t power_percent(void) {
     /* rest voltage of an ordinary 4.2 V cell */

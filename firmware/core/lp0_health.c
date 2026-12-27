@@ -56,9 +56,13 @@ void lp0_hrv_restart(lp0_hrv_t *h) {
     memset(h->x, 0, sizeof h->x);
     h->n = h->head = h->rr_n = h->rate_n = h->moves = 0;
     h->rate_sum = h->amp = h->y1 = h->y2 = 0;
+    h->d4 = h->tops = 0;
+    h->d4_n = h->tops_n = h->hold = h->rate_hold = 0;
     h->have_last = h->have_peak = false;
 }
 static void beat(lp0_hrv_t *h, float t) { /* t in samples, exact to a part of one */
+    h->tops += h->peak_y;
+    h->tops_n++;
     if (h->have_last && h->rr_n < LP0_HRV_BEATS) {
         float rr = (t - h->last_t) * 1000.0f / LP0_PPG_HZ;
         h->rr[h->rr_n] = (uint16_t)(rr > 5000 ? 5000 : rr + 0.5f);
@@ -69,7 +73,7 @@ static void beat(lp0_hrv_t *h, float t) { /* t in samples, exact to a part of on
     h->have_last = true;
 }
 static void hrv_minute(lp0_hrv_t *h) {
-    h->hr = h->rmssd = h->sdnn = h->pnn50 = 0;
+    h->hr = h->rmssd = h->sdnn = h->pnn50 = h->noise = 0;
     h->beats = h->good_pct = 0;
     int n = h->rr_n, good = 0;
     float rate = h->rate_n ? h->rate_sum / (float)h->rate_n : 0;
@@ -108,14 +112,27 @@ static void hrv_minute(lp0_hrv_t *h) {
     if (hr > LP0_HRV_MAX_BPM || pairs < 8 || fabsf(hr - rate) > 0.05f * rate)
         return;
     h->hr = hr;
-    h->rmssd = sqrtf(dd / pairs);
-    h->sdnn = sqrtf(var / good);
+    /* loorp: a noisy light signal moves every beat a little and always makes the variability look larger. The share is known, so it is
+     * taken out. Where it would be most of the reading there is no honest number, and 0 means "not known" */
+    float top = h->tops_n ? h->tops / (float)h->tops_n : 0;
+    h->noise = h->d4_n > LP0_HRV_N / 4 && top > 0 ? sqrtf(h->d4 / (float)h->d4_n / 70.0f) / top * (h->fast ? 0.46f : 0.41f) : 1.0f; /* height of the whole pulse, not of its filtered top */
+    /* ms of false variability for noise as high as the pulse. From simulation with one made-up pulse shape, never checked on an arm */
+    float k = h->fast ? fmaxf(154 - 2.2f * (hr - 88), 110) : hr < 64 ? 198 + 2.5f * (64 - hr) : 199;
+    float b2 = k * h->noise * k * h->noise, ms2 = dd / pairs - b2;
+    if (h->noise > LP0_HRV_NOISE_MAX || ms2 < 0.8f * b2)
+        return;
+    h->rmssd = sqrtf(ms2);
+    h->sdnn = sqrtf(var / good > 0.5f * b2 ? var / good - 0.5f * b2 : 0);
     h->pnn50 = 100.0f * over / pairs;
 }
 bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
     /* half of a Gaussian: 92 ms wide at a resting pulse, 60 ms above 85 beats a minute */
     static const float FAST[8] = {0.26596f, 0.21297f, 0.10934f, 0.03600f, 0.00760f, 0.00103f, 0, 0}, SLOW[8] = {0.17363f, 0.15797f, 0.11897f, 0.07416f, 0.03827f, 0.01635f, 0.00578f, 0.00169f};
-    if (rate > 0) {
+    if (!still)
+        h->rate_hold = LP0_PPG_WIN;
+    else if (h->rate_hold)
+        h->rate_hold--;
+    if (rate > 0 && !h->rate_hold) {
         h->rate_sum += rate;
         h->rate_n++;
         h->rate = rate;
@@ -130,7 +147,15 @@ bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
     h->head = (h->head + 1) % NB;
     h->n++;
     if (!still)
+        h->hold = NB + 2 * LP0_PPG_HZ; /* a second until the filter has forgotten it, and two beats that began in it */
+    if (h->hold) {
+        h->hold--;
         h->rough = true;
+    } else if (h->n > 5) { /* what a pulse cannot do from one sample to the next is noise. White noise s gives 70 s^2 here */
+        float d = at(h, 0) - 4 * at(h, 1) + 6 * at(h, 2) - 4 * at(h, 3) + at(h, 4);
+        h->d4 += d * d;
+        h->d4_n++;
+    }
     const int c = NB / 2; /* the filter looks at the sample in the middle of its memory */
     float s = G[0] * at(h, c), m = 0;
     for (int i = 1; i < 8; i++)
@@ -155,7 +180,7 @@ bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
                 h->peak_y = h->y1;
                 h->peak_t = when;
             }
-            if (h->y1 > h->amp)
+            if (h->y1 > h->amp && !h->hold) /* a movement is no measure for the pulse */
                 h->amp += 0.3f * (h->y1 - h->amp);
         }
     }

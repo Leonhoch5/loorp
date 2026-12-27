@@ -14,22 +14,29 @@ static void ppg_rate(lp0_ppg_t *p) {
         p->conf = 0;
         return;
     }
+    /* loorp: the window in one piece and without its mean, and running sums of the squares. The first version asked for every
+     * value through a division and added the same squares again for each lag: about five times the work for the same numbers */
+    static float x[LP0_PPG_WIN], e[LP0_PPG_WIN + 1];
     float mean = 0;
     for (int i = 0; i < LP0_PPG_WIN; i++)
-        mean += at(p, i);
+        mean += x[i] = at(p, i);
     mean /= LP0_PPG_WIN;
+    for (int i = 0; i < LP0_PPG_WIN; i++) {
+        x[i] -= mean;
+        e[i + 1] = e[i] + x[i] * x[i];
+    }
     float r[56];
     float best = 0;
     int bl = 0; /* lags 7..52 = 214..29 bpm */
     for (int l = 6; l <= 53; l++) {
-        float s = 0, a = 1e-9f, b = 1e-9f;
-        for (int i = 0; i + l < LP0_PPG_WIN; i++) {
-            float x = at(p, i) - mean, y = at(p, i + l) - mean;
-            s += x * y;
-            a += x * x;
-            b += y * y;
-        }
-        r[l] = s / sqrtf(a * b);
+        const float *y = x + l;
+        float s = 0;
+        int n = LP0_PPG_WIN - l, i = 0;
+        for (; i + 4 <= n; i += 4)
+            s += x[i] * y[i] + x[i + 1] * y[i + 1] + x[i + 2] * y[i + 2] + x[i + 3] * y[i + 3];
+        for (; i < n; i++)
+            s += x[i] * y[i];
+        r[l] = s / sqrtf((e[n] + 1e-9f) * (e[LP0_PPG_WIN] - e[l] + 1e-9f));
     }
     for (int l = 7; l <= 52; l++)
         if (r[l] > r[l - 1] && r[l] >= r[l + 1] && r[l] > best) {
@@ -521,6 +528,10 @@ void lp0_receive(lp0_dev_t *d, const uint8_t *f, size_t n) {
         break;
     case LP0_CMD_TEMP_SET: /* i16, degrees x 100: the band is at this temperature right now */
         NEED(2) if (!d->temp_set || d->temp_set(d, (int16_t)(p[0] | p[1] << 8))) st = LP0_ST_NO_SENSOR;
+        break;
+    case LP0_CMD_DIAG: /* loorp only: who and how is this band */
+        NEED(0) on = d->diag ? (uint8_t)d->diag(d, o) : 0;
+        st = on ? LP0_ST_OK : LP0_ST_NO_SENSOR;
         break;
     case LP0_CMD_SHOW_BATTERY:
         NEED(0) if (d->battery(d)) st = LP0_ST_NO_SENSOR;

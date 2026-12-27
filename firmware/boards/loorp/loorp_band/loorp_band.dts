@@ -1,7 +1,8 @@
-/* loorp band 1.0. Pins as in hardware/src/band.py */
+/* loorp band 0.2. Pins as in hardware/src/band.py */
 /dts-v1/;
 #include <nordic/nrf52832_qfaa.dtsi>
 #include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
 / {
 	model = "loorp wrist band";
 	compatible = "loorp,band";
@@ -15,7 +16,7 @@
 		watchdog0 = &wdt0;
 	};
 	zephyr,user {
-		afe-pwr-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+		afe-pwr-gpios = <&gpio0 4 (GPIO_ACTIVE_HIGH | NRF_GPIO_DRIVE_H1)>; /* feeds the amplifier: strong output */
 		ledi-gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>, <&gpio0 6 GPIO_ACTIVE_HIGH>, <&gpio0 7 GPIO_ACTIVE_HIGH>;
 		led-sel-gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>, <&gpio0 9 GPIO_ACTIVE_HIGH>, <&gpio0 10 GPIO_ACTIVE_HIGH>; /* green, red, infrared */
 		side-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>, <&gpio0 19 GPIO_ACTIVE_HIGH>; /* green, red */
@@ -66,9 +67,9 @@
 		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
-		boot_partition: partition@0 { label = "mcuboot"; reg = <0x0 0xc000>; };
-		slot0_partition: partition@c000 { label = "image-0"; reg = <0xc000 0x37000>; };
-		slot1_partition: partition@43000 { label = "image-1"; reg = <0x43000 0x37000>; };
+		boot_partition: partition@0 { label = "mcuboot"; reg = <0x0 0x8000>; };
+		slot0_partition: partition@8000 { label = "image-0"; reg = <0x8000 0x39000>; };
+		slot1_partition: partition@41000 { label = "image-1"; reg = <0x41000 0x39000>; };
 		storage_partition: partition@7a000 { label = "storage"; reg = <0x7a000 0x6000>; };
 	};
 };

@@ -108,7 +108,11 @@ bool lp0_safety_tick(lp0_safety_t *s, uint32_t now_ms, bool charging);
 bool lp0_safety_ecg_allowed(const lp0_safety_t *s);
 
 /* ---- protocol engine ---- */
-#define LP0_CMD_TEMP_SET 64 /* loorp only, not in LOOPØ's protocol */
+/* loorp only, not in LOOPØ's protocol 7. LOOPØ's apps never send these, and ignore the flag */
+#define LP0_CMD_TEMP_SET 64
+#define LP0_CMD_DIAG 65
+#define LP0_DIAG_SIZE 29 /* layout in docs/v0.2/PROTOCOL.md */
+#define LP0_FLAG_NO_CLOCK 128 /* nobody has told the band the time since it lost it: `time` counts from its start */
 typedef struct lp0_dev {
     void *ctx;
     void (*send)(struct lp0_dev *d, const uint8_t *frame, size_t n);
@@ -120,6 +124,7 @@ typedef struct lp0_dev {
     int (*spo2)(struct lp0_dev *d, bool on); /* red and infrared light on or off. NULL = not there */
     bool spo2_on;                            /* asked for by the phone; lp0_spo2_tick (lp0_health.h) ends it */
     int (*temp_set)(struct lp0_dev *d, int16_t c100); /* loorp: calibrate the skin sensor. NULL = not there */
+    int (*diag)(struct lp0_dev *d, uint8_t *out); /* loorp: LP0_DIAG_SIZE bytes. NULL = not there */
     void (*set_time)(struct lp0_dev *d, uint32_t unix_s, int16_t tz_min);
     bool (*room)(struct lp0_dev *d); /* may another data frame go out now? NULL = always */
     uint16_t frame_max; /* longest frame the link takes; 0 = no limit. Some phones allow 182 bytes, less than our longest */

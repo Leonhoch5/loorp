@@ -9,6 +9,7 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/reboot.h>
+#include <soc.h>
 LOG_MODULE_REGISTER(loorp, LOG_LEVEL_INF);
 #define DEV(a) DEVICE_DT_GET(DT_ALIAS(a))
 static const struct device *const nor = DEV(log_flash), *const wdt = DEV(watchdog0);
@@ -134,9 +135,28 @@ static void do_time(lp0_dev_t *d, uint32_t u, int16_t tz) {
     ARG_UNUSED(d);
     ARG_UNUSED(tz);
     t0 = u - (uint32_t)(k_uptime_get() / 1000);
+    keep.clock_ok = 1;
     if (raw) {
         lp0_raw_clock(raw, clock_s(), k_uptime_get_32());
     }
+}
+/* loorp: number and state of this band, for the app and for the first tests on the bench */
+static int do_diag(lp0_dev_t *d, uint8_t *o) {
+    const uint32_t id[2] = {NRF_FICR->DEVICEID[0], NRF_FICR->DEVICEID[1]};
+    int16_t skin = INT16_MIN, cell = afe_cell_temp();
+    afe_temp(&skin);
+    uint16_t v[5] = {afe_cell_mv(), afe_rect_mv(), (uint16_t)skin, (uint16_t)cell, (uint16_t)lroundf(MIN(hrv.noise, 1.0f) * 1000)};
+    o[0] = 1; /* version of this layout */
+    memcpy(o + 1, id, 8);
+    memcpy(o + 9, &keep.cause, 4);
+    o[13] = (uint8_t)MIN(keep.restarts, 255u);
+    memcpy(o + 14, v, 10);
+    o[24] = afe_level();
+    o[25] = (uint8_t)((imu_alive() ? 1 : 0) | (afe_ok && !d->safety->fault ? 2 : 0) | (d->log ? 4 : 0) | (raw && raw->state != LP0_RAW_DEAD ? 8 : 0) |
+                      (cell != INT16_MIN ? 16 : 0) | (afe_temp_true() ? 32 : 0) | (power_heat() ? 64 : 0));
+    o[26] = (uint8_t)hrv.good_pct;
+    o[27] = o[28] = 0;
+    return LP0_DIAG_SIZE;
 }
 /* On the charger, four double taps within 10 s make the band forget its phone. Somebody has to hold the band and its pack for that */
 static bool forget_tap(uint32_t now) {
@@ -163,6 +183,7 @@ static bool forget_tap(uint32_t now) {
     return true;
 }
 int main(void) {
+    bool kept = keep_open();
     int e = power_init() | out_init();
     if (e) {
         LOG_ERR("power pins %d", e);
@@ -185,6 +206,7 @@ int main(void) {
                        .battery = do_battery,
                        .spo2 = do_spo2,
                        .temp_set = do_temp,
+                       .diag = do_diag,
                        .set_time = do_time,
                        .room = ble_room,
                        .log = log_ok ? &logbook : NULL,
@@ -192,6 +214,11 @@ int main(void) {
                        .safety = &safety};
     band.info.fw_major = APP_VERSION_MAJOR; /* the file VERSION, also signed into the update */
     band.info.fw_minor = APP_VERSION_MINOR;
+    if (kept && keep.clock_ok) { /* a restart, not a new cell: go on where it was. About 1 s is lost each time */
+        t0 = keep.unix_s + 1;
+        band.alarm_at = keep.alarm_at;
+        band.alarm_effect = keep.alarm_effect;
+    }
     update_init(&band);
     e = ble_init(&band, &lock);
     LOG_INF("radio %d, log %d, raw log %d, front end %d%s", e, log_ok, raw != NULL, afe_ok,
@@ -206,6 +233,8 @@ int main(void) {
     lp0_charge_t charge = {0};
     uint32_t temp_at = 0; /* last answer of the temperature sensor */
     bool temp_ok = false, minute_due = false;
+    uint32_t fault_at = 0, rest_since = 0, conf_sum = 0;
+    uint8_t tries = 0;
     for (int64_t next = k_uptime_get();; next += 1000 / LP0_PPG_HZ) {
         k_sleep(K_TIMEOUT_ABS_MS(next));
         k_mutex_lock(&lock, K_FOREVER);
@@ -218,12 +247,24 @@ int main(void) {
         if (led_was && !safety.led_on) {
             afe_light(false);
             LOG_ERR("front end stopped, LEDs off");
+            fault_at = now;
+        }
+        if (safety.fault && tries < 5 && now - fault_at > 300000) { /* the band has no button: try again by itself, five times */
+            tries++;
+            safety.fault = false;
+            light_set(true, now);
         }
         temp_ok = temp_ok && now - temp_at < 30000; /* three answers missed */
         if (!temp_ok) {
             v.temp_c100 = 0; /* not known: no old figure left standing, and slow charging */
         }
         band.unix_s = clock_s();
+        if (tick % LP0_PPG_HZ == 0) {
+            keep.unix_s = band.unix_s;
+            keep.alarm_at = band.alarm_at;
+            keep.alarm_effect = band.alarm_effect;
+            keep_save();
+        }
         if (raw) {
             lp0_raw_clock(raw, band.unix_s, now);
         }
@@ -245,7 +286,7 @@ int main(void) {
         if (imu_take(g)) {
             lp0_motion_push(&motion, g[0], g[1], g[2]);
             lp0_sleep_push(&rest, g, ppg.conf > 0.45f && safety.led_on);
-            if (raw && !safety.charging) {
+            if (raw && !safety.charging && safety.led_on) { /* nothing worth keeping while it lies on a table */
                 lp0_raw_acc(raw, now, g[0], g[1], g[2]);
             }
             if (band.stream & LP0_STREAM_MOTION) {
@@ -268,18 +309,18 @@ int main(void) {
             lp0_hrv_restart(&hrv);
             v.rmssd_ms = 0;
         }
-        bool moving = motion.activity > LP0_MOVING;
+        bool moving = motion.activity > LP0_MOVING || !imu_alive(); /* without the motion sensor nobody knows: count it as moving */
         float green = 0;
         bool fresh = false;
         int got = safety.led_on ? afe_ppg(&green) : -EIO;
-        if (got && got != -EAGAIN) {
+        if (got < 0 && got != -EAGAIN) {
             lp0_hrv_restart(&hrv); /* samples were lost */
         }
-        if (got == 0) {
+        if (got >= 0) {
             safety.last_frame = now;
             fresh = lp0_ppg_push(&ppg, lp0_clean_push(&clean, green, g));
             /* beat times come from the light as measured: the motion filter would shift them */
-            if (!safety.charging && lp0_hrv_push(&hrv, green, !moving && !clean.on, ppg.conf > 0.45f ? ppg.hr : 0)) {
+            if (!safety.charging && lp0_hrv_push(&hrv, green, got == 0 && !moving && !clean.on, ppg.conf > 0.45f ? ppg.hr : 0)) {
                 v.rmssd_ms = (uint16_t)lroundf(hrv.rmssd);
                 if (band.stream & LP0_STREAM_VITALS) {
                     lp0_hrv_event_t q = {.time = band.unix_s,
@@ -294,7 +335,7 @@ int main(void) {
                     lp0_event(&band, LP0_EVT_HRV, b, sizeof b);
                 }
             }
-            if (raw && !safety.charging) {
+            if (raw && !safety.charging && got == 0) {
                 lp0_raw_ppg(raw, now, (uint32_t)green);
             }
             if (band.stream & LP0_STREAM_PPG) {
@@ -316,6 +357,11 @@ int main(void) {
                 temp_ok = true;
             }
             v.battery_pct = power_percent();
+            /* 30 minutes on a table: cell and skin side have the temperature of the room, so the thermistor can calibrate the diode, once */
+            if (safety.charging || ppg.conf > 0.45f || now - worn.moved < 60000)
+                rest_since = now;
+            if (!afe_temp_true() && now - rest_since > 1800000 && afe_cell_temp() != INT16_MIN)
+                afe_temp_set(afe_cell_temp());
             if (power_low()) { /* save the cell: everything off until the pack is on. A start costs less than staying awake */
                 LOG_WRN("cell empty");
                 if (raw) {
@@ -343,10 +389,11 @@ int main(void) {
             lp0_minute_push(&minute, v.hr_x10);
             v.steps = motion.steps;
             v.confidence = (uint8_t)(ppg.conf * 100);
+            conf_sum += v.hr_x10 ? v.confidence : 0;
             v.flags = (safety.charging ? LP0_FLAG_CHARGING : 0) | (v.hr_x10 ? LP0_FLAG_WORN : 0) |
                       (moving ? LP0_FLAG_MOVING : 0) | (afe_simulated() ? LP0_FLAG_SIMULATED : 0) |
-                      (safety.fault || !afe_ok ? LP0_FLAG_SENSOR_FAULT : 0) | (stuck ? LP0_FLAG_NOT_CHARGING : 0) |
-                      (rest.asleep && !safety.charging ? LP0_FLAG_ASLEEP : 0);
+                      (safety.fault || !afe_ok || (!imu_alive() && now > 5000) ? LP0_FLAG_SENSOR_FAULT : 0) | (stuck ? LP0_FLAG_NOT_CHARGING : 0) |
+                      (rest.asleep && !safety.charging ? LP0_FLAG_ASLEEP : 0) | (keep.clock_ok ? 0 : LP0_FLAG_NO_CLOCK);
             band.info.flags = v.flags;
             band.info.battery_pct = v.battery_pct;
             band.info.uptime_s = (uint32_t)(k_uptime_get() / 1000);
@@ -366,9 +413,10 @@ int main(void) {
                                   .rmssd_ms = v.rmssd_ms,
                                   .temp_c100 = v.temp_c100,
                                   .steps = (uint16_t)(motion.steps - steps0),
-                                  .confidence = v.confidence,
+                                  .confidence = (uint8_t)MIN(conf_sum / 60, 100u), /* seconds without a pulse count as 0 */
                                   .flags = (uint8_t)((v.flags & ~LP0_FLAG_WORN) | (hr ? LP0_FLAG_WORN : 0))};
             steps0 = motion.steps;
+            conf_sum = 0;
             if (lp0_log_add(&logbook, &r)) {
                 LOG_WRN("log write failed");
             }
@@ -391,7 +439,7 @@ int main(void) {
         }
         lp0_log_pump(&band, 8); /* as many as ble_room lets through: a day of minutes in about 7 s */
         update_tick(now, ble_paired());
-        if (ch >= 0) {
+        if (ch >= 0 && now - afe_alive_at() < 3000) { /* the light thread also does the talking with the pack */
             wdt_feed(wdt, ch);
         }
         k_mutex_unlock(&lock);

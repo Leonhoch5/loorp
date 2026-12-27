@@ -13,8 +13,15 @@ static int band_tick(talk_band_t *t, const talk_in_t *in) {
     if (t->gentle && t->cur == CUR_SLOW && t->since > 8)
         t->thin = in->prog_mv < TALK_THIN_MV && mv > 4500 ? t->thin + (t->thin < 255) : 0;
     t->full |= in->done || t->thin > 25;
-    /* no charging below 10 degrees either: 5 would do, but the thermometer is only right after its calibration */
-    bool full = t->full, hot = temp > 4300 || (temp && temp < 1000), warm = temp == 0 || temp > 3900 || t->gentle;
+    bool cell_ok = in->cell_c100 != TALK_NO_CELL, skin_ok = temp && in->temp_true;
+    if (temp && (!t->coolest || temp < t->coolest))
+        t->coolest = temp;
+    int rise = temp ? temp - t->coolest : 0;
+    t->stop_heat |= (cell_ok && (in->cell_c100 > TALK_CELL_STOP || in->cell_c100 < TALK_CELL_COLD)) || (skin_ok && temp > TALK_SKIN_STOP) ||
+                    (skin_ok && !cell_ok && temp < 2 * TALK_CELL_COLD) || rise > TALK_RISE_STOP;
+    /* fast only with a thermometer that can be believed */
+    bool full = t->full, hot = t->stop_heat, warm = (!cell_ok && !skin_ok) || (cell_ok && in->cell_c100 > TALK_CELL_SLOW) || (skin_ok && temp > TALK_SKIN_SLOW) ||
+                                                   rise > TALK_RISE_SLOW || t->gentle;
     int cur = hot ? CUR_NONE : warm ? CUR_SLOW : CUR_FAST;
     if (t->since < 8)
         return CUR_SLOW;
@@ -178,6 +185,8 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
                 p->duty -= p->duty > PACK_DUTY_MIN ? 12 : 0;
             if (p->word == SAY_STOP)
                 go(p, PK_FULL, 0);
+        } else if (p->in_state > PACK_MAX_RUN_MS) {
+            go(p, PK_FULL, 0);
         } else if (p->heard > 3000) {
             go(p, PK_PING, PACK_PING_DUTY);
             p->lost = true;
@@ -190,6 +199,10 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
         }
         break;
     }
+}
+void talk_pack_hot(talk_pack_t *p) {
+    if (p->duty)
+        go(p, PK_FAULT, 0);
 }
 /* the processor slept for ms with the coil off */
 void talk_pack_slept(talk_pack_t *p, uint32_t ms) {

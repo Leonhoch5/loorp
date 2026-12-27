@@ -20,13 +20,13 @@ int main(void) {
         talk_pack_t p; talk_band_t b = {0}; talk_pack_init(&p); srand(g * 7 + nz);
         float vr = 0, ma = 0, cell = vb * 1000; int cur = CUR_SLOW; long ms = 0; int first = -1; double heat = 0, vs = 0; int n = 0; bool full = false; float lim_now = 1; int left_at = 0; int again = 0; float vmax = 0; int stop_ms = -1, gone_ms = -1; int16_t temp = 3300; int hotphase = 0; double slow = 0; int sn = 0;
         for (; ms < 400000; ms += 5) {
-            bool there = ms > 3300 && ms < 300000; if (ms == 120000) temp = 4000; if (ms == 160000) temp = 3400; hotphase = ms > 125000 && ms < 160000; if (ms > 200000 && lim_now < .005f) full = true;
+            bool there = ms > 3300 && ms < 300000; if (ms == 120000) temp = 3700; if (ms == 160000) temp = 3400; /* warmed up by 4 to 5 degrees: slow */ hotphase = ms > 125000 && ms < 160000; if (ms > 200000 && lim_now < .005f) full = true;
             float duty = p.duty / 1000.f, lim[3] = {.051f, .021f, 0}; if (ms > 200000) { float tap = .051f * expf(-(ms - 200000) / 25000.f); for (int i = 0; i < 2; i++) if (lim[i] > tap) lim[i] = tap; } /* the cell itself takes less and less */
             if (duty > 0 && there) { float l = vr > 4 ? lim[cur] : 0; float vt = pick(T_VRECT, g, vb, duty, l); vr += (vt > vr ? .7f : .3f) * (vt - vr); ma += .93f * (pick(T_IPACK, g, vb, duty, l) - ma); }
             else { vr *= .85f; float t = duty > 0 ? empty(vb, duty) : 0; ma += .93f * (t - ma); }
             if (p.state == PK_PING) { ma = T_SWEEP[((nz + (int)(vb * 10) % 2) * 5 + (there ? 1 + g : 0)) * 5 + (p.step < 5 ? p.step : 4)] * vb / 3.8f; if (there) vr *= .9f; }
             float mn = ma + (nz ? 2.5f * (rand() / (float)RAND_MAX - .5f) * 2 : 0);
-            if (ms % 40 == 0) { lim_now = lim[0]; talk_in_t in = {(uint16_t)(vr * 1000), ms > 190000 ? 4150 : 3800, (uint16_t)(cur == CUR_SLOW ? lim[1] / .021f * 1000 : 200), full && vr > 4, temp}; cur = talk_band_tick(&b, &in); }
+            if (ms % 40 == 0) { lim_now = lim[0]; talk_in_t in = {(uint16_t)(vr * 1000), ms > 190000 ? 4150 : 3800, (uint16_t)(cur == CUR_SLOW ? lim[1] / .021f * 1000 : 200), full && vr > 4, temp, true, (int16_t)(ms > 120000 && ms < 160000 ? 4000 : 3400)}; cur = talk_band_tick(&b, &in); }
             talk_pack_tick(&p, mn, (uint16_t)cell, false);
             if (p.state == PK_RUN && first < 0) first = (int)ms; if (vr > vmax) vmax = vr;
             if (ms > 40000 && ms < 119000 && p.state == PK_RUN && cur == CUR_FAST) { vs += vr; heat += (vr - 3.8) * 51; n++; }
@@ -56,8 +56,18 @@ int main(void) {
         for (long ms = 0; ms < 150000; ms += 5) { bool there = k == 2 ? ms < 60000 || ms > 90000 : ms > 5000 && !(k == 0 && ms > 60000 && ms < 90000), dead = k == 1 && ms > 60000 && ms < 65000; float d = p.duty / 1000.f, lim[3] = {.051f, .021f, 0};
             if (d > 0 && there) { float l = vr > 4 ? lim[cur] : 0, vt = pick(T_VRECT, g, 3.8f, d, l); vr += (vt > vr ? .7f : .3f) * (vt - vr); ma += .93f * (pick(T_IPACK, g, 3.8f, d, l) - ma); } else { vr *= .85f; ma += .93f * ((d > 0 ? empty(3.8f, d) : 0) - ma); }
             if (p.state == PK_PING) ma = T_SWEEP[(5 + (there ? 1 + g : 0)) * 5 + (p.step < 5 ? p.step : 4)];
-            if (dead) { cur = CUR_SLOW; memset(&b, 0, sizeof b); } else if (ms % 40 == 0) { talk_in_t in = {(uint16_t)(vr * 1000), 3800, 1000, false, 3300}; cur = talk_band_tick(&b, &in); }
+            if (dead) { cur = CUR_SLOW; memset(&b, 0, sizeof b); } else if (ms % 40 == 0) { talk_in_t in = {(uint16_t)(vr * 1000), 3800, 1000, false, 3300, true, 3300}; cur = talk_band_tick(&b, &in); }
             talk_pack_tick(&p, ma, 3800, k == 2 && ms == 10000); if (ms > 40000 && ms < 59000) run1 += p.state == PK_RUN; if (ms > 75000 && ms < 89000) idle += p.state == PK_RUN; if (ms > 110000) run2 += p.state == PK_RUN; }
         printf("%-26s fit %d: %s\n", N[k], g, run1 > 3700 && run2 > 7900 && (k == 1 || !idle) ? "charges again" : "NO"); ok(run1 > 3700 && run2 > 7900 && (k == 1 || !idle), N[k], g, 3.8f); }
+    /* heat: what the charger is told, minute by minute. skin/cell in degrees, true = calibrated */
+    struct { const char *n; float skin0, skin1, cell0, cell1; bool tr; int want; } h[] = { /* want: 0 fast to the end, 1 slow, 2 stops */
+        {"all normal", 33, 35, 33, 36, true, 0}, {"cell too hot", 33, 36, 33, 44, true, 2}, {"skin side too hot", 35, 42, 33, 38, true, 2}, {"cell frozen", 20, 20, 2, 3, true, 2},
+        {"no thermistor, not calibrated", 23, 25, -999, -999, false, 1}, {"the same, 9 degrees warmer", 23, 32.5f, -999, -999, false, 2}, {"thermistor broken, calibrated", 33, 35, -999, -999, true, 0},
+        {"diode reads 10 low, cell hot", 23, 30, 33, 43, false, 2}, {"no thermometer at all", 0, 0, -999, -999, false, 1}};
+    for (unsigned k = 0; k < sizeof h / sizeof *h; k++) { talk_band_t b = {0}; int fast = 0, slow = 0, stop = 0;
+        for (int i = 0; i < 25 * 600; i++) { float f = i / (25 * 600.f); talk_in_t in = {5000, 3800, 1000, false, (int16_t)(100 * (h[k].skin0 + f * (h[k].skin1 - h[k].skin0))), h[k].tr, h[k].cell0 < -100 ? TALK_NO_CELL : (int16_t)(100 * (h[k].cell0 + f * (h[k].cell1 - h[k].cell0)))};
+            int c = talk_band_tick(&b, &in); if (i > 25 * 60) { fast += c == CUR_FAST; slow += c == CUR_SLOW; } stop |= b.word == SAY_STOP; }
+        int got = stop ? 2 : fast ? 0 : 1; printf("%-32s %s\n", h[k].n, got == 2 ? "stops" : got ? "slow only" : "fast"); ok(got == h[k].want, h[k].n, 0, 0); }
+    { talk_pack_t p; talk_pack_init(&p); p.state = PK_RUN; p.duty = 300; talk_pack_hot(&p); ok(p.duty == 0 && p.state == PK_FAULT, "pack too hot", 0, 0); }
     printf(bad ? "talk: %d FAILED\n" : "band and pack: pass\n", bad); return bad != 0;
 }

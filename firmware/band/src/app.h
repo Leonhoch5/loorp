@@ -7,29 +7,44 @@
 /* pulse light, skin temperature, cell and pack voltage: one thread, 25 times a second */
 int afe_init(void);
 int afe_light(bool on);
-int afe_ppg(float *green); /* 0 = new sample, -EAGAIN = none, other = fault */
+int afe_ppg(float *green); /* 0 = new sample, 1 = the light was being adjusted: old value, right time; -EAGAIN = none, other = samples lost */
+uint32_t afe_alive_at(void); /* when the light thread last ran, ms */
+uint8_t afe_level(void);     /* green light, 1 to 7 */
 int afe_spo2(bool on);
 int afe_red_ir(float v[2]);
 bool afe_simulated(void);
 int afe_temp(int16_t *c100);       /* skin side, last reading. -EAGAIN = none yet */
 int afe_temp_set(int16_t c100);    /* the band is at this temperature right now: keep the difference */
+bool afe_temp_true(void);          /* the skin side is calibrated */
+int16_t afe_cell_temp(void);       /* on the cell, degrees x 100. INT16_MIN = no thermistor */
 uint16_t afe_cell_mv(void);
 uint16_t afe_rect_mv(void);
 /* motion */
 int imu_init(void);
 bool imu_take(float g[3]);
+bool imu_alive(void);
 bool imu_double_tap(void);
 /* charging, talk with the pack */
 int power_init(void);
-void power_talk(uint16_t rect_mv, uint16_t prog_mv, int16_t temp_c100); /* from the light thread, exactly 25 times a second */
+void power_talk(uint16_t rect_mv, uint16_t prog_mv, int16_t temp_c100, int16_t cell_c100); /* from the light thread, exactly 25 times a second */
 bool power_charging(void);
 bool power_full(void);
+bool power_heat(void);       /* charging stopped because of the temperature */
 uint8_t power_percent(void); /* call about every 10 s */
 bool power_low(void);        /* cell nearly empty: stop measuring */
 /* motor and the two side lights */
 int out_init(void);
 int out_buzz(uint8_t effect);
 void out_side(bool green, bool red);
+/* what must survive a restart: clock and alarm */
+typedef struct {
+    uint32_t magic, unix_s, alarm_at, restarts, cause;
+    uint8_t alarm_effect, clock_ok;
+    uint16_t crc;
+} keep_t;
+extern keep_t keep;
+bool keep_open(void); /* true = its content is good */
+void keep_save(void);
 /* raw signals */
 lp0_raw_t *raw_init(void);
 /* firmware update over the radio */
