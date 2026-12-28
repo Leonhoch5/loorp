@@ -9,7 +9,7 @@ Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** a
 
 | Wanted | File |
 |---|---|
-| Trial board | [KiCad board](board/loorp_wired_band.kicad_pcb), [layers to look at](board/loorp_wired_band_layers.pdf), [measured clearances](board/verify.txt) |
+| Trial board | [KiCad board](board/loorp_wired_band.kicad_pcb), [the four layers](images/band_layers.png), [measured clearances](board/verify.txt) |
 | Complete schematic | [band](board/loorp_wired_band_schematic.pdf), [charging head](head/loorp_charging_head_schematic.pdf), [simulation](sim.txt) |
 | Mechanical drawings | [contacts, head, pod](case/contact_and_head_drawings.pdf), STEP files in `case/step`, [collision check](case/fit.txt) |
 | Parts and cost | [band](bom_band.csv), [head](bom_head.csv), [whole cost](cost.txt) |
