@@ -55,6 +55,7 @@ void power_checked(void) { /* the owner has checked the thermistor and calibrate
     if (atomic_get(&moved)) {
         settings_save_one("loorpm/v", &zero, 1);
         atomic_set(&moved, 3);
+        atomic_cas(&why, WHY_CELL_JUMP, WHY_NOT);
     }
 }
 bool power_charging(void) { return atomic_get(&on_pack); }

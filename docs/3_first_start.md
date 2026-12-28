@@ -30,7 +30,7 @@ The private key that signs the updates is not in this project. A band flashed wi
 3. The tab Band shows whether all parts answer. That is also the best tool for the first tests.
 4. Data lives in this browser only. Press "Save everything" now and then.
 
-The band calibrates its skin temperature by itself after 30 minutes on a table. If it says that the thermistor may have come off, open it and look. Only then calibrate by hand in the app: that allows charging again.
+The band calibrates its skin temperature by itself after 30 minutes on a table. If it says that the thermistor may have come off, open it and look. Only then calibrate by hand in the app and press the button on the pack: that allows charging again.
 
 ## Tests
 

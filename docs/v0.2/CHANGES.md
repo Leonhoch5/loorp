@@ -90,7 +90,7 @@ Boards, order files and case were not changed.
 | `firmware/band/src/power.c`, `app.h`, `main.c`, `afe.c` | Reason for refusing, kept over a restart if the thermistor jumped; temperatures every second on the pack |
 | `firmware/core/lp0_health.c`, `.h` | LOOPØ's band pass in a short symmetric form; noise correction without a pulse shape; limit 150 beats again; first interval of a minute no longer counted |
 | `firmware/core/lp0_core.c` | Clarity of the pulse counted as in LOOPØ |
-| `firmware/tests/test_system.c`, `sys_band.c`, `sys_pack.c`, `host_sys/` | New: both programs together, 38 cases |
+| `firmware/tests/test_system.c`, `sys_band.c`, `sys_pack.c`, `host_sys/` | New: both programs together, 39 cases |
 | `firmware/tests/test_talk.c`, `test_main.c`, `Makefile` | Charger that reacts, reasons checked, cell warms at a possible speed; targets `system` and `loopo` |
 | `app/loorp_data.js`, `loorp_page.html`, `loorp.html`, `test.mjs` | Shows why charging was refused |
 | `firmware/band/VERSION`, `firmware/ready-to-flash/*` | 0.2.2, all files built again |

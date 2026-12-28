@@ -13,7 +13,7 @@
 | Main program of the band on stand-in parts, 13 cases | `make` | pass |
 | Main program of the pack on simulated registers, 6 cases | `make DEV=...` | pass |
 | Raw log with restarts | same | pass, no page lost |
-| **Band and pack together, with faults, 38 cases x 6 conditions** | `make system DEV=...` | 37 cases pass, **1 known gap**, list below |
+| **Band and pack together, with faults, 39 cases x 6 conditions** | `make system DEV=...` | 38 cases pass, **1 known gap**, list below |
 | LOOPØ's own core tests, unchanged | `make loopo LOOPO=...` | 132,578 checks, 0 failed |
 | LOOPØ's own health tests, unchanged | same | 148,535 checks, 0 failed. With 0.2.1: 5 failed |
 | Order files | made again from the boards and compared, 27 December, boards unchanged since | equal |
@@ -59,7 +59,8 @@ SIMULATED. Real programs of both sides, made-up coils, charger, cells and arm. W
 | thermistor flickers | every third reading open | 4.9 s | 57 s | 0.01 to 0.17 mAh | pass, reason 5 |
 | no thermistor fitted | 1 h | 0.0 s | 51 s | 0.03 to 0.10 mAh | pass, reason 5 |
 | thermistor falls off | into air 5 C cooler | 6.7 s | 58 s | 0.10 to 0.18 mAh | pass, reason 6 |
-| thermistor reads 13 C low | from the start | 0.0 s | 51 s | 0.01 to 0.10 mAh | pass, reason 6 |
+| falls off, restart, then checked | restart, 3 min off, calibrated by hand | 0.0 s | 600 s | 7.35 to 7.36 mAh | pass |
+| thermistor reads 13 C low | from the start | 0.0 s | 51 s | 0.02 to 0.10 mAh | pass, reason 7 |
 | skin sensor open | then cell to 46 C | 0.0 s | 51 s | 0.01 to 0.10 mAh | pass, reason 1 |
 | charger ignores the stop level | from the start, 2 h | 0.0 s | 604 s | 0.02 to 3.57 mAh | pass, reason 8 |
 | charger stops obeying | after 5 min, then 46 C | 0.0 s | 7 s | 0.04 to 0.04 mAh | pass, reason 8 |

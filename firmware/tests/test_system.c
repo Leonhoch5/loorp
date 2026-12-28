@@ -22,7 +22,7 @@ static prog_t band = {.file = "./sys_band.so"}, pack = {.file = "./sys_pack.so"}
 static ucontext_t world_ctx; static jmp_buf world_at; /* the first entry by ucontext, then by the much faster _setjmp */
 static void enter(prog_t *p) { if (!_setjmp(world_at)) { if (p->begun) _longjmp(p->at, 1); p->begun = true; setcontext(&p->ctx); } }
 static void leave(prog_t *p) { if (!_setjmp(p->at)) _longjmp(world_at, 1); }
-static double (*pack_duty)(void); static int (*pack_step)(void), (*band_why)(void); static void (*band_run)(float, bool); static float *band_offset;
+static double (*pack_duty)(void); static int (*pack_step)(void), (*band_why)(void); static void (*band_run)(float, bool); static float *band_offset; static void (*band_keep)(void), (*band_checked)(void); int world_kept;
 /* ---- the world ---- */
 static long now; static int fit; static double vb = 3.8; static float calib; static bool calibrated;
 static bool there, button, band_hang, pack_hang; static double noise_ma = 1.5;
@@ -85,13 +85,14 @@ double world_pack_volts(int ch) { double n = noise_ma * rnd(); switch (ch) { cas
 static void band_entry(void) { band_run(calib, calibrated); }
 static void stop(prog_t *p) { if (p->lib) dlclose(p->lib); p->lib = 0; p->runs = false; }
 static void start(prog_t *p) { stop(p); p->lib = dlopen(p->file, RTLD_NOW | RTLD_LOCAL); if (!p->lib) { puts(dlerror()); exit(2); } if (!p->stack) p->stack = malloc(1 << 18); getcontext(&p->ctx); p->ctx.uc_stack.ss_sp = p->stack; p->ctx.uc_stack.ss_size = 1 << 18; p->ctx.uc_link = &world_ctx;
-    if (p == &band) { *(void **)&band_run = dlsym(p->lib, "band_run"); *(void **)&band_why = dlsym(p->lib, "band_why"); band_offset = dlsym(p->lib, "band_offset"); makecontext(&p->ctx, band_entry, 0); ctl = IN; band_starts++; }
+    if (p == &band) { *(void **)&band_run = dlsym(p->lib, "band_run"); *(void **)&band_why = dlsym(p->lib, "band_why"); band_offset = dlsym(p->lib, "band_offset"); *(void **)&band_keep = dlsym(p->lib, "band_keep"); *(void **)&band_checked = dlsym(p->lib, "band_checked"); makecontext(&p->ctx, band_entry, 0); ctl = IN; band_starts++; }
     else { *(void **)&pack_duty = dlsym(p->lib, "pack_duty"); *(void **)&pack_step = dlsym(p->lib, "pack_step"); makecontext(&p->ctx, (void (*)(void))dlsym(p->lib, "pack_run"), 0); kicked = now; pack_starts++; }
     p->begun = false; p->runs = true; }
 static void run(double seconds) { for (long end = now + (long)(seconds * 1000); now < end;) { now++; bead_c = ntc == NTC_OK && bead_c < -900 ? cell_c : bead_c; physics();
         if (pack.runs && !pack_hang) enter(&pack);
         if (pack.runs && now - kicked > 2000) { pack_hang = false; start(&pack); } /* its watchdog */
-        if (band.runs && !band_hang && now % 40 == 0) enter(&band); } }
+        if (band.runs && !band_hang && now % 40 == 0) enter(&band);
+        if (band.runs && !band_hang && band.begun && now % 10000 == 0) band_keep(); } }
 static void cell_to(double c, double seconds) { double from = cell_c, b = bead_c - cell_c; for (int k = 1; k <= (int)seconds; k++) { cell_c = from + (c - from) * k / seconds; bead_c = cell_c + b; run(1); } }
 /* 33 degrees everywhere, calibrated, the band laid on after 5 s */
 static void begin(double celsius) { cell_c = bead_c = skin_c = celsius; calib = 0; calibrated = true; start(&pack); start(&band); run(5); there = true; }
@@ -129,7 +130,8 @@ static void c_short(void) { begin(30); run(300); ntc = NTC_SHORT; mark(); run(36
 static void c_flutter(void) { begin(30); run(300); ntc = NTC_FLUTTER; mark(); run(1800); MUST(after_mAh < 1.5, "%.2f mAh", after_mAh); }
 static void c_none(void) { ntc = NTC_OPEN; begin(30); calibrated = false; mark(); run(3600); MUST(after_mAh < .15 && W() == WHY_NO_THERMISTOR, "%.2f mAh, why %d", after_mAh, W()); }
 static void c_jump(void) { begin(33); run(300); mark(); for (int k = 0; k < 60; k++) { bead_c += (28 - bead_c) * .1; run(1); } run(3000); stops(WHY_CELL_JUMP, 20, .3); } /* falls off into cooler air, 10 s to follow it */
-static void c_apart(void) { begin(33); bead_c = 20; run(2); mark(); run(1800); MUST(after_mAh < .2, "%.2f mAh, why %d", after_mAh, W()); }
+static void c_jump_kept(void) { c_jump(); stop(&band); run(1); start(&band); there = false; run(200); there = true; mark(); run(600); MUST(after_mAh < .2 && W() == WHY_CELL_JUMP, "forgotten after a restart: %.2f mAh, why %d", after_mAh, W()); band_checked(); MUST(W() == 0, "still says why %d", W()); there = false; run(30); there = true; press(); /* it was told to stop, so it would only look again after 20 minutes */ mark(); run(600); MUST(after_mAh > 5 && W() == 0, "not allowed again after the check: %.2f mAh, why %d", after_mAh, W()); }
+static void c_apart(void) { cell_c = skin_c = 33; bead_c = 20; calibrated = true; start(&pack); start(&band); run(5); there = true; mark(); run(1800); MUST(after_mAh < .2 && W() == WHY_APART, "%.2f mAh, why %d", after_mAh, W()); }
 static void c_skin_open(void) { begin(33); run(300); skin = SKIN_OPEN; mark(); run(300); MUST(after_mAh > 2, "the thermistor alone is enough: %.1f mAh, why %d", after_mAh, W()); mark(); cell_to(46, 150); mark(); run(1800); MUST(W() == WHY_CELL_HOT && after_mAh < .25, "why %d, %.2f mAh", W(), after_mAh); }
 static void c_ignores(void) { chip = CHIP_IGNORES; begin(33); mark(); run(2 * 3600); MUST(W() == WHY_CHIP, "why %d", W()); MUST(after_coil < 700 && after_mAh < 4.2, "coil on for %.0f s, %.1f mAh in 2 h", after_coil, after_mAh); }
 static void c_ignores_later(void) { begin(33); run(300); chip = CHIP_IGNORES; cell_to(42.0, 120); mark(); cell_to(46, 40); run(2 * 3600); MUST(after_coil < 60 && after_mAh < .5, "coil on for %.0f s, %.2f mAh after it", after_coil, after_mAh); }
@@ -148,7 +150,7 @@ static const struct { const char *n, *in; void (*f)(void); bool gap; } L[] = {
     {"loose contact", "coil link drops at random, 15 min", c_loose}, {"malformed: endless dips", "1 h", c_flicker}, {"malformed: 7 dips", "1 h", c_long},
     {"band never talks", "2 h", c_never_talks}, {"empty band", "cell 2.7 V, starts after 0.1 mAh", c_empty}, {"empty band, no thermistor", "button pressed after the revival", c_empty_no_ntc},
     {"cell gets hot", "33 to 46 C", c_hot}, {"hot, then cools", "46 C for 10 min, then 30 C", c_hot_cools}, {"hot for 2 hours", "46 C", c_hot_stays}, {"skin side gets hot", "33 to 42 C", c_skin}, {"cell gets cold", "12 to 2 C", c_cold}, {"laid on hot", "45 C", c_placed_hot}, {"laid on cold", "1 C", c_placed_cold},
-    {"thermistor open", "in mid-charge", c_open}, {"thermistor shorted", "in mid-charge", c_short}, {"thermistor flickers", "every third reading open", c_flutter}, {"no thermistor fitted", "1 h", c_none}, {"thermistor falls off", "into air 5 C cooler", c_jump}, {"thermistor reads 13 C low", "from the start", c_apart}, {"skin sensor open", "then cell to 46 C", c_skin_open},
+    {"thermistor open", "in mid-charge", c_open}, {"thermistor shorted", "in mid-charge", c_short}, {"thermistor flickers", "every third reading open", c_flutter}, {"no thermistor fitted", "1 h", c_none}, {"thermistor falls off", "into air 5 C cooler", c_jump}, {"falls off, restart, then checked", "restart, 3 min off, calibrated by hand", c_jump_kept}, {"thermistor reads 13 C low", "from the start", c_apart}, {"skin sensor open", "then cell to 46 C", c_skin_open},
     {"charger ignores the stop level", "from the start, 2 h", c_ignores}, {"charger stops obeying", "after 5 min, then 46 C", c_ignores_later}, {"R4 open", "2 h", c_r4}, {"R3 open", "2 h", c_r3},
     {"thermistor off, air as warm", "only the cell goes to 46 C", c_gap, true},
 };
@@ -163,7 +165,7 @@ int main(int n, char **a) {
         int crash = 0; for (int c = 0; c < 6; c++) { int st; wait(&st); crash += st != 0; }
         double fo = 0, co = 0, mh = 0, ml = 1e9; int fails = 0; for (int c = 0; c < 6; c++) { runs++; fo = fmax(fo, R[c].first); co = fmax(co, R[c].coil); mh = fmax(mh, R[c].mah); ml = fmin(ml, R[c].mah); fails += R[c].bad; if (n > 1) printf("   fit %d, pack %.1f V: off %.1f s, coil %.0f s, %.2f mAh, longest %.0f s, why %d %s\n", c / 2, c % 2 ? 4.1 : 3.5, R[c].first, R[c].coil, R[c].mah, R[c].longest, R[c].why, R[c].msg); }
         if (crash) printf("CRASH in %d runs: ", crash), fails += crash;
-        gaps += L[i].gap && fails; if (!L[i].gap) bad += fails; printf("%-5s %-31s %-38s off %5.1f s  coil %5.0f s  %5.2f to %5.2f mAh  why %d\n", fails ? L[i].gap ? "GAP" : "FAIL" : "ok", L[i].n, L[i].in, fo, co, ml, mh, R[0].why); for (int c = 0; c < 6; c++) if (R[c].bad) { printf("      fit %d, pack %.1f V: %s\n", c / 2, c % 2 ? 4.1 : 3.5, R[c].msg); } }
+        gaps += L[i].gap && fails; if (!L[i].gap) bad += fails; printf("%-5s %-33s %-39s off %5.1f s  coil %5.0f s  %5.2f to %5.2f mAh  why %d\n", fails ? L[i].gap ? "GAP" : "FAIL" : "ok", L[i].n, L[i].in, fo, co, ml, mh, R[0].why); for (int c = 0; c < 6; c++) if (R[c].bad) { printf("      fit %d, pack %.1f V: %s\n", c / 2, c % 2 ? 4.1 : 3.5, R[c].msg); } }
     if (gaps) printf("GAP = a known fault that this design does not find. Needs other hardware, see docs/v0.2/CHARGING_SAFETY.md\n");
     printf(bad ? "band and pack together: %d of %d runs FAILED\n" : "band and pack together: pass (%d failed, %d runs)\n", bad, runs); return bad != 0;
 }
