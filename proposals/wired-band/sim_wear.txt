@@ -1,22 +1,21 @@
 Head without processor + band. "dry" = nothing between the contacts.
 
-ok    cell 3.8 V, dry: 5 V on after 0.25 s, processor arms, charger on after 0.76 s, no false fault; signature 208 to 230 mV, accepted 175 to 586
-ok    the 1 ms checks, 4 a second, do not disturb: VP lowest 3.79 V, latch stays set
-ok    cell 4.15 V, dry: 5 V on after 0.25 s, processor arms, charger on after 0.76 s, no false fault; signature 208 to 230 mV, accepted 175 to 586
+ok    cell 3.8 V, dry: 5 V on after 0.25 s, processor arms, charger on after 0.76 s, no false fault; signature 208 to 230 mV, accepted 176 to 590
+ok    the 1 ms checks, 4 a second, do not disturb: VP lowest 3.81 V, latch stays set
+ok    cell 4.15 V, dry: 5 V on after 0.25 s, processor arms, charger on after 0.76 s, no false fault; signature 208 to 230 mV, accepted 176 to 588
 ok    cell empty, 0 V, dry: 5 V on after 0.25 s, processor arms, charger on after 0.76 s, no false fault; signature 200 to 230 mV, accepted 176 to 590
 
 ok    no band: never 5 V, only the probe through 47 kOhm
 ok    film or short of 1megOhm across the contacts before the start: 5 V on
 ok    film or short of 100kOhm across the contacts before the start: 5 V on
 ok    film or short of  30kOhm across the contacts before the start: 5 V on
-ok    film or short of  15kOhm across the contacts before the start: 5 V on
 ok    film or short of   5kOhm across the contacts before the start: never 5 V
 ok    film or short of   3kOhm across the contacts before the start: never 5 V
 ok    film or short of  500Ohm across the contacts before the start: never 5 V
 ok    film or short of    1Ohm across the contacts before the start: never 5 V
 ok    gets wet while charging, film 30kOhm: charging goes on
-ok    gets wet while charging, film 5kOhm: 5 V off after 14 ms, stays off
-ok    gets wet while charging, film 1kOhm: 5 V off after 14 ms, stays off
+ok    gets wet while charging, film 5kOhm: 5 V off after 10 ms, stays off
+ok    gets wet while charging, film 1kOhm: 5 V off after 9 ms, stays off
 
 ok    band processor never starts: charger stays off
 ok    band processor hangs with its pin high from the start: charger stays off
@@ -25,7 +24,7 @@ ok    band processor hangs while charging, pin stays high: charger off after 1.9
 ok    head clock stuck low: 5 V off after 0.1 ms
 ok    head clock stuck high: 5 V off after 0.10 s (its store runs empty)
 
-ok    fault of 120 Ohm behind the contacts (42 mA without limit): at most 41 mA after 2 ms, 5 V off after 15 ms, stays off
+ok    fault of 120 Ohm behind the contacts (42 mA without limit): at most 41 mA after 2 ms, 5 V off after 14 ms, stays off
 ok    fault of  60 Ohm behind the contacts (83 mA without limit): at most 82 mA after 2 ms, 5 V off after 13 ms, stays off
 ok    fault of  33 Ohm behind the contacts (152 mA without limit): at most 0 mA after 2 ms, 5 V off after 1 ms, stays off
 ok    fault of  15 Ohm behind the contacts (333 mA without limit): at most 0 mA after 2 ms, 5 V off after 1 ms, stays off
@@ -33,13 +32,22 @@ ok    fault of   1 Ohm behind the contacts (5000 mA without limit): at most 0 mA
 ok    same with a dead head switch Q1 (always on): the limiter U1 alone holds 126 mA
 ok    contact pins above 57 C: never 5 V, locked
 
-ok    cell bead too hot or shorted for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 67 ms and stays off
-ok    skin side too hot for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 67 ms and stays off
-ok    board switch U7 trips for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 67 ms and stays off
+ok    cell bead too hot or shorted for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 65 ms and stays off
+ok    skin side too hot for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 65 ms and stays off
+ok    board switch U7 trips for only 10 ms: charger off after 62 us, fault LOCKED although the processor keeps asking, head off after 65 ms and stays off
 ok    the same with a dead charger switch Q7 (always on): the head still cuts the power after 70 ms
 ok    cell bead missing or torn off: never charges, locked
 ok    cell bead breaks while charging: off, locked
 ok    fault released by the processor on purpose: charging starts again
+
+ok    normal charge: 30 mA into the cell, measured across R42, no false trip
+ok    charger U2 shorted from input to output, limiter of the head at 126 mA: up to 351 mA for 0.2 ms, then the cell gets -0 mA, fault LOCKED, head off
+ok    charger U2 shorted from input to output, limiter of the head at 164 mA: up to 361 mA for 0.2 ms, then the cell gets -0 mA, fault LOCKED, head off
+ok    the same and the limiter in the head shorted as well (two faults): up to 392 mA for 0.2 ms, then the cell gets -0 mA, fault LOCKED, head off
+ok    the same with switch Q7 shorted as well (two faults): the head cuts: up to 355 mA for 8.0 ms, then the cell gets -5 mA, fault LOCKED, head off
+ok    current setting R25 wrong, charger gives 100 mA: up to 88 mA for 0.5 ms, then the cell gets 0 mA, fault LOCKED, head off
+ok    change-over D3 or Q6 shorted (a way round charger and Q7): up to 157 mA for 10 ms, then -4 mA, fault LOCKED, head off
+ok    R42 broken: never charges, locked
 
 ok    head pulled off: charger latch off after 5.9 ms; false fault afterwards: no
 ok    open pins of the head after that: no 5 V, probe only

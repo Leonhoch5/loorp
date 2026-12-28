@@ -1,4 +1,4 @@
-/* trial 2: charging over the magnetic contacts. Same calls as firmware/band/src/power.c, the decisions are in charge.c.
+/* trial 3: charging over the magnetic contacts. Same calls as firmware/band/src/power.c, the decisions are in charge.c.
  * The pulses on ARM are made here, in the light thread, 25 calls a second. If that thread stops, the hardware switches the charger off within about 2 s. */
 #include "app.h"
 #include "charge.h"

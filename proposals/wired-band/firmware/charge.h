@@ -1,5 +1,5 @@
-/* loorp trial 2, band side of the charging with the magnetic head. Plain C, no hardware calls, tested on a PC (test_charge.c).
- * The hardware protects without this program: charger off by default, three heat trips with a memory, heartbeat, limiter and wet check in the head.
+/* loorp trial 3, band side of the charging with the magnetic head. Plain C, no hardware calls, tested on a PC (test_charge.c).
+ * The hardware protects without this program: charger off by default, three heat trips and a trip for too much cell current, all with a memory, heartbeat, limiter and wet check in the head.
  * This program decides WHEN it may charge, and only it can start the charger or release a stored fault. */
 #pragma once
 #include <stdbool.h>
@@ -18,7 +18,7 @@
 #define CH_CELL_MIN 2500   /* below: only a short, gentle recovery (the charger does it) */
 #define CH_CELL_MAX 4300
 #define CH_STEADY (2 * CH_HZ)              /* everything good for 2 s before the start */
-#define CH_LONGEST (5 * 3600u * CH_HZ)     /* never longer than 5 h in one go */
+#define CH_LONGEST (6 * 3600u * CH_HZ)     /* never longer than 6 h in one go (28 mA fill 120 mAh in about 4.5 h) */
 #define CH_EMPTY (30 * 60u * CH_HZ)        /* a cell that stays below 3.0 V this long is broken */
 #define CH_START (3 * CH_HZ)               /* the charger must have power this long after the first pulse */
 enum { CH_OK, CH_WHY_CELL_HOT, CH_WHY_CELL_COLD, CH_WHY_SKIN_HOT, CH_WHY_SENSOR, CH_WHY_APART, CH_WHY_FAULT, CH_WHY_SOURCE, CH_WHY_CONTACT,

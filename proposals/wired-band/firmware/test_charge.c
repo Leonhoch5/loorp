@@ -26,7 +26,7 @@ static void tick(hw_t *h) {
     if (!h->dead && o.release && !(vp && (h->beadopen || bead > 36.2f || h->skin > 41.7f || h->trip))) h->latched = false;
     h->lastpin = pin; h->wd -= dt;
     bool power = vp && (h->armed || h->q7short); float i = 0, ts = h->cell;
-    if (power && !h->ntcopen && ts < 40.8f && ts > .3f && h->soc < 1) i = fminf(.050f, (4.2f - ocv(h->soc)) / .25f);
+    if (power && !h->ntcopen && ts < 40.8f && ts > .3f && h->soc < 1) i = fminf(.0285f, (4.2f - ocv(h->soc)) / .25f);
     h->soc += h->cellbad ? 0 : i * dt / 3600 / .12f;
     float p = (vp ? .02f : .002f) + i * (4.6f - ocv(h->soc)) + h->extra * vp; h->cell += (p * 45 * .8f + h->amb - h->cell) * dt / 240; h->skin += (p * 45 + h->amb - h->skin) * dt / 200; h->maxcell = fmaxf(h->maxcell, h->cell);
     memset(&in, 0, sizeof in);
@@ -43,7 +43,7 @@ static int bad;
 int main(void) {
     hw_t h;
     hw_new(&h); run(&h, 5); OK(!h.armed, "no head: off"); h.head = true; run(&h, 1); OK(!h.armed, "1 s after the head: still off"); run(&h, 4); OK(h.armed && c.on, "after 2 s of good readings: on");
-    run(&h, 3 * 3600); OK(!h.armed && c.full && h.soc > .95f, "3 h later: full (%.0f %%), off, highest cell temperature %.1f C", 100 * h.soc, h.maxcell); run(&h, 3600); OK(!h.armed, "stays off as long as the head is on"); h.head = false; run(&h, 60); h.soc = .5f; h.head = true; run(&h, 6); OK(h.armed, "taken off and put on: charges again");
+    run(&h, 5 * 3600); OK(!h.armed && c.full && h.soc > .95f, "5 h later: full (%.0f %%), off, highest cell temperature %.1f C", 100 * h.soc, h.maxcell); run(&h, 3600); OK(!h.armed, "stays off as long as the head is on"); h.head = false; run(&h, 60); h.soc = .5f; h.head = true; run(&h, 6); OK(h.armed, "taken off and put on: charges again");
     hw_new(&h); h.head = h.worn = true; run(&h, 20); OK(!h.armed && c.why == CH_WHY_WORN, "on a wrist: does not start"); h.worn = false; run(&h, 5); OK(h.armed, "pulse gone: starts"); h.worn = true; run(&h, .1f); run(&h, 2.f); OK(!h.armed, "put on while charging: off");
     hw_new(&h); h.head = true; h.amb = h.cell = h.skin = 3; run(&h, 20); OK(!h.armed && c.why == CH_WHY_CELL_COLD, "3 C: does not start"); h.amb = h.cell = h.skin = 15; run(&h, 5); OK(h.armed, "15 C: starts by itself");
     hw_new(&h); h.head = true; run(&h, 10); h.extra = .6f; float t = 0; while (c.on && t < 3600) run(&h, 1), t++; OK(!h.armed || (run(&h, 2), !h.armed), "warms up from outside: program stops after %.0f s at %.1f C, reason %d", t, h.cell, c.why); OK(c.why == CH_WHY_CELL_HOT || c.why == CH_WHY_SKIN_HOT || c.why == CH_WHY_FAULT, "reason is heat"); float m = h.cell; run(&h, 60); OK(!h.armed, "does not start again while warm (%.1f C)", m);
@@ -59,6 +59,7 @@ int main(void) {
     hw_new(&h); h.head = true; h.nostart = true; run(&h, 10); OK(!c.on && c.why == CH_WHY_NOSTART, "charger does not start: gives up, reason %d", c.why);
     hw_new(&h); h.head = true; run(&h, 10); h.dead = true; h.stuckpin = false; run(&h, 3); OK(!h.armed, "program hangs, pin low: heartbeat ends the charge"); hw_new(&h); h.head = true; run(&h, 10); h.dead = h.stuckpin = true; run(&h, 3); OK(!h.armed, "program hangs, pin high: same");
     hw_new(&h); h.head = true; h.soc = .1f; h.cellbad = true; run(&h, 1900); OK(!h.armed && c.why == CH_WHY_CELL && c.locked, "cell stays below 3 V for 30 min: locked");
+    hw_new(&h); h.head = true; h.soc = .0f; h.cellbad = false; run(&h, 10); for (int i = 0; i < 6 * 3600 + 60; i++) { h.soc = .5f; run(&h, 1); } OK(!h.armed && c.why == CH_WHY_TIME, "cell never gets full: stops after 6 h");
     hw_new(&h); h.head = true; run(&h, 10); h.wet = true; run(&h, 1); OK(!h.armed, "gets wet, head cuts: off"); h.wet = false; run(&h, 5); OK(h.armed, "dry again: goes on");
     printf(bad ? "%d FAILED\n" : "charging program: pass\n", bad); return bad > 0;
 }

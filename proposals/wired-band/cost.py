@@ -28,7 +28,7 @@ for k in fb: print(f'   {k:10s}      ${fb[k]:6.2f}            ${fh[k]:6.2f}')
 print(f'   together        ${sb:6.2f}            ${sh:6.2f}\n   special parts, $3.07 each: band {eb}: {", ".join(xb)}\n                              head {eh}: {", ".join(xh)}')
 mem=[x for x in B if 'U4' in x['ref']][0]['price']
 rest=[('Cell 402020, 120 mAh, with protection board, no thermistor needed',5.0,'A','sample price of DNK or LiPol, to be asked'),
-('Two thermistor beads 10k 1 %, B 3435, on the cell (Murata NXFT15XH103)',.8,'P',''),('Memory chip W25Q128, by hand',mem,'P',''),('Coin motor 8 x 3 mm',1.5,'A',''),
+('Two film sensors 10k 1 %, B 3435, on the cell (MF55 103F3435)',.44,'P','C394026'),('Memory chip W25Q128, by hand',mem,'P',''),('Coin motor 8 x 3 mm',1.5,'A',''),
 ('Contacts, 2 pieces, gold, for dry tests only',.6,'A','turned brass, gold plated'),('Spring pins, 2 pieces (C2826552)',.16,'P',''),('Magnets N52 4 x 2 mm, 4 pieces',.8,'P','EUR 0.14 to 0.26 each in EU shops'),
 ('Wire, polyimide tape, foam, epoxy, silicone, heat pad',2.5,'A',''),('Pod and skin plate, clear and black resin',2.0,'A','own printer or a friend'),('Head shells, printed',.7,'A',''),('Strap',5.0,'A',''),('USB-C cable',2.0,'A','most people have one')]
 r=sum(x[1] for x in rest); print('\n2  EVERYTHING ELSE, PER DEVICE'); [print(f'   ${p:5.2f} {k}  {n}{"  ("+t+")" if t else ""}') for n,p,k,t in rest]; print(f'   ${r:5.2f}   together')
@@ -42,6 +42,21 @@ print('\n4  WHAT TWO DEVICES COST DELIVERED IN GERMANY (first order, 19 % VAT)')
 T=[('JLCPCB bill, band and head','jlc','P'),('spare parts JLCPCB adds','spare','A'),('shipping JLCPCB','jship','A'),('customs: 2 kinds of goods x (EUR 3 duty + EUR 2 handling)','jduty','P'),('5 cells (smallest order)','cells','A'),('shipping of the cells (lithium)','cship','A'),('customs for the cells','cduty','P'),('everything else from EU shops, VAT included','eu','A/P'),('shipping EU shops','eship','A'),('VAT 19 % on what comes from outside the EU','vat','P')]
 for n,k,q in T: print(f'   ${L[k]:6.2f}  {q:4s} {n}')
 t=sum(L.values()); t25=sum(land(.25).values()); print(f'   ${t:6.2f}        together, ${t/2:.0f} per device. With 25 % VAT: ${t25:.0f}. My assumptions can be wrong by 15 %: ${t*.85:.0f} to ${t*1.15:.0f}.')
+CNY=6.69
+fees=20*(eb+eh); parts=(fb['parts']+fh['parts'])*CNY; place=(fb['placing']+fh['placing'])*CNY
+G=[('Making both boards, 5 pieces each',35,250,'A','jlc.com, low = special offer for small 4-layer boards applies, high = it does not'),('Assembly: set-up and stencils',100,100,'P','¥50 per design'),('Assembly: placing',place,place,'P',''),
+(f'Assembly: fee for {eb+eh} special parts',fees,fees*1.25,'P/A','¥20 each; high = some "preferred" parts count as special'),('Electronic parts on the boards',parts,parts*1.15,'P/A','price list 27 Dec; high = the shop adds spares'),
+('Cells: 5 pieces, smallest order',5*20,5*45,'A','no price from DNK or LiPol'),('Film sensors 4, memory chips 2, fuses 2',(4*.2197+2*mem+.1)*CNY,(4*.2197+2*mem+.1)*CNY*1.3,'P',''),
+('Contacts and spring pins, gold, dry tests only',10,40,'A','turned part made to drawing: a maker may ask much more for 4 pieces'),('Magnets 8, motors 2',25,50,'A',''),('USB-C cables 2',15,30,'A',''),
+('Printing: 2 pods, 2 heads, 2 covers',40,120,'A','resin; the head needs about 13 cm3 each now'),('Straps 2, foam, tape, epoxy, silicone, wire',60,120,'A',''),
+('Shipping in China: boards free (advertised), 4 small parcels, 1 with cells',30,60,'A',''),('Tax',0,0,'P','Chinese shop prices include it')]
+lo=sum(x[1] for x in G); hi=sum(x[2] for x in G)
+print('''\n4b TWO COMPLETE DEVICES, DELIVERED IN SHANGHAI (bought in China, yuan, 6.69 per dollar). No line comes from a cart''')
+for n,a,b,k,t in G: print(f'   ¥{a:5.0f} to {b:4.0f}  {k:4s} {n}{"  ("+t+")" if t else ""}')
+print(f'   ¥{lo:5.0f} to {hi:4.0f}       together = ${lo/CNY:.0f} to {hi/CNY:.0f}, or ${lo/CNY/2:.0f} to {hi/CNY/2:.0f} per device. Target $50 per device: MISSED')
+b_=[x for x in G[:5]]; print(f'   of this the boards with parts: ¥{sum(x[1] for x in b_):.0f} to {sum(x[2] for x in b_):.0f} = ${sum(x[1] for x in b_)/CNY:.0f} to {sum(x[2] for x in b_)/CNY:.0f}')
+print(f'''   Not in this sum: programmer about ¥80 (A), contacts and pins with rhodium-ruthenium ¥400 to 1000 once (A; needed before wearing), a second round of boards.
+   Through jlcpcb.com instead of jlc.com: ${sb+sh:.2f} for the boards, shipping to mainland China is not confirmed.''')
 print(f'''   Not in there: SWD programmer about $12 (A; the head needs no program), your work, a second round of boards, broken parts.
 
 5  BEFORE ANYBODY WEARS IT
@@ -49,5 +64,5 @@ print(f'''   Not in there: SWD programmer about $12 (A; the head needs no progra
    custom connector (P). Plan $60 to 150 once (A). This is not in the sums above and it is not optional.
 
 6  WHERE THE MONEY GOES THAT WAS NOT IN THE FIRST STUDY ($50)
-   the head with its own board ${sh/N:.2f} instead of a $3.50 cable and a $1.50 contact, two thermistor beads $0.80.
+   the head with its own board ${sh/N:.2f} instead of a $3.50 cable and a $1.50 contact, two film sensors $0.44.
    Nothing of this can go without giving up a protection. Cheaper only with quantity: at 100 devices the fees fall from ${(fb["setup"]+fb["stencil"]+fb["special"]+fh["setup"]+fh["stencil"]+fh["special"])/N:.2f} to ${(fb["setup"]+fb["stencil"]+fb["special"]+fh["setup"]+fh["stencil"]+fh["special"])/100:.2f} per device: about ${(fb["parts"]+fh["parts"]+fb["placing"]+fh["placing"])/N+.55+1.2+r:.0f} (C).''')

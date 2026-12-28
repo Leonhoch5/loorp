@@ -9,11 +9,12 @@ Made by `src/orientation.py` from the exported files. **Datasheet** = pin order 
 | Part | Maker's number | JLCPCB no. | Case | Datasheet | Pin 1 / cathode on the board | Angle in KiCad | Library turn | **Angle in CPL** | Largest pad error | State |
 |---|---|---|---|---|---|---|---|---|---|---|
 | D1 | SMF5.0CA | C19077498 | D | both ways round the same (CA type) | no direction | 180° | 0° | **180°** | 0.34 mm | **proven** |
+| D10 | 1N5819WS | C191023 | D | bar = cathode. 1N5819WS | bottom | 90° | 0° | **90°** | 0.12 mm | **proven** |
 | D2 | B16WS | C7420327 | D | bar = cathode. B16WS | right | 180° | 180° | **0°** | 0.01 mm | **proven** |
 | D3 | BAT54CW | C22392482 | SOT-323 | 1, 2 = anodes, 3 = cathode. BAT54CW | top left | 0° | 180° | **180°** | 0.02 mm | **proven** |
 | D6 | 1N5819WS | C191023 | D | bar = cathode. 1N5819WS | bottom | 90° | 0° | **90°** | 0.12 mm | **proven** |
 | D7 | 1N4148WS | C2128 | D | bar = cathode. 1N4148WS | right | 180° | 0° | **180°** | 0.12 mm | **proven** |
-| D8 | BAS70WS | C7502716 | D | bar = cathode. BAS70WS | bottom | 90° | 0° | **90°** | 0.09 mm | **proven** |
+| D8 | BAS70WS | C7502716 | D | bar = cathode. BAS70WS | top | -90° | 0° | **270°** | 0.09 mm | **proven** |
 | D9 | BAT54SW | C22466373 | SOT-323 | 1 = anode 1, 2 = cathode 2, 3 = middle. BAT54SW (same in the data sheets of Nexperia, onsemi, Diotec) | top left | 0° | 180° | **180°** | 0.02 mm | **proven** |
 | LED1 | KT-0805G | C2297 | LED | cathode mark = minus | left | 0° | 0° | **0°** | 0.11 mm | **proven** |
 | LED2 | KT-0805G | C2297 | LED | cathode mark = minus | left | 0° | 0° | **0°** | 0.11 mm | **proven** |
@@ -36,6 +37,7 @@ Made by `src/orientation.py` from the exported files. **Datasheet** = pin order 
 | Q9 | AO3401A | C15127 | SOT-23 | 1 = gate, 2 = source, 3 = drain. AO3401A | bottom left | 90° | 180° | **270°** | 0.28 mm | **proven** |
 | U1 | nRF52832-QFAA-R | C77540 | QFN-48-1EP_6x6mm_P0.4mm_ | pin 1 = DEC1, dot on the case. Nordic nRF52832 QFAA | bottom right | 180° | 270° | **90°** | 0.04 mm | **proven** |
 | U10 | LM393BIDDFR | C2866191 | TSOT-23-8 | pin 1 = 1OUT, 4 = GND, 8 = V+. TI LM393B DDF | top left | 0° | 270° | **270°** | 0.12 mm | **proven** |
+| U11 | LM393BIDDFR | C2866191 | TSOT-23-8 | pin 1 = 1OUT, 4 = GND, 8 = V+. TI LM393B DDF | bottom left | 90° | 270° | **0°** | 0.12 mm | **proven** |
 | U2 | BQ21040DBVR | C202311 | SOT-23-6 | pin 1 = TS, 2 = OUT, 6 = IN. TI BQ21040 DBV | bottom right | 180° | 180° | **0°** | 0.21 mm | **proven** |
 | U3 | XC6206P332MR-G | C5446 | SOT-23-3 | pin 1 = VSS, 2 = VOUT, 3 = VIN. Torex XC6206 SOT-23 | top left | 0° | 180° | **180°** | 0.14 mm | **proven** |
 | U5 | MMA8452QR1 | C11360 | NXP | pin 1 = VDDIO, 14 = VDD, dot on the case. NXP MMA8452Q | top left | 0° | 0° | **0°** | 0.08 mm | **proven** |
@@ -52,7 +54,7 @@ Parts without a direction (resistors, ceramic capacitors, inductor, fuse, thermi
 |---|---|---|---|
 | C1 C15 | CL05A475MP5NRNC | C23733 | C_0402_1005Metric |
 | C11 C3 C41 C42 C5 | CL05A105KA5NQNC | C52923 | C_0402_1005Metric |
-| C12 C13 C14 C23 C24 C27 C30 C32 C33 C35 C36 C40 C43 C7 C8 | CL05B104KO5NNNC | C1525 | C_0402_1005Metric |
+| C12 C13 C14 C23 C24 C27 C30 C32 C33 C35 C36 C40 C43 C44 C45 C46 C7 C8 | CL05B104KO5NNNC | C1525 | C_0402_1005Metric |
 | C16 C17 | 0402CG120J500NT | C1547 | C_0402_1005Metric |
 | C18 C19 | 0402CG180J500NT | C1549 | C_0402_1005Metric |
 | C2 C29 C38 C39 | 0402B102K500NT | C1523 | C_0402_1005Metric |
@@ -67,18 +69,22 @@ Parts without a direction (resistors, ceramic capacitors, inductor, fuse, thermi
 | R1 | 0402WGF3303TCE | C25778 | R_0402_1005Metric |
 | R10 R9 | 0402WGF3300TCE | C25104 | R_0402_1005Metric |
 | R11 | 0402WGF2203TCE | C25767 | R_0402_1005Metric |
-| R12 R25 R29 | 0402WGF1002TCE | C25744 | R_0402_1005Metric |
+| R12 R29 R45 | 0402WGF1002TCE | C25744 | R_0402_1005Metric |
 | R13 R34 R37 | 0402WGF1001TCE | C11702 | R_0402_1005Metric |
 | R14 R27 | 0402WGF2003TCE | C25764 | R_0402_1005Metric |
-| R15 R2 R20 R21 R22 R23 R24 R28 R31 R32 R33 R36 R38 R41 R8 | 0402WGF1003TCE | C25741 | R_0402_1005Metric |
+| R15 R2 R20 R21 R22 R23 R24 R28 R31 R32 R33 R36 R38 R41 R43 R8 | 0402WGF1003TCE | C25741 | R_0402_1005Metric |
 | R16 | 0402WGF5102TCE | C25794 | R_0402_1005Metric |
 | R17 | 0402WGF2201TCE | C25879 | R_0402_1005Metric |
 | R18 | 0603WAF510KT5E | C25197 | R_0603_1608Metric |
+| R25 | 0402WGF1802TCE | C25762 | R_0402_1005Metric |
 | R26 | 0402WGF5100TCE | C25123 | R_0402_1005Metric |
 | R30 R4 | 0402WGF2401TCE | C25882 | R_0402_1005Metric |
 | R35 | 0402WGF5601TCE | C25908 | R_0402_1005Metric |
 | R39 | 0402WGF4703TCE | C25790 | R_0402_1005Metric |
 | R40 | 0402WGF1202TCE | C25752 | R_0402_1005Metric |
+| R42 | 0603WAF100KT5E | C22936 | R_0603_1608Metric |
+| R44 | 0402WGF1501TCE | C25867 | R_0402_1005Metric |
+| R46 | 0402WGF8201TCE | C25924 | R_0402_1005Metric |
 | R5 R6 | 0402WGF1004TCE | C26083 | R_0402_1005Metric |
 | R7 | 0402WGF0000TCE | C17168 | R_0402_1005Metric |
 | TH3 | NCP15XH103F03RC | C77131 | R_0402_1005Metric |

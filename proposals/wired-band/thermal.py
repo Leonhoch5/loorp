@@ -17,7 +17,7 @@ print('''EVERYTHING HERE IS CALCULATED. NOTHING HAS BEEN MEASURED.
 
 2  ASSUMPTIONS (A) AND DATA SHEET VALUES (D)
    V_USB 5.0 V, allowed 4.75 to 5.25 (D, USB). Cable and plugs 0.25 ohm (A). Head: fuse 0.35 + limiter 0.06 + switch 0.06 ohm (A, D).
-   Contact with spring pin 0.05 ohm each (A). F1 1.2 ohm (A; D: 0.5 to 4.5). D2: 0.30 V at 10 mA, 0.36 V at 55 mA (A). Q7 0.05 ohm (D).
+   Contact with spring pin 0.05 ohm each (A). F1 1.2 ohm (A; D: 0.5 to 4.5). D2: 0.30 V at 10 mA, 0.34 V at 40 mA (A). Q7 0.05 ohm (D).
    Band itself while on the cable: 5.5 mA (C: R4, dividers, two LM393B, latch, processor). Cell: 120 mAh, 0.2 ohm (A; D: below 0.2 to 0.25 with its board).
    Rest voltage of the cell: usual LiPo curve, 3.0 V empty to 4.2 V full (A). R_thJB of U2: 45.5 K/W (D). h = 10 W/m2K in still air, 5 under a cloth (A).
 ''')
@@ -45,18 +45,18 @@ def charge(I,V=5.0,R=.2,cap=.120,start=.05,**k):
         if t80 is None and s>.8: t80=t
     b=E['ch']+E['di']+E['fu']+E['own']+E['cell']; return dict(h=t/3600,h80=(t80 or 0)/3600,eta=E['use']/E['inp'],band=1e3*b/t,peak=1e3*pk,mAh=(s-start)*cap*1e3,parts={a:1e3*E[a]/t for a in E},slow=slow,wh=E['inp']/3600)
 print('3  ONE CHARGE FROM 5 %, 25 C'); print('   case                                        hours  to 80 %  efficiency USB -> stored  heat in the band, mean / highest')
-C=[('usual: 50.1 mA, 5.0 V',dict(I=.0501)),('highest current 58.1 mA, 5.25 V',dict(I=.0581,V=5.25)),('lowest current 44.3 mA, 5.0 V',dict(I=.0443)),('weak USB charger, 4.75 V',dict(I=.0501,V=4.75)),('fuses at their highest resistance, 4.5 ohm',dict(I=.0501,Rf=4.5,Rh=5.5)),('cell with 0.6 ohm',dict(I=.0501,R=.6))]
+C=[('usual: 28.5 mA, 5.0 V',dict(I=.0285)),('highest current 33.0 mA, 5.25 V',dict(I=.0330,V=5.25)),('lowest current 25.1 mA, 5.0 V',dict(I=.0251)),('weak USB charger, 4.75 V',dict(I=.0285,V=4.75)),('fuses at their highest resistance, 4.5 ohm',dict(I=.0285,Rf=4.5,Rh=5.5)),('cell with 0.6 ohm',dict(I=.0285,R=.6))]
 R={}
 for n,k in C:
     r=charge(**k); R[n]=r; print(f"   {n:43s} {r['h']:4.1f}   {r['h80']:4.1f}     {100*r['eta']:4.0f} %                     {r['band']:3.0f} / {r['peak']:3.0f} mW{'   (the charger lowers the current)' if r['slow'] else ''}")
 r=R[C[0][0]]; p=r['parts']; print(f"\n   Where the power goes, usual case, mean: from USB {p['inp']:.0f} mW = stored {p['use']:.0f} + charger {p['ch']:.0f} + diode {p['di']:.0f} + band electronics {p['own']:.0f} + fuse and switch {p['fu']:.0f} + cell {p['cell']:.0f} + cable and head {p['cable']:.0f}")
 ef=[x['eta'] for x in R.values()]; print(f"   So: {100*min(ef):.0f} to {100*max(ef):.0f} % from the USB socket, by calculation. The 75 % of the first study left out the diode, the fuse, the cable and the electronics.")
 print(f"   From the wall socket it is less: a small USB charger gives perhaps 60 to 75 % at 0.3 W (A), so {100*min(ef)*.6:.0f} to {100*max(ef)*.75:.0f} %. One charge takes {r['wh']:.2f} Wh from USB; 46 a year are {46*r['wh']/.65:.0f} Wh from the wall. Heat matters, the bill does not.")
-A=(2*43.1*25.1+2*(43.1+25.1)*9.45)*1e-6; At=(43.1*25.1+2*(43.1+25.1)*9.45)*1e-6
+A=(2*45.1*25.1+2*(45.1+25.1)*10.25)*1e-6; At=(45.1*25.1+2*(45.1+25.1)*10.25)*1e-6
 print(f'\n4  WARMING OF THE POD (area {A*1e4:.0f} cm2; on a table only {At*1e4:.0f} cm2 count)'); print('   case                                             free air   on a table   on a bed, covered')
-cases=[('charging, mean',r['band']),('charging, highest moment, empty cell and 58 mA',1e3*sum(step(.0581,3.0,5.25)[k] for k in('ch','di','fu','own'))+1e3*.0581**2*.2),('fault: 80 mA through the band, below every limit, until a heat trip',80*4.9),('fault: 164 mA, highest limit of the head, for 12 ms at most',164*4.9),('fault: head and its limit broken, 200 mA (fuse holds)',200*4.6)]
+cases=[('charging, mean',r['band']),('charging, highest moment, empty cell and 33 mA',1e3*sum(step(.0330,3.0,5.25)[k] for k in('ch','di','fu','own'))+1e3*.0330**2*.2),('fault: 80 mA through the band, below every limit, until a heat trip',80*4.9),('fault: 164 mA, highest limit of the head, for 12 ms at most',164*4.9),('fault: head and its limit broken, 200 mA (fuse holds)',200*4.6)]
 for n,w in cases: print(f'   {n:62s} {w:4.0f} mW   +{w/1e3/(10*A):3.0f} C   +{w/1e3/(10*At):3.0f} C   +{w/1e3/(5*At):3.0f} C')
-q=step(.0581,3.0,5.25); print(f"   Charger chip, highest moment: {1e3*q['ch']:.0f} mW -> {q['ch']*45.5:.0f} C above the board. Diode D2: {1e3*q['di']:.0f} mW.")
+q=step(.0330,3.0,5.25); print(f"   Charger chip, highest moment: {1e3*q['ch']:.0f} mW -> {q['ch']*45.5:.0f} C above the board. Diode D2: {1e3*q['di']:.0f} mW.")
 print('   The mean values say nothing about the hottest spot. Only thermocouples can.')
 T=lambda x,B=3435,r=1e4: 1/(1/298.15+math.log(x/r)/B)-K; Rt=lambda t,B=3435,r=1e4: r*math.exp(B*(1/(t+K)-1/298.15)); N=100000
 def mc(f): v=sorted(f() for _ in range(N)); return f'{v[N//2]:5.1f}   ({v[0]:.1f} to {v[-1]:.1f})'

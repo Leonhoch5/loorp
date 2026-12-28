@@ -22,6 +22,7 @@ MOD=""".options method=gear reltol=0.005 abstol=1e-9 vntol=1e-5
 .model dsl d(is=5e-6 n=1.03 rs=0.25 cjo=150p)
 .model dhb d(is=8e-7 n=1.05 rs=0.4 cjo=60p)
 .model dbat d(is=2e-7 n=1.05 rs=2 cjo=10p)
+.model dsk d(is=3e-6 n=1.05 rs=0.1 cjo=100p)
 .model dsi d(is=3e-9 n=1.8 rs=0.6 cjo=4p)
 .model pm pmos(level=1 vto=-0.9 kp=8 rd=0.02 rs=0.02 cgso=1u cgdo=1u is=1e-12)
 .model nm nmos(level=1 vto=1.6 kp=0.4 rd=0.5 rs=0.5 cgso=50n cgdo=50n is=1e-12)
@@ -88,7 +89,7 @@ R51 vl tr 10k
 R52 tr 0 3.3k
 {comp('ct','tn','tr','flt','vl')}
 """
-def band(vbat=3.8,cell='ok',arm='pulse(0 1 .6 1u 1u .08 .16)',rc='0.05',cab='1',wet=0,tcell='10k',tskin='10k',extra='',q7short=False,stop=None,load=0,v0=None):
+def band(vbat=3.8,cell='ok',arm='pulse(0 1 .6 1u 1u .08 .16)',rc='0.05',cab='1',wet=0,tcell='10k',tskin='10k',extra='',q7short=False,stop=None,load=0,v0=None,ich=.0285,rs=1):
     v0=(3.3 if vbat>3.4 else max(0,vbat-.1)) if v0 is None else v0
     return f"""
 Vcab cab 0 {cab}
@@ -108,7 +109,16 @@ D3a vp vsys dbat
 D3b vbat vsys dbat
 Mq6 vsys vp vbat vsys pm
 Mq9 batw 0 vbat vbat pm
-Vcell vb0 0 {vbat}
+Vcell vb0 cn {vbat}
+R42 cn 0 {rs}
+D10 0 cn dsk
+R45 cn ic 10k
+C44 ic 0 100n
+R43 v33 wr 100k
+R46 wr ir 8.2k
+R44 ir 0 1.5k
+C45 ir 0 100n
+{comp('b5','ir','ic','heat','vp')}
 Rcell vb0 batw 0.3
 C4 vbat 0 5u
 C5 vsys 0 1u
@@ -121,7 +131,7 @@ Mq7 vchg swg vp vp pm
 R22b vp swg 100k
 Mq8 swg armed 0 0 nm
 C3 vchg 0 1u
-Bbq vchg vbat i=(v(vbat)<0.8?0.015:v(vbat)<2.5?0.005:0.050)*max(0,min(1,(v(vchg)-4.3)*5))*max(0,min(1,(v(vchg)-v(vbat)-0.03)*20))
+Bbq vchg vbat i=(v(vbat)<0.8?0.015:v(vbat)<2.5?0.005:{ich})*max(0,min(1,(v(vchg)-4.3)*5))*max(0,min(1,(v(vchg)-v(vbat)-0.03)*20))
 Rbq vchg 0 50k
 R29 vp vt 10k
 R30a vt bref 2.4k
@@ -144,7 +154,7 @@ C37 ts 0 10n
 {comp('b1','tc','refc','heat','vp')}
 {comp('b2','ts','refs','heat','vp')}
 {comp('b3','bref','tc','heat','vp')}
-{comp('b4','wd','refc','trip','vp')}
+{comp('b4','wd','wr','trip','vp')}
 Varm a0 0 {arm}
 Barm arm 0 v={'v(a0)' if stop is None else f'(time<1.5?v(a0):{stop})'}*(v(v33)>1.8?v(v33):0)
 Rarm arm armx 400
@@ -164,8 +174,8 @@ D8 trip fn dbat
 .ic v(armed)=0 v(trip)=0 v(vp)=0 v(vchg)=0 v(heat)={v0} v(fclr)={v0} v(l1s)=0 v(l1m)=0 v(l2s)=0 v(l2m)=0 v(vsys)={max(0,vbat-.1)} v(v33)={v0} v(vbat)={vbat if vbat>0 else 0} v(f1s)=0 v(f1m)=0
 """
 def small(R):    # band reduced to its signature and a faulty resistor that appears at 1 s: enough for the limiter
-    return f"R4 out 0 {R4}\nVov oc 0 pwl(0 0 1 0 1.0001 1)\nSov out ox oc 0 swc\nRov ox 0 {R}\nRd1 vp 0 1k\nRd2 v33 0 1k\nRd3 vchg 0 1k\nRd4 armed 0 1k\nRd5 trip 0 1k\nRd6 fault 0 1k\nRd7 wd 0 1k\nRd8 vbat 0 1k\n"
-O=['out','vp','v33','vchg','armed','trip','fault','wd','osc','q1','blk','v5','vbat','ws','reflo']; ix={n:i+1 for i,n in enumerate(O)}; bad=0
+    return f"R4 out 0 {R4}\nVov oc 0 pwl(0 0 1 0 1.0001 1)\nSov out ox oc 0 swc\nRov ox 0 {R}\nRd1 vp 0 1k\nRd2 v33 0 1k\nRd3 vchg 0 1k\nRd4 armed 0 1k\nRd5 trip 0 1k\nRd6 fault 0 1k\nRd7 wd 0 1k\nRd8 vbat 0 1k\nRd9 cn 0 1k\n"
+O=['out','vp','v33','vchg','armed','trip','fault','wd','osc','q1','blk','v5','vbat','ws','reflo','cn']; ix={n:i+1 for i,n in enumerate(O)}; bad=0
 pre=lambda t: '\n'.join(l if not l or l[0] in '.*' else l[0]+'_b'+l[1:] for l in t.split('\n'))     # own names for the parts of the band
 def sim(h,b,t='2',step='50u',out=None):      # every run in its own process, with a time limit; when it does not settle, again with other step sizes
     import pickle, signal
@@ -192,7 +202,7 @@ if __name__=='__main__':
         if v==3.8: say(rng(r,'vp',1.2,1.99)[0]>3.3 and rng(r,'armed',1.2,1.99)[0]>1.6,f'the 1 ms checks, 4 a second, do not disturb: VP lowest {rng(r,"vp",1.2,1.99)[0]:.2f} V, latch stays set')
     print()
     r=sim(head(),band(cab='0'),'1'); say(rng(r,'q1',0,1)[1]<.5,'no band: never 5 V, only the probe through 47 kOhm')
-    for w in ('1meg','100k','30k','15k','5k','3k','500','1'):
+    for w in ('1meg','100k','30k','5k','3k','500','1'):      # 15k lies in the grey zone of limits.txt, part 1: either answer is right
         r=sim(head(),band(wet=w),'1'); on=rng(r,'q1',.1,1)[1]>2; say(on if w in('1meg','100k','30k') else not on if w in('5k','3k','500','1') else True,f'film or short of {w:>4s}Ohm across the contacts before the start: {"5 V on" if on else "never 5 V"}')
     for w in ('30k','5k','1k'):
         r=sim(head(),band(extra=f'Vw wc 0 pwl(0 0 1 0 1.0001 1)\nSw vin wx wc 0 swc\nRw wx 0 {w}'),'2'); t=last(r,'q1',2)-1; say((t>.9) if w=='30k' else t<.3,f'gets wet while charging, film {w}Ohm: '+('charging goes on' if t>.9 else f'5 V off after {t*1e3:.0f} ms, stays off'))
@@ -217,6 +227,17 @@ if __name__=='__main__':
     r=sim(head(),band(tcell='1e9'),'2'); say(rng(r,'vchg',0,2)[1]<.5 and at(r,'fault',1.9)>2,'cell bead missing or torn off: never charges, locked')
     r=sim(head(),band(extra='Vcb cb 0 pwl(0 1 1.2 1 1.2001 0)\nScb tc tcq cb 0 swc\nRcb tcq 0 10k\n'.replace('Rcb','Rcb'),tcell='1e9'),'2'); say(at(r,'vchg',1.1)>4 and at(r,'vchg',1.9)<1,'cell bead breaks while charging: off, locked')
     r=sim(head(),band(extra='Vfc fc 0 pwl(0 0 1.2 0 1.2001 1 1.21 1 1.2101 0 1.6 0 1.6001 2 1.61 2 1.6101 0)\nBfh hz 0 v=(v(fc)>0.5&&v(fc)<1.5)?1:0\nSfh heat 0 hz 0 swc\nBfc fz 0 v=v(fc)>1.5?1:0\nSfc fclr 0 fz 0 swc'),'3.2'); say(at(r,'fault',1.55)>2 and at(r,'fault',3.1)<.3 and at(r,'armed',3.1)>2,'fault released by the processor on purpose: charging starts again')
+    print()
+    ok=sim(head(),band(),'2'); i=rng(ok,'cn',1.3,2)[1]*1e3; say(20<i<37 and at(ok,'fault',1.95)<.1,f'normal charge: {i:.0f} mA into the cell, measured across R42, no false trip')
+    def cut(r,t0,name):
+        x=[(q[0],q[ix['cn']]*1e3) for q in r if q[0]>t0]; m=max(v for _,v in x); e=max([t for t,v in x if v>38],default=t0)-t0; say(e<.02 and at(r,'fault',2.4)>2 and at(r,'q1',2.4)<.5,f'{name}: up to {m:.0f} mA for {e*1e3:.1f} ms, then the cell gets {rng(r,"cn",t0+.05,2.5)[1]*1e3:.0f} mA, fault LOCKED, head off')
+    su='Vsu su 0 pwl(0 0 1.2 0 1.2001 1)\nSsu {a} {b} su 0 swc'
+    for l in (.126,.164): cut(sim(head(lim=l),band(vbat=3.3,extra=su.format(a='vchg',b='vbat')),'2.5'),1.2,f'charger U2 shorted from input to output, limiter of the head at {l*1e3:.0f} mA')
+    cut(sim(head(lim=1.5),band(vbat=3.3,extra=su.format(a='vchg',b='vbat')),'2.5'),1.2,'the same and the limiter in the head shorted as well (two faults)')
+    cut(sim(head(),band(vbat=3.3,q7short=True,extra=su.format(a='vchg',b='vbat')),'2.5'),1.2,'the same with switch Q7 shorted as well (two faults): the head cuts')
+    cut(sim(head(),band(vbat=3.3,extra='Vsu su 0 pwl(0 0 1.2 0 1.2001 1)\nBsu vchg vbat i=v(su)*0.066*max(0,min(1,(v(vchg)-v(vbat)-0.03)*20))'),'2.5'),1.2,'current setting R25 wrong, charger gives 100 mA')
+    cut2=sim(head(lim=.164),band(vbat=3.3,extra=su.format(a='vsys',b='vbat')),'2.5'); x=[(q[0],q[ix['cn']]*1e3) for q in cut2 if q[0]>1.2]; m=max(v for t,v in x if t>1.2002); e=max([t for t,v in x if v>38],default=1.2)-1.2; say(e<.35 and at(cut2,'fault',2.4)>2 and at(cut2,'q1',2.4)<.5,f'change-over D3 or Q6 shorted (a way round charger and Q7): up to {m:.0f} mA for {e*1e3:.0f} ms, then {rng(cut2,"cn",1.6,2.5)[1]*1e3:.0f} mA, fault LOCKED, head off')
+    r=sim(head(),band(rs='1meg'),'2'); say(rng(r,'cn',1.7,2)[1]*1e3<1e9 and at(r,'fault',1.9)>2 and rng(r,'vchg',1.9,2)[1]<1,'R42 broken: never charges, locked')
     print()
     r=sim(head(),band(cab='pwl(0 1 1.2 1 1.2001 0)'),'2'); say(last(r,'armed',1.6)-1.2<.06,f'head pulled off: charger latch off after {(last(r,"armed",1.6)-1.2)*1e3:.1f} ms; false fault afterwards: {"yes, the processor must release it" if at(r,"fault",1.9)>2 else "no"}')
     say(rng(r,'out',1.3,2)[1]>4.5 and rng(r,'q1',1.5,2)[1]<.5,'open pins of the head after that: no 5 V, probe only')

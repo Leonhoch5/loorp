@@ -9,7 +9,7 @@ Resistors 1 %. LM393 (head): offset 5 mV. LM393B (band): offset 2.5 mV. Thermist
    a band that reports a fault (R37 1k): 71 mV at most: refused. Dirty contacts are accepted up to 4.0 kOhm; the band then sees its voltage drop and stops
 
 2  CURRENT LIMIT IN THE HEAD (TPS25200, 470k + 330k): 80 / 120 / 164 mA lowest, typical, highest (equations of the data sheet)
-   the band needs at most 68 mA (charger 58.1, R4 2.1, comparators 1.4, dividers 0.3, processor 6.0): always below the limit
+   the band needs at most 43 mA (charger 33.0, R4 2.1, comparators 1.4, dividers 0.3, processor 6.0): always below the limit
    largest power a faulty band can take: 0.82 W for at most 12 ms, then the head locks; without a lock at most 0.40 W below the limit until a heat trip
 
 3  HEAT TRIPS OF THE BAND
@@ -24,12 +24,18 @@ Resistors 1 %. LM393 (head): offset 5 mV. LM393B (band): offset 2.5 mV. Thermist
    band: charger off after 0.5 to 2.4 s (C42 1 uF minus 40 % under voltage, plus C41 when the pin sticks high). Pulses come every 0.16 s
    head: 5 V off after 0.2 to 1.7 s. The clock comes every 0.09 to 0.18 s, the store then still holds 2.8 V, the switch needs 2.5 V at most: ok
 
-5  VOLTAGE LEFT FOR THE CHARGER at 65 mA
-   USB 5.25 V, usual: 4.76 V
-   USB 5.25 V, worst: 4.42 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
-   USB 5.00 V, usual: 4.51 V
-   USB 5.00 V, worst: 4.17 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
-   USB 4.75 V, usual: 4.26 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
-   USB 4.75 V, worst: 3.92 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+5  CURRENT INTO THE CELL
+   normal: 25.1 to 33.0 mA, usual 28 (BQ21040, factor 470 to 605 between 25 and 60 mA, R25 + R26 = 18.5 k). Cell: 60 mA at most
+   trip of U11: 45.1 mA, between 38.1 and 52.6 (3V3 2 %, offset 4 mV over temperature, input current 25 nA, R42 1 % and 400 ppm over 40 degrees): no false trip, margin 5.1 mA; below 60 mA, margin 7.4 mA
+   without U11 a shorted charger would give the cell up to 161 mA: the limiter in the head protects cable, contacts and board, NOT the cell
+   start: C4 and the motor capacitor sit on the band side of Q9, they cannot push more than the charger gives; a shorted charger empties C3 (1 uF) once: 1.4 uC, nothing
 
-6  LAMPS: R18 5.1 ohm instead of 5.0: light current 2 % lower. Set point and brightness control are unchanged.
+6  VOLTAGE LEFT FOR THE CHARGER at 39 mA
+   USB 5.25 V, usual: 4.81 V
+   USB 5.25 V, worst: 4.57 V
+   USB 5.00 V, usual: 4.56 V
+   USB 5.00 V, worst: 4.32 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+   USB 4.75 V, usual: 4.31 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+   USB 4.75 V, worst: 4.07 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+
+7  LAMPS: R18 5.1 ohm instead of 5.0: light current 2 % lower. Set point and brightness control are unchanged.

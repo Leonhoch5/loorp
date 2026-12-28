@@ -1,14 +1,14 @@
-# Charging and wearing safety, prototype 2
+# Charging and wearing safety, prototype 3
 
 **Nothing here has been measured on hardware.** S = simulated ([sim_wear.txt](sim_wear.txt)), C = calculated from data sheet limits ([limits.txt](limits.txt)), P = tested program on a PC, U = untested.
 
 ## 1. How the current flows
 
 ```
-USB-C > fuse F1 0.5 A > limiter U1 0.13 A, cuts above 7.6 V > switch Q1 > pin | contact > fuse F1 0.2 A > diode D2 > switch Q7 > charger U2 > Q9 > fuse in the wire > cell
+USB-C > fuse F1 0.5 A > limiter U1 0.13 A, cuts above 7.6 V > switch Q1 > pin | contact > fuse F1 0.2 A > diode D2 > switch Q7 > charger U2 > Q9 > fuse in the wire > cell > R42 1 ohm > ground
                                                         ^                                                  ^                                   ^
               head, no processor: window check 7 x a second,                      band: latch, only while the processor gives a heartbeat     blocks a swapped cell
-              clock, memory for overload and hot pins                             band: memory for every heat fault
+              clock, memory for overload and hot pins                             band: memory for every heat fault, and for too much current into the cell (U11 at R42)
 ```
 
 Both ends must agree, and both can cut alone. **Default is off** on both sides.
@@ -18,11 +18,14 @@ Both ends must agree, and both can cut alone. **Default is off** on both sides.
 | Wanted | Solution | Works without a program | Evidence |
 |---|---|---|---|
 | Off by default | Q7 needs a set latch, Q1 needs a fresh "dry band" answer | yes | S |
-| Independent overcurrent protection | U1 in the head: 80 to 164 mA. Overload for 5 to 12 ms: off and locked, or the next check finds the short | yes | S, C |
-| Cell temperature | two beads on the cell: comparator U9 (34.7 to 37.7 °C) and charger U2 (37.5 to 44.3 °C) | yes | S, C |
-| Bead open, shorted, disconnected | open: U10. Shorted: U9. Second bead: charger U2 stops for both | yes | S |
+| Limit for cable, contacts, board | U1 in the head: 80 to 164 mA. Overload for 5 to 12 ms: off and locked, or the next check finds the short. **This does not protect the cell** (60 mA) | yes | S, C |
+| **Limit for the cell** | charger U2 gives 25.1 to 33.0 mA. A second circuit, U11 with R42, measures the current into the cell itself and trips at 38.1 to 52.6 mA: charger off, head off, stored | yes | S, C |
+| Cell temperature | two film sensors on the cell, two separate circuits: comparator U9 (34.7 to 37.7 °C, stored) and charger U2 (37.5 to 44.3 °C, not stored) | yes | S, C |
+| Sensor open, shorted, wire off | first: open U10, shorted U9. Second: charger U2 stops for both | yes | S |
+| Sensor lost its contact to the cell | **not detected in hardware.** Foam presses both sensors onto the cell; the program compares them (5 °C) | no | P |
+| Charging on the wrist | the base of the head reaches under the whole pod: the pins cannot touch while 6 mm of plastic would have to be where the wrist is | yes, no electronics | C |
 | Swapped cell wires | Q9 | yes | S |
-| Short circuit | limiter, F1 on both sides; on the cell side the protection board (3 to 5 A) and a 0.5 A fuse in the red wire | yes | S; fuse U |
+| Short circuit | limiter, F1 on both sides; on the cell side the protection board (3 to 5 A) and a 0.5 A fuse in the red wire. D10 leads this current past R42, so that the protection board still sees the short | yes | S; fuse, D10 U |
 | Contact lost | supply of the trips falls, latch clears in 6 ms | yes | S |
 | Wet contacts | window check in the head before the start and 7 times a second while charging: 5.9 kOhm or less is always refused | yes | S, C |
 | Heat at cell, board, contacts | cell see above, skin side 41 °C, board 50 °C (U7), pins of the head 57 °C | yes | S, C |
@@ -37,24 +40,28 @@ Both ends must agree, and both can cut alone. **Default is off** on both sides.
 
 ## 3. What only the program does
 
-- Longest charge 5 h (the charger itself stops after 10 h).
+- Longest charge 6 h (the charger itself stops after 10 h).
 - Stop at 34 °C on the cell, before the hardware trips.
-- Both beads must agree within 5 °C. A bead that hangs in the air is found this way only.
-- **No charging while a pulse is seen.** The hardware cannot forbid charging on the wrist. Rule for the user: take it off.
+- Both sensors must agree within 5 °C. A sensor that lost its contact is found this way only.
+- No charging while a pulse is seen. This is now the second line; the first is the shape of the head.
 - Release of a stored fault: only after a confirmation in the app and when the band is cool.
 
-[Program](firmware/charge.c), [its test](firmware/test_charge.c): 35 cases pass on a PC (P). It has never run on the board (U).
+[Program](firmware/charge.c), [its test](firmware/test_charge.c): 36 cases pass on a PC (P). It has never run on the board (U).
 
 ## 4. What if one part fails
 
 | Part | Effect | What is left | Found? |
 |---|---|---|---|
-| Q7 shorted | charger always has power | trips cut the head; charger U2 with its own bead | before every start |
+| Q7 shorted | charger always has power | trips cut the head; charger U2 with its own sensor | before every start |
 | Q8 or latch half of U8 stuck on | same | same | before every start |
-| **U8 dead as a whole** | latch and fault memory gone | charger U2 with its bead, limiter, program | **hidden**, medium |
-| U2 shorted from input to output | cell sees up to 4.7 V | protection board of the cell at 4.28 V, trips, program at 4.3 V | by the program |
-| U9 dead | no cell and skin trip | charger U2, U7, program | **hidden** |
-| U10 dead | no heartbeat, open bead not seen | program, charger U2 | **hidden** |
+| **U8 dead as a whole** | latch and fault memory gone | charger U2 with its sensor, limiter, program | **hidden**, medium |
+| **U2 shorted from input to output**, or R25 too small | more than 60 mA would flow | U11 trips within about 1 ms, stored, head off | yes, locked |
+| D3 or Q6 shorted: a way round U2 and Q7 | up to 0.16 A into the cell | U11 reports, the head cuts within 0.3 s. Voltage: only the protection board of the cell | yes, locked |
+| U2 no longer stops at 4.2 V, current normal | cell rises above 4.2 V | protection board of the cell at 4.28 V, program at 4.3 V. **No third step** | by the program |
+| U11 dead, R42 or D10 shorted | no second current limit; with U11 no heartbeat either | U2, program, processor watchdog | **hidden**, tests A14, A18 |
+| R42 open | cell has no way to ground | trips, never charges | yes |
+| U9 dead | no first cell trip and no skin trip | charger U2, U7, program | **hidden** |
+| U10 dead | open sensor 1 not seen | program, charger U2 | **hidden** |
 | D2 shorted | contacts could carry cell voltage if U2 fails too | Q7, R4 | **hidden** |
 | Q9 shorted | swapped wires not blocked | - | only matters when a cell is soldered |
 | Q1 in the head shorted | 5 V always on the pins | limiter, wells around the pins, band trips Q7 | light stays green or 5 V without band: test at build |
@@ -73,3 +80,4 @@ Hidden faults wait for a second fault. Test every trip once after building ([TES
 4. In a room above about 28 °C the program will often stop the charge. That is on purpose.
 5. With a cell below about 3.3 V the 1 ms checks may restart the charger's own 30 min and 10 h timers. The program stops after 30 min below 3.0 V and after 5 h (P).
 6. The skin side trip can be as high as 43.1 °C (C). For hours on skin that is too warm: one more reason to charge off the wrist only.
+7. The base of the head does not stop somebody who lifts a very loose band 6 mm off the arm and pushes the head under it. Rule: take the band off.

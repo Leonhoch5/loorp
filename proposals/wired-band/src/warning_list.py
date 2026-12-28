@@ -19,13 +19,13 @@ for b,d,g in(('Band',f'{T}/drc.txt',GB),('Head',f'{T}/drch.txt',GH)):
         if not x.startswith('[courtyards'): continue
         p=tuple(sorted(re.findall(r'Footprint ([A-Z]+\d+)',x))); hand=[q for q in p if re.match(r'(J[2-9]|TP|AE|BT|M)\d*',q)]; v=G.get(p)
         if v is None: rows.append((9,p,'no body on one side: contact pad for a wire or a test point',H)); assert hand,p
-        else: rows.append((v,p,f'{v:.2f} mm',M if v<.3 else H)); low+=[(b,v,p)]*(v<.3)
+        else: rows.append((v,p,f'{v:.2f} mm',M if v<.2995 else H)); low+=[(b,v,p)]*(v<.2995)
         add(b,'Courtyards overlap',rows[-1][3])
     o+=[f'| {" / ".join(p)} | {t} | {c} |' for v,p,t,c in sorted(rows)]+['']
     o+=[f'## {b}: ground pads with one spoke, and narrow copper','','| Message | Where | Why | Class |','|---|---|---|---|']
     for x in bl(d):
         if x.startswith('[starved'):
-            p=re.search(r'[Pp]ad (\w+) \[(\w+)\] of (\w+)',x); a='ground of the USB socket: the second ground pin and the four shell legs carry the current too (under 0.17 A)' if p[3]=='J1' else 'carries only the 0.1 mA of the thermistor beads' if p[3]=='J8' else 'has its own track to a ground via as well'
+            p=re.search(r'[Pp]ad (\w+) \[(\w+)\] of (\w+)',x); a='ground of the USB socket: the second ground pin and the four shell legs carry the current too (under 0.17 A)' if p[3]=='J1' else 'carries only the 0.1 mA of the temperature sensors' if p[3]=='J8' else 'has its own track to a ground via as well'
             o.append(f'| one spoke instead of two | {p[3]} pin {p[1]} | {a} | {H} |'); add(b,'Ground pad with one spoke',H)
         elif x.startswith('[connection'):
             p=re.search(r'\] of (\w+)',x); o.append(f'| narrow copper | {p[1] if p else "ground track"}, ground side | a notch where pad, track and via meet. Checked in the exported files: with all copper 0.04 mm thinner on every side every net still hangs together | {H} |'); add(b,'Narrow copper',H)
@@ -44,7 +44,15 @@ o+=['','## Checks that are switched off in the project','','They were switched o
 def n(f,k): return sum(x.startswith('['+k) for x in bl(f))
 for k,t,m in(('silk_overlap','Prints overlap','outlines of close parts touch each other in the white print'),('silk_over_copper','Print over a pad','the export cuts the print away from the pads; pin 1 marks were looked at one by one'),('silk_edge','Print at the board edge','band: line of Q6; head: outline of the USB socket, which hangs over the edge'),('track_not','Track not in the middle of a via','both still overlap; the read-back finds no open net'),('lib_footprint_i','Library not found','the shape of U5 is stored in the board itself')):
     o.append(f'| {t} | {n(f"{T}/all_board.txt",k)} | {n(f"{T}/all_head.txt",k)} | {m} | {H} |')
-o+=['','## Spacing between parts','',f'Smallest gap between two bodies: **{min(v for b,v,p in low):.2f} mm** on the band, {min(gaps(GH).values()):.2f} mm on the head. JLCPCB recommends 0.3 mm. {len(low)} pairs of the band are closer:','',', '.join(f'{"/".join(p)} {v:.2f}' for b,v,p in sorted(low))+'.','',
-'The board grew from 38 to 40 mm, so Q1 to Q4, U9, U10 and the new parts have more room than before. The pairs that remain are chips beside 0402 parts around the motion sensor and the charger. No electrical concern: pads of different nets stay 0.127 mm apart or more. Risk: a question from the engineer of JLCPCB, a solder bridge, hard repair by hand.','','## Classes without an entry','','Electrical concern: none among the warnings. Mechanical concern: none; the pod with all parts shows 0 collisions. Requires correction: none left.','']
+FN={'U1':'processor','U5':'motion sensor','U8':'latch and fault memory','U2':'latches of the head','U3':'window comparator of the head'}
+o+=['','## Spacing between parts, against the shop\'s own table','',f'Smallest gap between two bodies: **{min(gaps(GB).values()):.2f} mm** on the band, {min(gaps(GH).values()):.2f} mm on the head. JLCPCB advises 0.3 mm in general and gives a table by kind of part ([help page, 9 September 2026](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)): 0402 to 0402 0.15 mm, chip to transistor 0.2, transistor to transistor 0.4, chip to SOIC 0.4, anything to a leadless chip (QFN) 1.0. How it measures is only in a picture that I could not read; here body to body (`src/spacing.py`).','','| Board | Pair | Gap | Table | Copper of different nets | At | Decision |','|---|---|---|---|---|---|---|']
+nq=0
+for b,f in (('Band','/tmp/loorp/sb.txt'),('Head','/tmp/loorp/sh.txt')):
+    for l in open(f):
+        if l.startswith('('):
+            a,c,ka,kc,g,t,cu=ast.literal_eval(l); q=a if ka in('QFN','SOP') and a[0]=='U' and a in FN else c; nq+=1
+            o.append(f'| {b} | {a} / {c} | {g:.2f} | {t:g} | {cu:.2f} mm | {FN.get(q,q)} | acceptable with risk |'); add(b,'Closer than the shop table advises',M)
+o+=['',f'These {nq} pairs keep their place: the makers of the chips want the capacitors close, and 1.0 mm around every leadless chip does not fit on a board for the wrist. Copper of different nets stays 0.24 mm apart or more there, the shop needs 0.15. Risk: repair by hand is difficult, and the engineer of the shop may ask. The note for him is in [README.md](README.md). U8 belongs to the protection: its function is tested on every board (TESTS.md, A10 to A18).','',
+'### The 13 pairs of prototype 2 that stood at 0.20 to 0.28 mm','','| Pair | Gap before | Now | Table | Copper before (different nets) | Now | What it carries | Decision |','|---|---|---|---|---|---|---|---|']+[f'| {x} |' for x in open('/tmp/loorp/v3/p13.txt').read().strip().split('\n')]+['','The pad pair C30 to D7 (motion sensor, 0.14 mm between different nets) stood below the 0.15 mm limit of the bare board. It is 0.24 mm now.','','## Classes without an entry','','Electrical concern: none among the warnings. Mechanical concern: none; the pod with all parts shows 0 collisions. Requires correction: none left.','']
 S=['| Board | Message | Number | Class |','|---|---|---|---|']+[f'| {b} | {k} | {v} | {c} |' for (b,k,c),v in C.items()]
 i=o.index('SUMMARY'); o[i:i+1]=S; open('../order/WARNINGS.md','w').write('\n'.join(o)); print('\n'.join(S))

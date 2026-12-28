@@ -356,6 +356,10 @@
       {
         "netclass": "Power",
         "pattern": "BAT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "CELL_N"
       }
     ]
   },

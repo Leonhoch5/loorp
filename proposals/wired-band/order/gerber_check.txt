@@ -1,8 +1,8 @@
 Read back from the exported files with src/check_gerbers.py, a reader of its own, not KiCad.
-wired_band: 4 copper layers, outline 40.00 x 22.00 mm, plated holes 262 (smallest 0.3 mm), other holes 0
-   385 pads found, 92 nets of the schematic compared
-   vias 262, not covered by solder mask: parts side 11 (heat pads under chips), other side 1
-   smallest gap between different copper 0.117 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
+wired_band: 4 copper layers, outline 42.00 x 22.00 mm, plated holes 307 (smallest 0.3 mm), other holes 0
+   411 pads found, 97 nets of the schematic compared
+   vias 307, not covered by solder mask: parts side 11 (heat pads under chips), other side 1
+   smallest gap between different copper 0.112 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
    copper to board edge: F_Cu 0.23, In1_Cu 0.23, In2_Cu 0.23, B_Cu 0.23 mm
    expected because of the printed antenna: ['SHORT: GND + RF2', 'pad AE1.1 is covered by solder mask']
    RESULT: no open, no short, every pad free of mask and with paste

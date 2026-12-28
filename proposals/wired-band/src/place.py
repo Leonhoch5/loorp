@@ -51,3 +51,21 @@ PCB.update({'R23':(31.1,6.6,180)})
 PCB.update({'C36':(29.7,3.5,90),'R32':(29.7,5.3,270),'C35':(30.52,3.5,90),'C37':(30.52,5.3,270),'R17':(32.52,15.25,180),'R18':(34.78,15.25,0),'R23':(31.1,6.8,180),'C42':(33.0,6.8,0),'R39':(34.75,6.8,0),'R36':(29.2,6.62,0),'Q2':(37.9,5.7,0)})
 PCB.update({"U8":(33.0,4.4,0)})
 PCB.update({"C38":(34.95,1.95,0)})
+# ---- prototype 3: 42 x 22 mm. Two millimetres more: room for the cell at its largest size with its wires, for the cell-current trip, and at least 0.3 mm between all bodies
+def mv(k,dx=0,dy=0): PCB[k]=(round(PCB[k][0]+dx,3),round(PCB[k][1]+dy,3))+tuple(PCB[k][2:])
+for k in 'Q1 Q2 Q3 Q4'.split(): PCB[k]=(40.0,)+tuple(PCB[k][1:])
+PCB.update({'U3':(39.9,16.85,0),'Q6':(39.95,20.1,0),'U11':(36.65,4.45,90),'C46':(37.3,1.95,0),'C44':(37.2,7.0,0),'R45':(37.2,7.95,0),'C45':(37.2,8.9,0),'R44':(37.2,9.85,0),'R43':(37.2,10.8,0),'D10':(36.85,16.75,90),'R42':(36.85,19.9,90),
+'C23':(20.87,3.1,90),'U9':(23.3,4.35,0)})
+for k,dx,dy in (('D8',.1,0),('R22',0,-.12),('R26',0,-.08),('R25',0,-.08),('TH3',0,-.09),('C15',-.1,0),('C12',0,.05),('R8',-.06,0),('R6',0,-.04),('D3',0,.03),('C1',0,.03),('R20',-.03,0),('R13',.03,0),('C30',.1,.05)): mv(k,dx,dy)
+for k,dx,dy in (('C7',0,-.03),('R22',0,-.01),('R23',0,-.03)): mv(k,dx,dy)
+PCB['C23']=(20.9,3.1,270)
+# JLCPCB's own table (help page "Minimum Spacing Requirements for SMD Components", 9 Sep 2026): SOT to SOT 0.4 mm. And the lane left of U9 is needed for tracks
+PCB.update({'Q1':(40.0,2.4,0),'Q2':(40.0,5.7,0),'Q3':(40.0,9.0,0),'Q4':(40.0,12.3,0),'U3':(39.9,16.8,0),'D9':(34.5,8.35,0),'Q10':(34.5,10.75,0),'C23':(18.95,.72,180),'U9':(22.98,4.35,0)})
+mv('R39',0,-.02)
+# D8 moves from the crowded left end of U9 to the free strip on the right, near U8 (FAULT_N, TRIP_N)
+PCB.update({'D8':(36.95,12.5,270),'R16':(37.0,14.5,0),'R45':(37.2,7.9,0),'C45':(37.2,8.8,0),'R44':(37.2,9.7,0),'R43':(37.2,10.6,0)})
+PCB.update({'R43':(37.3,.85,180),'R46':(37.2,10.6,0)})
+# the corners are round (3.5 mm): Q1 and Q6 a little further in
+PCB.update({'Q1':(39.65,2.4,0),'Q6':(39.35,20.1,0),'U11':(36.52,4.45,90),'C46':(36.97,1.95,0),'R43':(36.97,.85,180)})
+# the cell's wires arrive at the right end, beside Q9, R42 and D10: before, 20 and 35 mm of 0.15 mm track carried every short circuit
+PCB.update({'J3':(40.95,18.0),'J4':(40.95,15.2)})

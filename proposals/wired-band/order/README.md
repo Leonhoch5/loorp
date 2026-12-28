@@ -1,6 +1,6 @@
-# Order files, prototype 2
+# Order files, prototype 3
 
-**Verdict for both boards: READY FOR WEARABLE PROTOTYPE MANUFACTURING.** That means: the files are complete and checked. It does not mean that the device is safe to wear or to charge. Reasons and open points: [REVIEW.md](REVIEW.md).
+**Both boards: READY FOR PCBA MANUFACTURING.** The files are complete and checked. **The device is not shown to be safe to charge or to wear.** Reasons and open points: [AUDIT.md](../AUDIT.md).
 
 | File | What it is |
 |---|---|
@@ -9,7 +9,7 @@
 | [WARNINGS.md](WARNINGS.md) | every warning of the checks |
 | [gerber_check.txt](gerber_check.txt), [placement_check.txt](placement_check.txt) | the exported files read back |
 
-**Delete every order file you downloaded before.** The band is 40 mm long now, the head is a new board, and the old head had plus and minus exchanged.
+**Delete every order file you downloaded before.** The band is 42 mm long now. The files of the head are the same as in prototype 2; everything older has plus and minus exchanged.
 
 ## Settings
 
@@ -18,7 +18,7 @@ Two separate order lines, one per board. Do not combine them in one file.
 | | Band | Charging head | On the Chinese page |
 |---|---|---|---|
 | Layers | 4 | 2 | 板子层数 |
-| Size | 40 x 22 mm | 26 x 21 mm | 板子尺寸 |
+| Size | 42 x 22 mm | 26 x 21 mm | 板子尺寸 |
 | Quantity | 5 (smallest) | 5 (smallest) | 板子数量 |
 | Different designs | 1 | 1 | 款数 |
 | Delivery | single pieces | single pieces | 单片出货 |
@@ -39,20 +39,20 @@ The words on the Chinese page may differ a little: I could not open the order fo
 ## Steps
 
 1. Upload the Gerber zip, set the table above, switch on assembly.
-2. Upload BOM and CPL. All parts must be found: 119 for the band (56 kinds), 57 for the head (32 kinds). **Accept no replacement** without checking it, above all for every U, Q, D, F and TH part.
+2. Upload BOM and CPL. All parts must be found: 129 for the band (60 kinds), 57 for the head (32 kinds). **Accept no replacement** without checking it, above all for every U, Q, D, F and TH part.
 3. U4 (memory chip, other side) is missing on purpose. It is soldered by hand.
 4. In the preview, compare with `check_directions.png` (red dot = pin 1 or cathode). Look at all parts, and hardest at:
    - **J1** (USB-C): legs on the pads, opening over the board edge.
    - **PD1, PD2**: wide pad at the bottom. **LED1 to LED5**: cathode on the left.
-   - Band: D2, D6 to D9, U1, U2, U5, U7 to U10, Q9, Q10. Head: D4 to D7, U1 to U4.
+   - Band: D2, D6 to D9, U1, U2, U5, U7 to U11, D10, Q9, Q10. Head: D4 to D7, U1 to U4.
 5. If one part is wrong in the preview, turn it there and tell me: then the library has changed, and the others need a second look.
 6. Check price, the date on the page and the address. Then decide.
 
 ## Notes for the engineer (DFM), to paste into the remark field
 
-> Smallest gap between parts is 0.20 mm (0402 next to chips), please place as drawn. Vias tented. The two bare 2 x 2 mm pads on the charging head and all round pads on the back of the band stay without parts. Do not add parts for U4. No panel change to the antenna end of the band board (first 6 mm: no copper pour, no fiducials, no tooling holes).
+> Smallest gap between part bodies is 0.30 mm; 0402 parts stand 0.32 to 1.0 mm from the QFN chips, please place as drawn. Vias tented. The two bare 2 x 2 mm pads on the charging head and all round pads on the back of the band stay without parts. Do not add parts for U4. No panel change to the antenna end of the band board (first 6 mm: no copper pour, no fiducials, no tooling holes).
 
-中文: 元件最小间距 0.20 mm，请按坐标贴装。过孔盖油。充电头上两个 2x2 mm 焊盘和手环板背面的圆形焊盘不贴件。U4 不贴。手环板天线端 6 mm 内请勿铺铜、勿加定位孔和 Mark 点。
+中文: 元件本体最小间距 0.30 mm，0402 元件距 QFN 0.32 至 1.0 mm，请按坐标贴装。过孔盖油。充电头上两个 2x2 mm 焊盘和手环板背面的圆形焊盘不贴件。U4 不贴。手环板天线端 6 mm 内请勿铺铜、勿加定位孔和 Mark 点。
 
 If the shop needs rails: only on the long sides of the band board.
 
