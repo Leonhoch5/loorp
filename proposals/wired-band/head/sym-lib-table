@@ -12,6 +12,7 @@
   (lib (name "Transistor_BJT")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Transistor_BJT.kicad_symdir")(options "")(descr ""))
   (lib (name "Transistor_FET")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Transistor_FET.kicad_symdir")(options "")(descr ""))
   (lib (name "power")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/power.kicad_symdir")(options "")(descr ""))
-  (lib (name "MCU_Microchip_ATtiny")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/MCU_Microchip_ATtiny.kicad_symdir")(options "")(descr ""))
+  (lib (name "Comparator")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Comparator.kicad_symdir")(options "")(descr ""))
+  (lib (name "Diode")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Diode.kicad_symdir")(options "")(descr ""))
   (lib (name "loorp")(type "KiCad")(uri "${KIPRJMOD}/../lib/loorp.kicad_symdir")(options "")(descr ""))
 )

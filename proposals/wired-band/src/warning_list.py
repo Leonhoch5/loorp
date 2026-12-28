@@ -25,9 +25,11 @@ for b,d,g in(('Band',f'{T}/drc.txt',GB),('Head',f'{T}/drch.txt',GH)):
     o+=[f'## {b}: ground pads with one spoke, and narrow copper','','| Message | Where | Why | Class |','|---|---|---|---|']
     for x in bl(d):
         if x.startswith('[starved'):
-            p=re.search(r'[Pp]ad (\w+) \[(\w+)\] of (\w+)',x); a='ground of the USB socket: the second ground pin and three more shell legs carry the current too (under 0.12 A)' if p[3]=='J1' else 'has its own track to a ground via as well'
+            p=re.search(r'[Pp]ad (\w+) \[(\w+)\] of (\w+)',x); a='ground of the USB socket: the second ground pin and the four shell legs carry the current too (under 0.17 A)' if p[3]=='J1' else 'carries only the 0.1 mA of the thermistor beads' if p[3]=='J8' else 'has its own track to a ground via as well'
             o.append(f'| one spoke instead of two | {p[3]} pin {p[1]} | {a} | {H} |'); add(b,'Ground pad with one spoke',H)
-        elif x.startswith('[connection'): o.append(f'| narrow copper 0.05 mm | C11, ground side | a notch between a pad and the 0.25 mm track beside it. The track carries the current; if the notch is etched away, nothing opens | {H} |'); add(b,'Narrow copper',H)
+        elif x.startswith('[connection'):
+            p=re.search(r'\] of (\w+)',x); o.append(f'| narrow copper | {p[1] if p else "ground track"}, ground side | a notch where pad, track and via meet. Checked in the exported files: with all copper 0.04 mm thinner on every side every net still hangs together | {H} |'); add(b,'Narrow copper',H)
+        elif x.startswith('[track_dangling'): o.append(f'| track end | {re.search(r"Track .(.*?).\]" if 0 else r"Track .([A-Z_0-9]+)",x)[1]} | a stub shorter than 0.1 mm | {H} |'); add(b,'Track stub',H)
         elif not x.startswith('[courtyards'): raise SystemExit('new kind '+x)
     o.append('')
 o+=['## Circuit checks (ERC)','','| Board | Message | Where | Why | Class |','|---|---|---|---|---|']
@@ -42,9 +44,7 @@ o+=['','## Checks that are switched off in the project','','They were switched o
 def n(f,k): return sum(x.startswith('['+k) for x in bl(f))
 for k,t,m in(('silk_overlap','Prints overlap','outlines of close parts touch each other in the white print'),('silk_over_copper','Print over a pad','the export cuts the print away from the pads; pin 1 marks were looked at one by one'),('silk_edge','Print at the board edge','band: line of Q6; head: outline of the USB socket, which hangs over the edge'),('track_not','Track not in the middle of a via','both still overlap; the read-back finds no open net'),('lib_footprint_i','Library not found','the shape of U5 is stored in the board itself')):
     o.append(f'| {t} | {n(f"{T}/all_board.txt",k)} | {n(f"{T}/all_head.txt",k)} | {m} | {H} |')
-o+=['','This turned up one real fault: the text "BENCH TEST ONLY, NOT FOR WEARING" on the back was 0.55 mm longer than the board and would have been cut. **Requires correction: corrected** (two lines now, 6 mm away from the edge).','',
-'## The 0.13 mm spacing','','The old files had bodies 0.13 mm apart (C15 and U5). Six parts moved by 0.03 to 0.09 mm (C12, C15, C23, D3, R5, R8). Smallest gap now: **0.20 mm**. '+f'{len(low)} pairs stay below 0.3 mm:','',', '.join(f'{"/".join(p)} {v:.2f}' for b,v,p in sorted(low)) +'.','',
-'Copper: smallest gap between the pads of two parts 0.14 mm, above the 0.127 mm design rule. No electrical concern. Risks: the machine or JLCPCB\'s engineer may complain, a solder bridge is more likely than usual, and hand repair is hard. More distance is not possible on 38 x 22 mm without a new layout.','',
-'## Nothing found of these classes','','Electrical concern: none among the warnings (the open protection between 0.1 and 0.5 A is a design limit, see [REVIEW.md](REVIEW.md)). Mechanical concern: none; the pod with all parts shows 0 collisions.','']
+o+=['','## Spacing between parts','',f'Smallest gap between two bodies: **{min(v for b,v,p in low):.2f} mm** on the band, {min(gaps(GH).values()):.2f} mm on the head. JLCPCB recommends 0.3 mm. {len(low)} pairs of the band are closer:','',', '.join(f'{"/".join(p)} {v:.2f}' for b,v,p in sorted(low))+'.','',
+'The board grew from 38 to 40 mm, so Q1 to Q4, U9, U10 and the new parts have more room than before. The pairs that remain are chips beside 0402 parts around the motion sensor and the charger. No electrical concern: pads of different nets stay 0.127 mm apart or more. Risk: a question from the engineer of JLCPCB, a solder bridge, hard repair by hand.','','## Classes without an entry','','Electrical concern: none among the warnings. Mechanical concern: none; the pod with all parts shows 0 collisions. Requires correction: none left.','']
 S=['| Board | Message | Number | Class |','|---|---|---|---|']+[f'| {b} | {k} | {v} | {c} |' for (b,k,c),v in C.items()]
-i=o.index('SUMMARY'); o[i:i+1]=S; open('../order/WARNINGS.md','w').write('\n'.join(o)); print('\n'.join(S)); print(o[-14:-8])
+i=o.index('SUMMARY'); o[i:i+1]=S; open('../order/WARNINGS.md','w').write('\n'.join(o)); print('\n'.join(S))

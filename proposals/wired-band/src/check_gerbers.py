@@ -1,7 +1,7 @@
 """Independent check of the exported files. It reads the Gerber and drill files with its own small reader (no KiCad), draws the copper at 10 um per pixel,
 finds which copper hangs together through the drill holes, and compares that with the net list of the SCHEMATIC.
 usage: check_gerbers.py folder_with_zip name netlist.net pads.json W H    (pads.json: only place and number of each pad, from dump_pads.py)"""
-import sys,re,json,zipfile,csv,collections
+import sys,os,re,json,zipfile,csv,collections
 import numpy as np,cv2
 from scipy import ndimage as nd
 D,N,NET,PADS,W,H=sys.argv[1:7]; W=float(W);H=float(H); S=100; SH=4; F=1<<SH; M=20; bad=[]
@@ -77,7 +77,9 @@ def drills(t):
         elif l and l[0]=='X': raise SystemExit('unknown drill '+l)
     return o
 if __name__=='__main__':
-    LY=[l for l in('F_Cu','In1_Cu','In2_Cu','B_Cu') if l in files]; cu={l:draw(files[l]) for l in LY}; lab={};off=0
+    LY=[l for l in('F_Cu','In1_Cu','In2_Cu','B_Cu') if l in files]; cu={l:draw(files[l]) for l in LY}; ER=int(os.environ.get('THIN','0'))
+    if ER: cu={l:np.where(cv2.distanceTransform((v>0).astype(np.uint8),cv2.DIST_L2,5)>ER,v,0).astype(np.uint8) for l,v in cu.items()}      # copper made thinner by ER x 0.01 mm on every side: does everything still hang together?
+    lab={};off=0
     for l in LY: a,n=nd.label(cu[l]>0); lab[l]=np.where(a>0,a+off,0); off+=n
     P=list(range(off+1))
     def find(a):

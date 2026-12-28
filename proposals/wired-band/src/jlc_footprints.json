@@ -1,31 +1,1378 @@
 {
-"C77540": {"name": "QFN-48_L6.0-W6.0-P0.40-BL-EP3.8", "id": "4505a80657104bd0b3a1bb9d0634b2d4", "source": "3351666087/solar-vest/wristband/routing/bundle/tree/wristband/v3/design/lib/easyeda_rev.pretty/C77540_QFN-48_L6.0-W6.0-P0.40-BL-EP3.8.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", -2.2, 2.91], ["2", -1.8, 2.91], ["3", -1.4, 2.91], ["4", -1.0, 2.91], ["5", -0.6, 2.91], ["6", -0.2, 2.91], ["7", 0.2, 2.91], ["8", 0.6, 2.91], ["9", 1.0, 2.91], ["10", 1.4, 2.91], ["11", 1.8, 2.91], ["12", 2.2, 2.91], ["13", 2.91, 2.2], ["14", 2.91, 1.8], ["15", 2.91, 1.4], ["16", 2.91, 1.0], ["17", 2.91, 0.6], ["18", 2.91, 0.2], ["19", 2.91, -0.2], ["20", 2.91, -0.6], ["21", 2.91, -1.0], ["22", 2.91, -1.4], ["23", 2.91, -1.8], ["24", 2.91, -2.2], ["25", 2.2, -2.91], ["26", 1.8, -2.91], ["27", 1.4, -2.91], ["28", 1.0, -2.91], ["29", 0.6, -2.91], ["30", 0.2, -2.91], ["31", -0.2, -2.91], ["32", -0.6, -2.91], ["33", -1.0, -2.91], ["34", -1.4, -2.91], ["35", -1.8, -2.91], ["36", -2.2, -2.91], ["37", -2.91, -2.2], ["38", -2.91, -1.8], ["39", -2.91, -1.4], ["40", -2.91, -1.0], ["41", -2.91, -0.6], ["42", -2.91, -0.2], ["43", -2.91, 0.2], ["44", -2.91, 0.6], ["45", -2.91, 1.0], ["46", -2.91, 1.4], ["47", -2.91, 1.8], ["48", -2.91, 2.2], ["49", 0.0, 0.0], ["", -1.213, -1.213], ["", -1.213, 0.0], ["", -1.213, 1.213], ["", 0.0, -1.213], ["", 0.0, 0.0], ["", 0.0, 1.213], ["", 1.213, -1.213], ["", 1.213, 0.0], ["", 1.213, 1.213]]},
-"C202311": {"name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", "id": "f3d2a2ecf658447dac746eb15158a989", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.kicad_mod", "how": "same library ID as a sister part (for example C10426); a public audit of another board with this very part (iandchasse/silkscreen-pcb) also found 180", "map": {}, "pads": [["3", 1.35, -0.95], ["2", 1.35, 0.0], ["1", 1.35, 0.95], ["6", -1.35, 0.95], ["5", -1.35, 0.0], ["4", -1.35, -0.95]]},
-"C5446": {"name": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR", "id": "b3b82869fa924bae820e3a6cfb44d689", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", 1.24, 0.95], ["2", 1.24, -0.95], ["3", -1.24, 0.0]]},
-"C7377": {"name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL", "id": "806a55eb4d3c40ab838f70f86785d85e", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", -1.91, 2.77], ["2", -0.63, 2.77], ["3", 0.63, 2.77], ["4", 1.9, 2.77], ["8", -1.91, -2.77], ["7", -0.63, -2.77], ["6", 0.63, -2.77], ["5", 1.9, -2.77]]},
-"C2919014": {"name": "DQFN-14_L3.0-W2.5-P0.50-BL-EP", "id": "643f8f52fa074d95aad5b301cb7553fa", "source": "da1sh1n/Alvea/kicad/easyeda2kicad.pretty/DQFN-14_L3.0-W2.5-P0.50-BL-EP.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", -1.4, 0.25], ["2", -1.0, 1.15], ["3", -0.5, 1.15], ["4", 0.0, 1.15], ["5", 0.5, 1.15], ["6", 1.0, 1.15], ["7", 1.4, 0.25], ["8", 1.4, -0.25], ["9", 1.0, -1.15], ["10", 0.5, -1.15], ["11", 0.0, -1.15], ["12", -0.5, -1.15], ["13", -1.0, -1.15], ["14", -1.4, -0.25], ["15", 0.0, -0.0]]},
-"C15127": {"name": "SOT-23_L2_9-W1_3-P1_90-LS2_4-BR", "id": "2a819e02584e46aea9f04b619de61270", "source": "lewipewi/harpy-board/libs/lcsc/footprints.pretty/C15127_SOT-23_L2_9-W1_3-P1_90-LS2_4-BR.kicad_mod", "how": "same part number", "map": {}, "pads": [["2", 1.15, -0.95], ["3", -1.15, 0.0], ["1", 1.15, 0.95]]},
-"C7420339": {"name": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR", "id": "bade90667a6e4731855e9a223387b8a6", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", 1.0, 0.95], ["2", 1.0, -0.95], ["3", -1.0, 0.0]]},
-"C7420322": {"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR", "id": "e98891da83fd4e29afbfe03f858920c7", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR.kicad_mod", "how": "same part number", "map": {}, "pads": [["1", 0.9, 0.65], ["2", 0.9, -0.65], ["3", -0.9, 0.0]]},
-"C22392482": {"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR", "id": "f4c836dd64e5494f8aee5b6f382c2261", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR.kicad_mod", "how": "same part number", "map": {}, "pads": [["3", -0.9, 0.0], ["2", 0.9, -0.65], ["1", 0.9, 0.65]]},
-"C2965582": {"name": "CRYSTAL-SMD_4P-L2_0-W1_6-BL", "id": "3fe9ff28632a44d2823cc1b07f6026af", "source": "kf1375/ble6-usb-dongle/pcb/libs/lcsc/footprints.pretty/C2965582_CRYSTAL-SMD_4P-L2_0-W1_6-BL.kicad_mod", "how": "same part number", "map": {}, "pads": [["2", 0.7, 0.55], ["3", 0.7, -0.55], ["4", -0.7, -0.55], ["1", -0.7, 0.55]]},
-"C32346": {"name": "FC-135R_L3.2-W1.5", "id": "9a8f1619bfc64a44992219e8fb24b1dd", "source": "gschuk/dumb-watch/hardware/EasyEDA.pretty/FC-135R_L3.2-W1.5.kicad_mod", "how": "same part number, no polarity", "map": {}, "pads": [["1", -1.25, 0.0], ["2", 1.25, 0.0]]},
-"C19077498": {"name": "SOD-123FL_L2.7-W1.8-LS3.8-BI", "id": "d999290899f04b8ab04ab41b3c9000f7", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-123FL_L2.7-W1.8-LS3.8-BI.kicad_mod", "how": "same part number, works both ways round", "map": {}, "pads": [["1", -1.74, 0.0], ["2", 1.74, 0.0]]},
-"C7420329": {"name": "SOD-323_L1.7-W1.3-LS2.5-FD", "id": "c2ca1f6f92f442af98bd5b99226c4612", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.7-W1.3-LS2.5-FD.kicad_mod", "how": "same part number; library: 1 = anode, bar on the right", "map": {"1": "2", "2": "1"}, "pads": [["1", -1.04, 0.0], ["2", 1.04, 0.0]]},
-"C191023": {"name": "SOD-323_L1.8-W1.3-LS2.5-RD", "id": "dd3cfd4941c4479cb7f2c598e6fde06c", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.8-W1.3-LS2.5-RD.kicad_mod", "how": "same part number; library: 1 = cathode", "map": {}, "pads": [["2", 1.17, 0.0], ["1", -1.17, 0.0]]},
-"C2128": {"name": "SOD-323_L1.8-W1.3-LS2.5-RD", "id": "dd3cfd4941c4479cb7f2c598e6fde06c", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.8-W1.3-LS2.5-RD.kicad_mod", "how": "same part number; library: 1 = cathode", "map": {}, "pads": [["2", 1.17, 0.0], ["1", -1.17, 0.0]]},
-"C7502716": {"name": "SOD-323_L1.7-W1.3-LS2.6-RD-1", "id": "cbc41e69a6ab4465bf0454b30546c193", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.7-W1.3-LS2.6-RD-1.kicad_mod", "how": "same part number; library: 1 = cathode, bar on the left", "map": {}, "pads": [["1", -1.14, 0.0], ["2", 1.14, 0.0]]},
-"C2297": {"name": "LED0805-R-RD", "id": "82605a93a0be4c79a27d82f67f2aca29", "source": "cyberknet/water-sensor-cutoff/libs/lcsc/footprints.pretty/C2297_LED0805-R-RD.kicad_mod", "how": "same part number; library: 1 = anode, 2 = cathode", "map": {"1": "2", "2": "1"}, "pads": [["2", -1.05, 0.0], ["1", 1.05, 0.0]]},
-"C2286": {"name": "LED-SMD_L1_6-W0_8-R-RD", "id": "5294e4298d7a4d9d966148b3893abd7c", "source": "KreativeName1/Renault-PiDash/hardware/xr25/libs/lcsc/footprints.pretty/C2286_LED-SMD_L1_6-W0_8-R-RD.kicad_mod", "how": "same part number; library: 1 = anode, 2 = cathode", "map": {"1": "2", "2": "1"}, "pads": [["2", -0.75, 0.0], ["1", 0.75, 0.0]]},
-"C283540": {"name": "USB-C-SMD_10P-P1.00-L6.8-W8.9", "id": "ee744fa23ef34e2db64874732f1fcd05", "source": "Takazudo/zudo-pd/footprints/kicad/USB-C-SMD_10P-P1.00-L6.8-W8.9.kicad_mod", "how": "same part number; the library centre lies 1.25 mm nearer to the contacts", "map": {"1": "B12", "2": "B9", "3": "A5", "4": "B5", "5": "A9", "6": "A12", "0": "SH"}, "pads": [["6", 2.75, -2.05], ["5", 1.52, -2.05], ["4", 0.5, -2.05], ["3", -0.5, -2.05], ["2", -1.52, -2.05], ["1", -2.75, -2.05], ["0", 4.32, -1.75], ["0", -4.32, -1.75], ["0", 4.32, 2.05], ["0", -4.32, 2.05]]},
-"C67891": {"name": "SENSOR-TH_BPW34S-Z", "id": "9a9f472a030c4ab492810d6a2a44b975", "source": "slimcdk/kicad-libraries/generated-lcsc/footprints/Optoelectronics.pretty/SENSOR-TH_BPW34S-Z.kicad_mod", "how": "same part number; library: 1 = anode, 2 = cathode with the wide pad; Osram: wide lead = cathode", "map": {"1": "2", "2": "1"}, "pads": [["1", -3.05, 0.0], ["2", 3.05, 0.0]]},
-"C2052951": {"name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL", "id": "71450838f2174409b429143f6acc9d2a", "source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.kicad_mod", "how": "same library ID as a sister part (for example C10640)", "map": {}, "pads": [["1", -1.91, 2.71], ["2", -0.63, 2.71], ["3", 0.63, 2.71], ["4", 1.9, 2.71], ["5", 1.9, -2.71], ["6", 0.63, -2.71], ["7", -0.63, -2.71], ["8", -1.91, -2.71]]},
-"C11360": {"name": "QFN-16_L3.0-W3.0-P0.50-TL_MMA8452QR1", "id": "9cbd9d73fdc7448b81e8793f69351eb2", "source": "zOnlyKroks/pcb-consortium, Misc/Display43-V1/libs/lcsc", "how": "same part number", "map": {}, "pads": [["1", -1.35, -1.0], ["2", -1.35, -0.5], ["3", -1.35, 0.0], ["4", -1.35, 0.5], ["5", -1.35, 1.0], ["6", -0.5, 1.35], ["7", 0.0, 1.35], ["8", 0.5, 1.35], ["9", 1.35, 1.0], ["10", 1.35, 0.5], ["11", 1.35, 0.0], ["12", 1.35, -0.5], ["13", 1.35, -1.0], ["14", 0.5, -1.35], ["15", 0.0, -1.35], ["16", -0.5, -1.35]]},
-"C2877557": {"name": "SOT-5X3-6_W1.6-L1.2-P0.50-LS1.6-BL", "id": "4e6942eddcb449db9f3eb8a2bdde9bd5", "source": "cryptable/raspberry-sx, symbols/TPS566247DRLR", "how": "same library ID, read from the file itself", "map": {}, "pads": [["1", -0.501, 0.7], ["2", -0.001, 0.7], ["3", 0.499, 0.7], ["4", 0.501, -0.7], ["5", -0.001, -0.7], ["6", -0.501, -0.7]]},
-"C2866191": {"name": "TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL", "id": "5eeabe067f75475e8e1a280aa8294039", "source": "anonsaber/pcie-to-m2, datasheets/easyeda/C207641", "how": "same library ID, read from the file itself", "map": {}, "pads": [["1", -0.975, 1.26], ["2", -0.325, 1.26], ["3", 0.325, 1.26], ["4", 0.975, 1.26], ["5", 0.975, -1.26], ["6", 0.325, -1.26], ["7", -0.325, -1.26], ["8", -0.975, -1.26]]},
-"C14033": {"name": "L0402", "id": "8da96988a9164ab09ca115e01caf2944", "source": "cjheath/jlcpreferred", "how": "same part number, no polarity", "map": {}, "pads": [["2", 0.55, 0.0], ["1", -0.55, 0.0]]},
-"C1550": {"name": "C0402", "id": "0821ed6ea50c44f4909e4be7610e4198", "source": "cjheath/jlcpreferred", "how": "same part number, no polarity", "map": {}, "pads": [["2", 0.55, 0.0], ["1", -0.55, 0.0]]},
-"C25767": {"name": "R0402", "id": "fafd024f554e426eb74cf4a204aa88b0", "source": "cjheath/jlcpreferred", "how": "same part number, no polarity", "map": {}, "pads": [["2", 0.43, 0.0], ["1", -0.43, 0.0]]},
-"C25778": {"name": "R0402", "id": "fafd024f554e426eb74cf4a204aa88b0", "source": "cjheath/jlcpreferred", "how": "same part number, no polarity", "map": {}, "pads": [["2", 0.43, 0.0], ["1", -0.43, 0.0]]},
-"C25908": {"name": "R0402", "id": "fafd024f554e426eb74cf4a204aa88b0", "source": "cjheath/jlcpreferred", "how": "same part number, no polarity", "map": {}, "pads": [["2", 0.43, 0.0], ["1", -0.43, 0.0]]}
+"C77540": {
+"name": "QFN-48_L6.0-W6.0-P0.40-BL-EP3.8",
+"id": "4505a80657104bd0b3a1bb9d0634b2d4",
+"source": "3351666087/solar-vest/wristband/routing/bundle/tree/wristband/v3/design/lib/easyeda_rev.pretty/C77540_QFN-48_L6.0-W6.0-P0.40-BL-EP3.8.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+-2.2,
+2.91
+],
+[
+"2",
+-1.8,
+2.91
+],
+[
+"3",
+-1.4,
+2.91
+],
+[
+"4",
+-1.0,
+2.91
+],
+[
+"5",
+-0.6,
+2.91
+],
+[
+"6",
+-0.2,
+2.91
+],
+[
+"7",
+0.2,
+2.91
+],
+[
+"8",
+0.6,
+2.91
+],
+[
+"9",
+1.0,
+2.91
+],
+[
+"10",
+1.4,
+2.91
+],
+[
+"11",
+1.8,
+2.91
+],
+[
+"12",
+2.2,
+2.91
+],
+[
+"13",
+2.91,
+2.2
+],
+[
+"14",
+2.91,
+1.8
+],
+[
+"15",
+2.91,
+1.4
+],
+[
+"16",
+2.91,
+1.0
+],
+[
+"17",
+2.91,
+0.6
+],
+[
+"18",
+2.91,
+0.2
+],
+[
+"19",
+2.91,
+-0.2
+],
+[
+"20",
+2.91,
+-0.6
+],
+[
+"21",
+2.91,
+-1.0
+],
+[
+"22",
+2.91,
+-1.4
+],
+[
+"23",
+2.91,
+-1.8
+],
+[
+"24",
+2.91,
+-2.2
+],
+[
+"25",
+2.2,
+-2.91
+],
+[
+"26",
+1.8,
+-2.91
+],
+[
+"27",
+1.4,
+-2.91
+],
+[
+"28",
+1.0,
+-2.91
+],
+[
+"29",
+0.6,
+-2.91
+],
+[
+"30",
+0.2,
+-2.91
+],
+[
+"31",
+-0.2,
+-2.91
+],
+[
+"32",
+-0.6,
+-2.91
+],
+[
+"33",
+-1.0,
+-2.91
+],
+[
+"34",
+-1.4,
+-2.91
+],
+[
+"35",
+-1.8,
+-2.91
+],
+[
+"36",
+-2.2,
+-2.91
+],
+[
+"37",
+-2.91,
+-2.2
+],
+[
+"38",
+-2.91,
+-1.8
+],
+[
+"39",
+-2.91,
+-1.4
+],
+[
+"40",
+-2.91,
+-1.0
+],
+[
+"41",
+-2.91,
+-0.6
+],
+[
+"42",
+-2.91,
+-0.2
+],
+[
+"43",
+-2.91,
+0.2
+],
+[
+"44",
+-2.91,
+0.6
+],
+[
+"45",
+-2.91,
+1.0
+],
+[
+"46",
+-2.91,
+1.4
+],
+[
+"47",
+-2.91,
+1.8
+],
+[
+"48",
+-2.91,
+2.2
+],
+[
+"49",
+0.0,
+0.0
+],
+[
+"",
+-1.213,
+-1.213
+],
+[
+"",
+-1.213,
+0.0
+],
+[
+"",
+-1.213,
+1.213
+],
+[
+"",
+0.0,
+-1.213
+],
+[
+"",
+0.0,
+0.0
+],
+[
+"",
+0.0,
+1.213
+],
+[
+"",
+1.213,
+-1.213
+],
+[
+"",
+1.213,
+0.0
+],
+[
+"",
+1.213,
+1.213
+]
+]
+},
+"C202311": {
+"name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+"id": "f3d2a2ecf658447dac746eb15158a989",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.kicad_mod",
+"how": "same library ID as a sister part (for example C10426); a public audit of another board with this very part (iandchasse/silkscreen-pcb) also found 180",
+"map": {},
+"pads": [
+[
+"3",
+1.35,
+-0.95
+],
+[
+"2",
+1.35,
+0.0
+],
+[
+"1",
+1.35,
+0.95
+],
+[
+"6",
+-1.35,
+0.95
+],
+[
+"5",
+-1.35,
+0.0
+],
+[
+"4",
+-1.35,
+-0.95
+]
+]
+},
+"C5446": {
+"name": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+"id": "b3b82869fa924bae820e3a6cfb44d689",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+1.24,
+0.95
+],
+[
+"2",
+1.24,
+-0.95
+],
+[
+"3",
+-1.24,
+0.0
+]
+]
+},
+"C7377": {
+"name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+"id": "806a55eb4d3c40ab838f70f86785d85e",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+-1.91,
+2.77
+],
+[
+"2",
+-0.63,
+2.77
+],
+[
+"3",
+0.63,
+2.77
+],
+[
+"4",
+1.9,
+2.77
+],
+[
+"8",
+-1.91,
+-2.77
+],
+[
+"7",
+-0.63,
+-2.77
+],
+[
+"6",
+0.63,
+-2.77
+],
+[
+"5",
+1.9,
+-2.77
+]
+]
+},
+"C2919014": {
+"name": "DQFN-14_L3.0-W2.5-P0.50-BL-EP",
+"id": "643f8f52fa074d95aad5b301cb7553fa",
+"source": "da1sh1n/Alvea/kicad/easyeda2kicad.pretty/DQFN-14_L3.0-W2.5-P0.50-BL-EP.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+-1.4,
+0.25
+],
+[
+"2",
+-1.0,
+1.15
+],
+[
+"3",
+-0.5,
+1.15
+],
+[
+"4",
+0.0,
+1.15
+],
+[
+"5",
+0.5,
+1.15
+],
+[
+"6",
+1.0,
+1.15
+],
+[
+"7",
+1.4,
+0.25
+],
+[
+"8",
+1.4,
+-0.25
+],
+[
+"9",
+1.0,
+-1.15
+],
+[
+"10",
+0.5,
+-1.15
+],
+[
+"11",
+0.0,
+-1.15
+],
+[
+"12",
+-0.5,
+-1.15
+],
+[
+"13",
+-1.0,
+-1.15
+],
+[
+"14",
+-1.4,
+-0.25
+],
+[
+"15",
+0.0,
+-0.0
+]
+]
+},
+"C15127": {
+"name": "SOT-23_L2_9-W1_3-P1_90-LS2_4-BR",
+"id": "2a819e02584e46aea9f04b619de61270",
+"source": "lewipewi/harpy-board/libs/lcsc/footprints.pretty/C15127_SOT-23_L2_9-W1_3-P1_90-LS2_4-BR.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"2",
+1.15,
+-0.95
+],
+[
+"3",
+-1.15,
+0.0
+],
+[
+"1",
+1.15,
+0.95
+]
+]
+},
+"C7420339": {
+"name": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+"id": "bade90667a6e4731855e9a223387b8a6",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+1.0,
+0.95
+],
+[
+"2",
+1.0,
+-0.95
+],
+[
+"3",
+-1.0,
+0.0
+]
+]
+},
+"C7420322": {
+"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR",
+"id": "e98891da83fd4e29afbfe03f858920c7",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+0.9,
+0.65
+],
+[
+"2",
+0.9,
+-0.65
+],
+[
+"3",
+-0.9,
+0.0
+]
+]
+},
+"C22392482": {
+"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR",
+"id": "f4c836dd64e5494f8aee5b6f382c2261",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"3",
+-0.9,
+0.0
+],
+[
+"2",
+0.9,
+-0.65
+],
+[
+"1",
+0.9,
+0.65
+]
+]
+},
+"C2965582": {
+"name": "CRYSTAL-SMD_4P-L2_0-W1_6-BL",
+"id": "3fe9ff28632a44d2823cc1b07f6026af",
+"source": "kf1375/ble6-usb-dongle/pcb/libs/lcsc/footprints.pretty/C2965582_CRYSTAL-SMD_4P-L2_0-W1_6-BL.kicad_mod",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"2",
+0.7,
+0.55
+],
+[
+"3",
+0.7,
+-0.55
+],
+[
+"4",
+-0.7,
+-0.55
+],
+[
+"1",
+-0.7,
+0.55
+]
+]
+},
+"C32346": {
+"name": "FC-135R_L3.2-W1.5",
+"id": "9a8f1619bfc64a44992219e8fb24b1dd",
+"source": "gschuk/dumb-watch/hardware/EasyEDA.pretty/FC-135R_L3.2-W1.5.kicad_mod",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"1",
+-1.25,
+0.0
+],
+[
+"2",
+1.25,
+0.0
+]
+]
+},
+"C19077498": {
+"name": "SOD-123FL_L2.7-W1.8-LS3.8-BI",
+"id": "d999290899f04b8ab04ab41b3c9000f7",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-123FL_L2.7-W1.8-LS3.8-BI.kicad_mod",
+"how": "same part number, works both ways round",
+"map": {},
+"pads": [
+[
+"1",
+-1.74,
+0.0
+],
+[
+"2",
+1.74,
+0.0
+]
+]
+},
+"C7420329": {
+"name": "SOD-323_L1.7-W1.3-LS2.5-FD",
+"id": "c2ca1f6f92f442af98bd5b99226c4612",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.7-W1.3-LS2.5-FD.kicad_mod",
+"how": "same part number; library: 1 = anode, bar on the right",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"1",
+-1.04,
+0.0
+],
+[
+"2",
+1.04,
+0.0
+]
+]
+},
+"C191023": {
+"name": "SOD-323_L1.8-W1.3-LS2.5-RD",
+"id": "dd3cfd4941c4479cb7f2c598e6fde06c",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.8-W1.3-LS2.5-RD.kicad_mod",
+"how": "same part number; library: 1 = cathode",
+"map": {},
+"pads": [
+[
+"2",
+1.17,
+0.0
+],
+[
+"1",
+-1.17,
+0.0
+]
+]
+},
+"C2128": {
+"name": "SOD-323_L1.8-W1.3-LS2.5-RD",
+"id": "dd3cfd4941c4479cb7f2c598e6fde06c",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.8-W1.3-LS2.5-RD.kicad_mod",
+"how": "same part number; library: 1 = cathode",
+"map": {},
+"pads": [
+[
+"2",
+1.17,
+0.0
+],
+[
+"1",
+-1.17,
+0.0
+]
+]
+},
+"C7502716": {
+"name": "SOD-323_L1.7-W1.3-LS2.6-RD-1",
+"id": "cbc41e69a6ab4465bf0454b30546c193",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.7-W1.3-LS2.6-RD-1.kicad_mod",
+"how": "same part number; library: 1 = cathode, bar on the left",
+"map": {},
+"pads": [
+[
+"1",
+-1.14,
+0.0
+],
+[
+"2",
+1.14,
+0.0
+]
+]
+},
+"C2297": {
+"name": "LED0805-R-RD",
+"id": "82605a93a0be4c79a27d82f67f2aca29",
+"source": "cyberknet/water-sensor-cutoff/libs/lcsc/footprints.pretty/C2297_LED0805-R-RD.kicad_mod",
+"how": "same part number; library: 1 = anode, 2 = cathode",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"2",
+-1.05,
+0.0
+],
+[
+"1",
+1.05,
+0.0
+]
+]
+},
+"C2286": {
+"name": "LED-SMD_L1_6-W0_8-R-RD",
+"id": "5294e4298d7a4d9d966148b3893abd7c",
+"source": "KreativeName1/Renault-PiDash/hardware/xr25/libs/lcsc/footprints.pretty/C2286_LED-SMD_L1_6-W0_8-R-RD.kicad_mod",
+"how": "same part number; library: 1 = anode, 2 = cathode",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"2",
+-0.75,
+0.0
+],
+[
+"1",
+0.75,
+0.0
+]
+]
+},
+"C283540": {
+"name": "USB-C-SMD_10P-P1.00-L6.8-W8.9",
+"id": "ee744fa23ef34e2db64874732f1fcd05",
+"source": "Takazudo/zudo-pd/footprints/kicad/USB-C-SMD_10P-P1.00-L6.8-W8.9.kicad_mod",
+"how": "same part number; the library centre lies 1.25 mm nearer to the contacts",
+"map": {
+"1": "B12",
+"2": "B9",
+"3": "A5",
+"4": "B5",
+"5": "A9",
+"6": "A12",
+"0": "SH"
+},
+"pads": [
+[
+"6",
+2.75,
+-2.05
+],
+[
+"5",
+1.52,
+-2.05
+],
+[
+"4",
+0.5,
+-2.05
+],
+[
+"3",
+-0.5,
+-2.05
+],
+[
+"2",
+-1.52,
+-2.05
+],
+[
+"1",
+-2.75,
+-2.05
+],
+[
+"0",
+4.32,
+-1.75
+],
+[
+"0",
+-4.32,
+-1.75
+],
+[
+"0",
+4.32,
+2.05
+],
+[
+"0",
+-4.32,
+2.05
+]
+]
+},
+"C67891": {
+"name": "SENSOR-TH_BPW34S-Z",
+"id": "9a9f472a030c4ab492810d6a2a44b975",
+"source": "slimcdk/kicad-libraries/generated-lcsc/footprints/Optoelectronics.pretty/SENSOR-TH_BPW34S-Z.kicad_mod",
+"how": "same part number; library: 1 = anode, 2 = cathode with the wide pad; Osram: wide lead = cathode",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"1",
+-3.05,
+0.0
+],
+[
+"2",
+3.05,
+0.0
+]
+]
+},
+"C2052951": {
+"name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+"id": "71450838f2174409b429143f6acc9d2a",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.kicad_mod",
+"how": "same library ID as a sister part (for example C10640)",
+"map": {},
+"pads": [
+[
+"1",
+-1.91,
+2.71
+],
+[
+"2",
+-0.63,
+2.71
+],
+[
+"3",
+0.63,
+2.71
+],
+[
+"4",
+1.9,
+2.71
+],
+[
+"5",
+1.9,
+-2.71
+],
+[
+"6",
+0.63,
+-2.71
+],
+[
+"7",
+-0.63,
+-2.71
+],
+[
+"8",
+-1.91,
+-2.71
+]
+]
+},
+"C11360": {
+"name": "QFN-16_L3.0-W3.0-P0.50-TL_MMA8452QR1",
+"id": "9cbd9d73fdc7448b81e8793f69351eb2",
+"source": "zOnlyKroks/pcb-consortium, Misc/Display43-V1/libs/lcsc",
+"how": "same part number",
+"map": {},
+"pads": [
+[
+"1",
+-1.35,
+-1.0
+],
+[
+"2",
+-1.35,
+-0.5
+],
+[
+"3",
+-1.35,
+0.0
+],
+[
+"4",
+-1.35,
+0.5
+],
+[
+"5",
+-1.35,
+1.0
+],
+[
+"6",
+-0.5,
+1.35
+],
+[
+"7",
+0.0,
+1.35
+],
+[
+"8",
+0.5,
+1.35
+],
+[
+"9",
+1.35,
+1.0
+],
+[
+"10",
+1.35,
+0.5
+],
+[
+"11",
+1.35,
+0.0
+],
+[
+"12",
+1.35,
+-0.5
+],
+[
+"13",
+1.35,
+-1.0
+],
+[
+"14",
+0.5,
+-1.35
+],
+[
+"15",
+0.0,
+-1.35
+],
+[
+"16",
+-0.5,
+-1.35
+]
+]
+},
+"C2877557": {
+"name": "SOT-5X3-6_W1.6-L1.2-P0.50-LS1.6-BL",
+"id": "4e6942eddcb449db9f3eb8a2bdde9bd5",
+"source": "cryptable/raspberry-sx, symbols/TPS566247DRLR",
+"how": "same library ID, read from the file itself",
+"map": {},
+"pads": [
+[
+"1",
+-0.501,
+0.7
+],
+[
+"2",
+-0.001,
+0.7
+],
+[
+"3",
+0.499,
+0.7
+],
+[
+"4",
+0.501,
+-0.7
+],
+[
+"5",
+-0.001,
+-0.7
+],
+[
+"6",
+-0.501,
+-0.7
+]
+]
+},
+"C2866191": {
+"name": "TSOT-23-8_L2.9-W1.6-P0.65-LS2.8-BL",
+"id": "5eeabe067f75475e8e1a280aa8294039",
+"source": "anonsaber/pcie-to-m2, datasheets/easyeda/C207641",
+"how": "same library ID, read from the file itself",
+"map": {},
+"pads": [
+[
+"1",
+-0.975,
+1.26
+],
+[
+"2",
+-0.325,
+1.26
+],
+[
+"3",
+0.325,
+1.26
+],
+[
+"4",
+0.975,
+1.26
+],
+[
+"5",
+0.975,
+-1.26
+],
+[
+"6",
+0.325,
+-1.26
+],
+[
+"7",
+-0.325,
+-1.26
+],
+[
+"8",
+-0.975,
+-1.26
+]
+]
+},
+"C14033": {
+"name": "L0402",
+"id": "8da96988a9164ab09ca115e01caf2944",
+"source": "cjheath/jlcpreferred",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"2",
+0.55,
+0.0
+],
+[
+"1",
+-0.55,
+0.0
+]
+]
+},
+"C1550": {
+"name": "C0402",
+"id": "0821ed6ea50c44f4909e4be7610e4198",
+"source": "cjheath/jlcpreferred",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"2",
+0.55,
+0.0
+],
+[
+"1",
+-0.55,
+0.0
+]
+]
+},
+"C25767": {
+"name": "R0402",
+"id": "fafd024f554e426eb74cf4a204aa88b0",
+"source": "cjheath/jlcpreferred",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"2",
+0.43,
+0.0
+],
+[
+"1",
+-0.43,
+0.0
+]
+]
+},
+"C25778": {
+"name": "R0402",
+"id": "fafd024f554e426eb74cf4a204aa88b0",
+"source": "cjheath/jlcpreferred",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"2",
+0.43,
+0.0
+],
+[
+"1",
+-0.43,
+0.0
+]
+]
+},
+"C25908": {
+"name": "R0402",
+"id": "fafd024f554e426eb74cf4a204aa88b0",
+"source": "cjheath/jlcpreferred",
+"how": "same part number, no polarity",
+"map": {},
+"pads": [
+[
+"2",
+0.43,
+0.0
+],
+[
+"1",
+-0.43,
+0.0
+]
+]
+},
+"C128401": {
+"name": "WSON-6_L2.0-W2.0-P0.65-TL-EP",
+"id": "2fd3b96824b74067965fed5f1675aa2e",
+"source": "kf1375/ble6-usb-dongle/pcb/libs/lcsc/footprints.pretty/C2848334_WSON-6_L2_0-W2_0-P0_65-TL-EP.kicad_mod",
+"how": "same library ID as a sister part (C2848334)",
+"map": {},
+"pads": [
+[
+"1",
+-1.03,
+-0.65
+],
+[
+"2",
+-1.03,
+0.0
+],
+[
+"3",
+-1.03,
+0.65
+],
+[
+"4",
+1.03,
+0.65
+],
+[
+"5",
+1.03,
+0.0
+],
+[
+"6",
+1.03,
+-0.65
+],
+[
+"7",
+0.0,
+0.0
+]
+]
+},
+"C7955": {
+"name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+"id": "71450838f2174409b429143f6acc9d2a",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.kicad_mod",
+"how": "same library ID as a sister part (C10640)",
+"map": {},
+"pads": [
+[
+"1",
+-1.91,
+2.71
+],
+[
+"2",
+-0.63,
+2.71
+],
+[
+"3",
+0.63,
+2.71
+],
+[
+"4",
+1.9,
+2.71
+],
+[
+"5",
+1.9,
+-2.71
+],
+[
+"6",
+0.63,
+-2.71
+],
+[
+"7",
+-0.63,
+-2.71
+],
+[
+"8",
+-1.91,
+-2.71
+]
+]
+},
+"C7420327": {
+"name": "SOD-323_L1.7-W1.3-LS2.5-FD",
+"id": "c2ca1f6f92f442af98bd5b99226c4612",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOD-323_L1.7-W1.3-LS2.5-FD.kicad_mod",
+"how": "same part number; library: 1 = anode, bar on the right",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"1",
+-1.04,
+0.0
+],
+[
+"2",
+1.04,
+0.0
+]
+]
+},
+"C22466373": {
+"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR-2",
+"id": "12735df2f45e4536b351149e7a70d15b",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.1-BR-2.kicad_mod",
+"how": "same part number; pins as in the makers' data sheets: 1 anode 1, 2 cathode 2, 3 middle",
+"map": {},
+"pads": [
+[
+"3",
+-0.9,
+0.0
+],
+[
+"2",
+0.9,
+-0.65
+],
+[
+"1",
+0.9,
+0.65
+]
+]
+},
+"C22466374": {
+"name": "SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR",
+"id": "f4c836dd64e5494f8aee5b6f382c2261",
+"source": "cjheath/jlcpreferred/jlcpreferred.pretty/SOT-323-3_L2.0-W1.3-P1.30-LS2.3-BR.kicad_mod",
+"how": "same part number; pins as in the makers' data sheets: 1, 2 cathodes, 3 both anodes",
+"map": {},
+"pads": [
+[
+"3",
+-0.9,
+0.0
+],
+[
+"2",
+0.9,
+-0.65
+],
+[
+"1",
+0.9,
+0.65
+]
+]
+},
+"C396644": {
+"name": "LED-SMD_L1_6-W0_8-R-RD",
+"id": "5294e4298d7a4d9d966148b3893abd7c",
+"source": "KreativeName1/Renault-PiDash/hardware/xr25/libs/lcsc/footprints.pretty/C2286_LED-SMD_L1_6-W0_8-R-RD.kicad_mod",
+"how": "same library ID as C2286; library: 1 = anode, 2 = cathode",
+"map": {
+"1": "2",
+"2": "1"
+},
+"pads": [
+[
+"2",
+-0.75,
+0.0
+],
+[
+"1",
+0.75,
+0.0
+]
+]
+}
 }

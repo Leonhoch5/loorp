@@ -4,11 +4,11 @@ import os, sys, math, itertools, json
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HERE,'../../../case')); sys.dont_write_bytecode=True
 import cadquery as cq, case as C
 from case import rr, box
-# ---- pod: board 2 mm longer, no coil, no ferrite; 4.7 mm for the cell instead of 4.35, because pouch cells swell with age
-C.PW=38.0; C.IW=C.PW+2*C.GAP; C.OW=C.IW+2*C.WALL; C.T_FER=C.T_COIL=0; C.T_CELL=4.7; C.Z_FER=C.Z_CELL+C.T_CELL; C.Z_TOP=C.Z_FER+C.T_TOP
+# ---- pod: board 4 mm longer, no coil, no ferrite; 4.7 mm for the cell instead of 4.35, because pouch cells swell with age
+C.PW=40.0; C.IW=C.PW+2*C.GAP; C.OW=C.IW+2*C.WALL; C.T_FER=C.T_COIL=0; C.T_CELL=4.7; C.Z_FER=C.Z_CELL+C.T_CELL; C.Z_TOP=C.Z_FER+C.T_TOP
 PW,PH,IW,IH,OW,OH,Z_TOP=C.PW,C.PH,C.IW,C.IH,C.OW,C.OH,C.Z_TOP; px=lambda x:x-PW/2; py=lambda y:y-PH/2; Z_B=C.Z_BOARD+C.T_BOARD
 # ---- the interface: one set of numbers for band, head and drawings
-D=dict(xc=1.0, zc=4.6,                       # middle of the interface on the pod (x = board 20.0)
+D=dict(xc=0.0, zc=4.6,                       # middle of the interface on the pod (x = board 20.0)
  pitch=4.4, mag=6.9, mag_d=4.0, mag_h=2.0, skin=.35,   # contacts +-2.2, magnets +-6.9, closed plastic in front of the magnets
  boss_l=20.4, boss_h=5.8, boss_t=1.3,         # raised field on the side wall
  pock_l=9.4, pock_h=4.4, pock_d=1.4,          # pocket that takes the nose
@@ -30,7 +30,7 @@ def shell():
     s=s.cut(rr(IW,IH,3.75,-.1,Z_TOP-C.T_TOP)).cut(rr(IW+2*C.RAB,IH+2*C.RAB,4.3,-.1,C.T_PLATE+.05))
     for sx in (1,-1): x=sx*(OW/2+SLOT/2+.05); s=s.cut(box(x-SLOT/2,x+SLOT/2,-SW/2,SW/2,-1,Z_TOP+1))
     for a,b in itertools.product((1,-1),(1,-1)):   # four corners carry the board
-        s=s.union(cq.Workplane('XY',origin=(a*(IW/2-1.1),b*(IH/2-1.1),Z_B)).box(3.4,3.4,Z_TOP-C.T_TOP-Z_B+.2,centered=(True,True,False)).cut(box(px(14.6),px(38),-10.45,10.45,Z_B,Z_TOP)).intersect(rr(IW+.4,IH+.4,3.9,0,Z_TOP)))
+        s=s.union(cq.Workplane('XY',origin=(a*(IW/2-1.1),b*(IH/2-1.1),Z_B)).box(3.4,3.4,Z_TOP-C.T_TOP-Z_B+.2,centered=(True,True,False)).cut(box(px(14.6),px(38.6),-10.45,10.45,Z_B,Z_TOP)).intersect(rr(IW+.4,IH+.4,3.9,0,Z_TOP)))
     s=s.cut(box(px(12.4),px(18.4),-OH/2-1,-IH/2+.2,1.75,2.95))                       # side lights, as today
     yp=YF-g.pock_d; s=s.cut(field(g.pock_l,g.pock_h,yp,YF+1,1.6))                      # pocket
     for x in CX: s=s.cut(cyl(x,ZC,g.dome_d+.1,yp-g.floor-.1,yp+.1)).cut(cyl(x,ZC,g.fl_d+.2,IH/2-.2,yp-g.floor)).cut(box(x-g.drain/2,x+g.drain/2,yp,YF+1,ZC-g.boss_h/2-.1,ZC))   # contact seat and drain
@@ -40,13 +40,13 @@ def plate():
     d=2.0                                    # the light front end sits 2 mm further from the antenna
     p=rr(IW+2*C.RAB-.3,IH+2*C.RAB-.3,4.15,0,C.T_PLATE).faces('<Z').edges().fillet(.5); T=C.T_PLATE; ZB=C.Z_BOARD; top=ZB-.08; win=[(20.25+d,11,4.0,5.0),(28.75+d,11,4.0,5.0),(24.5+d,10.75,2.3,8.6)]
     w=box(px(17.95+d),px(31.0+d),py(7.65),py(14.35),T-.1,ZB-1.3).cut(box(px(18.35+d),px(30.5+d),py(8.15),py(13.85),0,5))
-    for x in (22.35+d,25.95+d): w=w.union(box(px(x),px(x+.7),py(6.75),py(15.0),T-.1,top))
+    for x in (24.42,28.06): w=w.union(box(px(x),px(x+.52),py(6.75),py(15.0),T-.1,top))      # light walls: 0.14 mm to the lamps, 0.17 to the sensors
     w=w.union(box(px(22.35+d),px(26.65+d),py(6.75),py(7.0),T-.1,top-.95)).union(box(px(22.35+d),px(26.65+d),py(14.95),py(15.2),T-.1,top-.95)); p=p.union(w)
     for x,y,a,b in win: p=p.cut(cq.Workplane('XY',origin=(px(x),py(y),-.1)).rect(a,b).extrude(T+.2 if a>3 else ZB).edges('|Z').fillet(.6))
     for x,y in ((2.6,2.6),(2.6,19.4)): p=p.union(cq.Workplane('XY',origin=(px(x),py(y),T-.1)).circle(1.1).extrude(ZB-T+.05))
     return p.union(box(px(12.2),px(15.6),py(2.1),py(4.6),T-.1,ZB-1.2))                  # heat bridge under TH3 and D7
 # ---- charging head: lies on the table like the band. Board flat, pins lie on it, USB-C at the back
-H=dict(l=25.4,h=9.1,t=17.8,wall=1.5,front=2.9,board=(22.0,13.0),t_board=1.0,z_board=2.6); h=type('H',(),H); Y0=YF+g.play; ZHB=h.z_board+h.t_board
+H=dict(l=29.4,h=9.1,t=25.8,wall=1.5,front=2.9,board=(26.0,21.0),t_board=1.0,z_board=2.6); h=type('H',(),H); Y0=YF+g.play; ZHB=h.z_board+h.t_board
 def head():
     s=cq.Workplane('XY',origin=(XC,Y0+h.t/2,0)).box(h.l,h.t,h.h,centered=(True,True,False)).edges('|Z').fillet(2.5).edges('>Z or <Z').fillet(.6)
     n=field(g.nose_l,g.nose_h,Y0-g.nose_t,Y0+.5,1.4); s=s.union(n)
@@ -54,17 +54,26 @@ def head():
     for x in CX: s=s.cut(cyl(x,ZC,g.well_d,Y0-g.nose_t-.1,Y0+.3)).cut(cyl(x,ZC,g.pin_d+.1,Y0,Y0+h.front+.1))
     for x in MX: s=s.cut(cyl(x,ZC,g.mag_d+.1,Y0+g.skin,Y0+h.front+.1))
     return s.cut(cq.Workplane('XZ',origin=(XC,Y0+h.t+1,ZHB+1.63)).rect(9.4,3.7).extrude(h.wall+2).edges('|Y').fillet(1.6))
+COV=1.7
+def cover():
+    """closes the contacts while the band is worn: a plug held by the band's own magnets. Print in TPU. Two magnets 4 x 1 mm go in from outside, glued"""
+    s=field(g.boss_l,g.boss_h,YF,YF+COV,1.4).faces('>Y').edges().fillet(.7).union(field(g.nose_l+.2,g.nose_h+.2,YF-1.3,YF+.2,1.5))
+    for x in CX: s=s.cut(cyl(x,ZC,g.well_d,YF-1.4,YF-.1))      # room for the contacts: nothing presses on them
+    for x in MX: s=s.cut(cyl(x,ZC,g.mag_d+.05,YF+.4,YF+COV+.1))
+    return s
 def split(): s=head(); z=5.6; return s.intersect(box(-60,60,-60,90,-5,z)), s.intersect(box(-60,60,-60,90,z,30))
 def pin(x,push=0.):    # tip at rest 0.5 behind the nose face
     y=Y0-g.nose_t+g.tip+push; back=Y0-g.nose_t+g.tip+g.pin_l; return cyl(x,ZC,g.tip_d,y,y+2).union(cyl(x,ZC,g.pin_d,Y0+.35,back))
 push=(YF-g.pock_d+g.dome_h)-(Y0-g.nose_t+g.tip)   # how far the contact pushes the pin back
 def solids(): return {'pod shell':shell(),'skin plate':plate(),'contact +':contact(CX[0]),'contact -':contact(CX[1]),'magnet N':magnet(MX[0]),'magnet S':magnet(MX[1]),
-  'cell 402020 with protection board, largest 22.0 x 20.5 x 4.3':box(px(15.0),px(37.0),-10.25,10.25,C.Z_CELL,C.Z_CELL+4.3),'motor 8 x 3':cq.Workplane('XY',origin=(px(10.6),py(13.5),C.Z_CELL)).circle(4.0).extrude(3.0)}
+  'cell 402020 with protection board, largest 23.0 x 20.5 x 4.3':box(px(15.3),px(38.3),-10.25,10.25,C.Z_CELL,C.Z_CELL+4.3),'motor 8 x 3':cq.Workplane('XY',origin=(px(10.6),py(13.5),C.Z_CELL)).circle(4.0).extrude(3.0)}
 def headparts():
     a,b=split(); return {'head bottom':a,'head top':b,'pin +':pin(CX[0],push),'pin -':pin(CX[1],push),'head magnet S':magnet(MX[0],Y0+g.skin+g.mag_h),'head magnet N':magnet(MX[1],Y0+g.skin+g.mag_h),
   'head board':box(XC-h.board[0]/2,XC+h.board[0]/2,Y0+h.front+.2,Y0+h.front+.2+h.board[1],h.z_board,ZHB),'USB-C socket':box(XC-4.5,XC+4.5,Y0+h.t-h.wall-6.6,Y0+h.t-h.wall+.2,ZHB,ZHB+3.2).edges('|Y').fillet(1.3)}
 if __name__=='__main__':
-    P=solids(); Q=headparts(); A={**P,**Q}; bad=0
+    P=solids(); Q=headparts(); A={**P,**Q}; bad=0; K=cover()
+    for n,b in P.items():
+        v=sum(q.Volume() for q in K.intersect(b).solids().vals()); bad+=v>2e-3; print(f'COLLISION cover / {n}: {v:.3f} mm3') if v>2e-3 else None
     st=sys.argv[1] if len(sys.argv)>1 else '/tmp/loorp/wired/board.step'
     if os.path.exists(st):
         c=cq.Compound.makeCompound(cq.importers.importStep(st).vals()).translate(cq.Vector(-100-PW/2,100+PH/2,0)).rotate(cq.Vector(0,0,0),cq.Vector(1,0,0),180).translate(cq.Vector(0,0,Z_B)); A['band board']=cq.Workplane('XY').newObject([c]); bb=c.BoundingBox(); print(f'board with parts: x {bb.xmin:.2f} to {bb.xmax:.2f}, y {bb.ymin:.2f} to {bb.ymax:.2f}, z {bb.zmin:.2f} to {bb.zmax:.2f}')
@@ -76,8 +85,13 @@ if __name__=='__main__':
         if x.xmin>y.xmax or y.xmin>x.xmax or x.ymin>y.ymax or y.ymin>x.ymax or x.zmin>y.zmax or y.zmin>x.zmax: continue
         v=V(cq.Compound.makeCompound(a.vals()),cq.Compound.makeCompound(b.vals()))
         if v>2e-3: q=cq.Compound.makeCompound(a.vals()).intersect(cq.Compound.makeCompound(b.vals())).BoundingBox(); print(f'COLLISION {n} / {m}: {v:.3f} mm3 at x {q.xmin:.1f}..{q.xmax:.1f} y {q.ymin:.1f}..{q.ymax:.1f} z {q.zmin:.2f}..{q.zmax:.2f}'); bad+=1
+    sys.path.insert(0,HERE+'/../src'); import head as HD      # does + of the head meet + of the pod? The head board lies parts up, its pin edge towards the pod: seen in the pod's axes it is turned by 180 degrees
+    xp={q['ref']:XC+h.board[0]/2-q['pcb'][0] for q in HD.P if q['ref'] in('J2','J3')}; good=abs(xp['J2']-CX[0])<.01 and abs(xp['J3']-CX[1])<.01; bad+=not good; print(f"polarity: pin + of the head at x {xp['J2']:.1f}, contact + of the pod at x {CX[0]:.1f}: {'match' if good else 'WRONG'}")
     print('collisions:',bad)
-    for n,s in {**P,**Q}.items(): print(f'   {n}: valid {all(v.isValid() for v in s.vals())}, {sum(v.Volume() for v in s.vals())/1000:.2f} cm3')
-    os.makedirs(HERE+'/step',exist_ok=True); S={'pod_shell':P['pod shell'],'pod_skin_plate':P['skin plate'],'contact':P['contact +'],'head_bottom':Q['head bottom'],'head_top':Q['head top']}
+    for n,s in {**P,'contact cover':K,**Q}.items(): print(f'   {n}: valid {all(v.isValid() for v in s.vals())}, {sum(v.Volume() for v in s.vals())/1000:.2f} cm3')
+    os.makedirs(HERE+'/step',exist_ok=True); S={'pod_shell':P['pod shell'],'pod_skin_plate':P['skin plate'],'contact':P['contact +'],'contact_cover':K,'head_bottom':Q['head bottom'],'head_top':Q['head top']}
     for n,s in S.items(): cq.exporters.export(s,f'{HERE}/step/{n}.step')
+    os.makedirs(HERE+'/stl',exist_ok=True)
+    for n,s in S.items():
+        if n!='contact': cq.exporters.export(s if len(s.vals())==1 else cq.Workplane('XY').newObject([cq.Compound.makeCompound(s.vals())]),f'{HERE}/stl/{n}.stl',tolerance=.02,angularTolerance=.12)
     json.dump(D,open('/tmp/loorp/wired/iface.json','w'))

@@ -6,7 +6,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__))); K=os.environ['K']; O='../o
 # shape for each part number, with the source. solve() turns and shifts the shape until its pads lie on ours. Nothing is guessed here.
 LIB=json.load(open('jlc_footprints.json')); IDS={v['id']:k for k,v in LIB.items()}
 SAME={'R_0402_1005Metric':'fafd024f554e426eb74cf4a204aa88b0','C_0402_1005Metric':'0821ed6ea50c44f4909e4be7610e4198'}      # library ID that all plain 0402 parts share (checked for every one of ours)
-NOPROOF={'C965886':'LED5: no copy of the library shape found. Angle as for the other 0603 LEDs. CHECK','C516070':'fuse, works both ways round','C59461':'capacitor without polarity','C25271':'resistor'}
+NOPROOF={'C516070':'fuse, works both ways round','C910822':'fuse, works both ways round','C59461':'capacitor without polarity','C25197':'resistor'}
 def solve(p,l):
     """returns turn, shift, largest pad error, error of the next best angle"""
     if l not in LIB: return 0,0.,0.,None,None
@@ -89,5 +89,5 @@ def go(n,pcb,bom,layers,W,H,note):
     print(n,'layers in zip',len(fs),'| parts',len(rows),'kinds',len(parts),'| on the board but not in the list:',sorted(on-set(L)))
 if __name__=='__main__':
     c='F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts'
-    go('wired_band','../board/loorp_wired_band.kicad_pcb','../bom_band.csv',c,38,22,'All parts on one side. U4 (memory chip, other side) is left out on purpose. 4 layers, 0.8 mm, green, lead-free HASL.')
-    go('charging_head','../head/loorp_charging_head.kicad_pcb','../bom_head.csv',c.replace('In1.Cu,In2.Cu,',''),22,13,'All parts on one side. 2 layers, 1.0 mm, green, lead-free HASL. The two square pads take the spring pins later, by hand.')
+    go('wired_band','../board/loorp_wired_band.kicad_pcb','../bom_band.csv',c,40,22,'All parts on one side. U4 (memory chip, other side) is left out on purpose. 4 layers, 0.8 mm, green, lead-free HASL.')
+    go('charging_head','../head/loorp_charging_head.kicad_pcb','../bom_head.csv',c.replace('In1.Cu,In2.Cu,',''),26,21,'All parts on one side. 2 layers, 1.0 mm, green, lead-free HASL. The two square pads take the spring pins later, by hand.')

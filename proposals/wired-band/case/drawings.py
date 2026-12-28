@@ -60,21 +60,21 @@ Magnets N52, 4 x 2, nickel plated, glued in
 from inside. Poles as drawn: turned round,
 the head is pushed away.""",size=8,va='top',linespacing=1.35); out.savefig(f); plt.close(f)
 # ---------------- 2 head
-f=page(out,'2  Charging head','A small block with a USB-C socket. Any USB-C cable fits. It lies on the table next to the band.',10); HL,HT=25.4,17.8
-a=ax(f,[.04,.40,.56,.50],(-16,16),(-4.5,20.5),'Section from above'); rbox(a,-HL/2,0,HL,HT,2.5,'#f4efe6'); head_section(a,0); a.add_patch(R(-11,3.1,22,13,BD,alpha=.25)); a.add_patch(R(-4.5,HT-1.5-6.6,9,8.1,'#c9ccd1')); a.text(0,12.8,'USB-C socket',ha='center',size=7.5)
-dim(a,(-HL/2,HT),(HL/2,HT),1.5); dim(a,(HL/2,0),(HL/2,HT),1.6,v=True); dim(a,(-g.nose_l/2,-1.3),(g.nose_l/2,-1.3),-1.6); dim(a,(-HL/2,0),(-HL/2,-g.nose_t),-1.0,v=True); dim(a,(-P2,6),(P2,6),1.2); a.text(0,8.8,'board 22 x 13 x 1.0',ha='center',size=7.5,color='#234')
-a=ax(f,[.62,.60,.35,.28],(-14,14),(-1.5,11),'Front (side with the pins)'); rbox(a,-HL/2,0,HL,9.1,.9,'#f4efe6'); rbox(a,-g.nose_l/2,4.6-g.nose_h/2,g.nose_l,g.nose_h,1.4,HD)
+f=page(out,'2  Charging head','A small block with a USB-C socket. Any USB-C cable fits. It lies on the table next to the band.',10); HL,HT=29.4,25.8
+a=ax(f,[.04,.40,.56,.50],(-18,18),(-4.5,28.5),'Section from above'); rbox(a,-HL/2,0,HL,HT,2.5,'#f4efe6'); head_section(a,0); a.add_patch(R(-13,3.1,26,21,BD,alpha=.25)); a.add_patch(R(-4.5,HT-1.5-6.6,9,8.1,'#c9ccd1')); a.text(0,HT-5,'USB-C socket',ha='center',size=7.5)
+dim(a,(-HL/2,HT),(HL/2,HT),1.5); dim(a,(HL/2,0),(HL/2,HT),1.6,v=True); dim(a,(-g.nose_l/2,-1.3),(g.nose_l/2,-1.3),-1.6); dim(a,(-HL/2,0),(-HL/2,-g.nose_t),-1.0,v=True); dim(a,(-P2,6),(P2,6),1.2); a.text(0,8.8,'board 26 x 21 x 1.0, parts up. Seen from above + is on the left',ha='center',size=7.5,color='#234')
+a=ax(f,[.62,.60,.35,.28],(-16.5,16.5),(-1.5,11),'Front (side with the pins)'); rbox(a,-HL/2,0,HL,9.1,.9,'#f4efe6'); rbox(a,-g.nose_l/2,4.6-g.nose_h/2,g.nose_l,g.nose_h,1.4,HD)
 for s in (-1,1): a.add_patch(Circle((s*P2,4.6),g.well_d/2,fc='w',ec=IN,lw=.8)); a.add_patch(Circle((s*P2,4.6),g.tip_d/2,fc=GO,ec=IN,lw=.8)); a.add_patch(Circle((s*g.mag,4.6),2,fc='none',ec='#555',ls='--',lw=.8)); a.text(s*P2,1.75,'\u2212' if s>0 else '+',ha='center',size=10,weight='bold')
 dim(a,(HL/2,0),(HL/2,9.1),1.0,v=True); dim(a,(-HL/2,0),(-HL/2,4.6),-1.0,v=True); dim(a,(-P2-1.5,6.1),(-P2+1.5,6.1),1.8,'\u2300 3 well')
 a=ax(f,[.60,.33,.37,.22],(-7.5,7.5),(-3.0,4.2),'Detail: why nothing metal reaches the pins'); head_section(a,0); a.set_xlim(-7.5,7.5); a.add_patch(R(-7,-g.nose_t-.75,14,.7,'#b5b9bf')); a.text(0,-g.nose_t-.42,'coin or key',ha='center',va='center',size=7); dim(a,(-P2+.6,-g.nose_t),(-P2+.6,-g.nose_t+g.tip),1.35,v=True,s=7)
 f.text(.05,.36,'Pins and board',size=9.5,weight='bold'); f.text(.05,.34,"""Spring pin: \u2300 2.0 x 6.5, tip \u2300 1.2, travel at least 1.0, force 0.6 to 1 N. Example: BWCD-L6.5W2.0H2.0 (C2826552), gold.
 The pins lie on the board and are soldered to J2 and J3. For sweat they need the same plating as the contacts.
 
-What the head does (rules on its circuit plan, program not written yet)
-  Nothing there, or something wet: only 0.1 mA through 47 k\u2126. No 5 V.
-  A dry band answers with 3.4 to 9 k\u2126: 5 V on. More than 80 mA for 1 s, or no current: 5 V off.
-  Every 2 s it looks again for 0.5 ms. A wet film of 30 k\u2126 or less: 5 V off.
-  If its processor fails with the switch closed: fuse F1 (0.2 A, trips at 0.5 A) and the limit of the USB charger are left.
+What the head does (all in hardware, no program)
+  Nothing there, or something wet: only 0.1 mA through 47 k\u2126. No 5 V. No light.
+  A dry band answers with 2.4 k\u2126: 5 V on, green light. It asks again about 7 times a second, 1 ms each.
+  Wet (6 k\u2126 or less), shorted, taken off, or the band reports a fault: 5 V off within 0.3 s.
+  More than 0.08 to 0.16 A, or pins above 57 \u00b0C: off and locked, red light. Pull the cable to reset.
 
 Two shells of printed resin or PETG, split at height 5.6, glued. The slot for the plug is not sealed:
 the head is not waterproof. Keep it dry.""",size=8,va='top',linespacing=1.4); out.savefig(f); plt.close(f)
@@ -98,21 +98,21 @@ Print and board can add or take 0.25 mm: {push-.25:.2f} to {push+.25:.2f} mm, ou
 Three protections against a wrong polarity
 1. Magnets: the head is pushed away when turned round.
 2. D2 in the band blocks: tested in simulation with \u22125 V.
-3. Only 0.5 mA flows through R4.
+3. Only 2 mA flow through R4.
 
 Order when the head comes near: nose finds the pocket, contacts touch, the head measures
-for 1.5 s, 5 V on, the band checks its sensors for 2 s, then charging starts.
+for 0.4 s, 5 V on, the band checks its sensors for 2 s, then charging starts.
 Taken off: the contacts are at 0 V at once (R4), the latch in the band falls back to off.""",size=8,va='top',linespacing=1.4); out.savefig(f); plt.close(f)
 # ---------------- 4 pod
-f=page(out,'4  Pod with board, cell, motor, antenna and magnets','Seen from outside through the lid. Board 38 x 22 mm.',4)
-a=ax(f,[.05,.30,.9,.60],(-27,27),(-15,16)); rbox(a,-24.95,-12.55,49.9,25.1,4.5,'#f2f4f7'); rbox(a,-20.55,-12.55,41.1,25.1,3.9,PL); a.add_patch(R(-g.boss_l/2+g.xc,12.55,g.boss_l,g.boss_t,PL)); rbox(a,-19,-11,38,22,3.5,'#cfe0ce'); X=lambda x:x-19; Y=lambda y:y-11
-a.add_patch(R(X(.53),Y(4.08),6.04,15.59,'#f5c9a8')); a.text(X(3.5),Y(12),'antenna\nno metal',ha='center',va='center',size=7.5); a.add_patch(R(X(15),Y(.75),22,20.5,CE,alpha=.85)); a.text(X(26),Y(11),'cell 402020 with protection board\nlargest size 22.0 x 20.5 x 4.3',ha='center',va='center',size=8.5)
+f=page(out,'4  Pod with board, cell, motor, antenna and magnets','Seen from outside through the lid. Board 40 x 22 mm.',4)
+a=ax(f,[.05,.30,.9,.60],(-27,27),(-15,16)); rbox(a,-25.95,-12.55,51.9,25.1,4.5,'#f2f4f7'); rbox(a,-21.55,-12.55,43.1,25.1,3.9,PL); a.add_patch(R(-g.boss_l/2+g.xc,12.55,g.boss_l,g.boss_t,PL)); rbox(a,-20,-11,40,22,3.5,'#cfe0ce'); X=lambda x:x-20; Y=lambda y:y-11
+a.add_patch(R(X(.53),Y(4.08),6.04,15.59,'#f5c9a8')); a.text(X(3.5),Y(12),'antenna\nno metal',ha='center',va='center',size=7.5); a.add_patch(R(X(15.3),Y(.75),23,20.5,CE,alpha=.85)); a.text(X(26.8),Y(11),'cell 402020 with protection board\nlargest size 23.0 x 20.5 x 4.3',ha='center',va='center',size=8.5)
 a.add_patch(Circle((X(10.6),Y(13.5)),4,fc='#c9ccd1',ec=IN,lw=.8)); a.text(X(10.6),Y(13.5),'motor\n8 x 3',ha='center',va='center',size=7.5); a.add_patch(R(X(8.5),Y(.35),5.4,8.9,'#4a4f57')); a.text(X(11.2),Y(4.8),'memory\nchip',ha='center',va='center',size=7.5,color='w')
 for i in range(4): a.add_patch(Circle((X(8.0+1.9*i),Y(20.7)),.75,fc=GO,ec=IN,lw=.5))
 for i in range(5): a.add_patch(Circle((X((8.3,10.05,11.6,12.9,14.2)[i]),Y((18.7,18.7,18.8,18.8,18.8)[i])),(.75,.75,.5,.5,.5)[i],fc=GO,ec=IN,lw=.5))
 for s in (-1,1): a.add_patch(R(g.xc+s*g.mag-2,12.55+g.boss_t-.35-2,4,2,MG)); a.add_patch(R(g.xc+s*P2-1.2,12.55+g.boss_t-1.9,2.4,1.6,GO))
-yb=12.55+g.boss_t; dim(a,(-24.95,-12.55),(24.95,-12.55),-2.0); dim(a,(-20.55,-12.55),(20.55,-12.55),-.9); dim(a,(24.95,-12.55),(24.95,yb),1.4,v=True); dim(a,(X(6.57),12.0),(g.xc-g.mag-2,12.0),2.9); note(a,(X(9),Y(20.7)),(-25.5,14.6),'wire pads: contacts, cell, motor, sensors')
+yb=12.55+g.boss_t; dim(a,(-25.95,-12.55),(25.95,-12.55),-2.0); dim(a,(-21.55,-12.55),(21.55,-12.55),-.9); dim(a,(25.95,-12.55),(25.95,yb),1.4,v=True); dim(a,(X(6.57),12.0),(g.xc-g.mag-2,12.0),2.9); note(a,(X(9),Y(20.7)),(-25.5,14.6),'wire pads: contacts, cell, motor, sensors')
 f.text(.05,.27,"""Height: skin plate 1.0, parts 1.9, board 0.8, gap 0.15 with tape, cell space 4.7, lid 0.9 = 9.45 mm. Today: 9.95 mm.
 Cell space 4.7 mm: a new cell may measure 4.0 to 4.3 mm. That leaves 0.4 to 0.7 mm (10 to 17 %) for swelling. Do not fill it with hard glue, use a thin soft foam.
-22.0 mm is the limit in length: longer cells touch the round corners of the pod. Sellers state 21, 22 and 22.5 mm for a \u201c402020\u201d with protection board.
-Protection board of the cell towards the motor, so that the wires are short. The bead of the second thermistor goes on the far end of the cell, away from the built-in one.""",size=8,va='top',linespacing=1.5); out.savefig(f); plt.close(f); out.close(); print('holding force',[(d,round(v,1)) for d,v in rows])
+23.0 mm is the limit in length, 20.5 in width: larger cells touch the round corners of the pod. Sellers state 21, 22 and 22.5 mm for a \u201c402020\u201d with protection board.
+Protection board of the cell towards the motor, so that the wires are short. Two thermistor beads: one in the middle of the cell, one at its far end.""",size=8,va='top',linespacing=1.5); out.savefig(f); plt.close(f); out.close(); print('holding force',[(d,round(v,1)) for d,v in rows])

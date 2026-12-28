@@ -1,0 +1,35 @@
+CALCULATED from data sheet limits. Nothing here has been measured.
+Resistors 1 %. LM393 (head): offset 5 mV. LM393B (band): offset 2.5 mV. Thermistors 1 %, B 1 %.
+
+1  WHAT THE HEAD ACCEPTS AS A DRY BAND (probe 47k, band R4 2.4k with R1+R2 430k beside it)
+   lower limit 167 to 183 mV, upper 571 to 602 mV. Dry band: 223 to 231 mV while charging, 193 to 231 mV at the first contact
+   dry band always accepted: yes
+   water film that is always refused, also while charging: 5.9 kOhm or less; never refused above 10 kOhm
+   what remains: a film just above the limit carries 0.8 mA at 5 V. That eats contacts slowly, it does not heat
+   a band that reports a fault (R37 1k): 71 mV at most: refused. Dirty contacts are accepted up to 4.0 kOhm; the band then sees its voltage drop and stops
+
+2  CURRENT LIMIT IN THE HEAD (TPS25200, 470k + 330k): 80 / 120 / 164 mA lowest, typical, highest (equations of the data sheet)
+   the band needs at most 68 mA (charger 58.1, R4 2.1, comparators 1.4, dividers 0.3, processor 6.0): always below the limit
+   largest power a faulty band can take: 0.82 W for at most 12 ms, then the head locks; without a lock at most 0.40 W below the limit until a heat trip
+
+3  HEAT TRIPS OF THE BAND
+   cell, bead at J7       36.2 C, between 34.7 and 37.7
+   skin side, TH3         41.4 C, between 39.7 and 43.1
+   bead missing: seen from 97 kOhm (colder than -24 C)
+   board, U7              50 C, between 48 and 52 (data sheet)
+   second sensor at J9    40.8 C, between 37.5 and 44.3 (charger U2, data sheet)
+   contact pins, head TH1 57.3 C, between 55.5 and 59.2
+
+4  WHEN A PROCESSOR OR THE CLOCK STOPS
+   band: charger off after 0.5 to 2.4 s (C42 1 uF minus 40 % under voltage, plus C41 when the pin sticks high). Pulses come every 0.16 s
+   head: 5 V off after 0.2 to 1.7 s. The clock comes every 0.09 to 0.18 s, the store then still holds 2.8 V, the switch needs 2.5 V at most: ok
+
+5  VOLTAGE LEFT FOR THE CHARGER at 65 mA
+   USB 5.25 V, usual: 4.76 V
+   USB 5.25 V, worst: 4.42 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+   USB 5.00 V, usual: 4.51 V
+   USB 5.00 V, worst: 4.17 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+   USB 4.75 V, usual: 4.26 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+   USB 4.75 V, worst: 3.92 V   -> charger lowers the current (it holds 4.3 to 4.46 V)
+
+6  LAMPS: R18 5.1 ohm instead of 5.0: light current 2 % lower. Set point and brightness control are unchanged.

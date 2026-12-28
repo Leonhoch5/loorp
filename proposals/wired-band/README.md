@@ -1,75 +1,80 @@
-# loorp with magnetic charging contacts: trial design
+# loorp prototype 2: wearable band with magnetic charging contacts
 
-**Trial only, 28 December 2026.** Nothing is built, nothing is measured, nothing is ordered. No production file is changed. Order files for bench prototypes without a battery: [order](order/README.md).
-**This design is not shown to be safe for wearing.** The tests in [SAFETY.md](SAFETY.md) come first.
+**Designed to be worn. Not built, not measured, not shown to be safe.** The tests in [TESTS.md](TESTS.md) come before the first wearing and the first unwatched charge.
+The production files of the older band (`hardware/`, `firmware/`, `case/`) are not touched.
 
-Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** assumed, **U** untested.
+Marks: **D** data sheet, **C** calculated, **S** simulated, **A** assumed, **U** untested.
 
 ![Pod and charging head](images/pod_and_head.png)
 
 | Wanted | File |
 |---|---|
-| Trial board | [KiCad board](board/loorp_wired_band.kicad_pcb), [the four layers](images/band_layers.png), [measured clearances](board/verify.txt) |
-| Complete schematic | [band](board/loorp_wired_band_schematic.pdf), [charging head](head/loorp_charging_head_schematic.pdf), [simulation](sim.txt) |
-| Mechanical drawings | [contacts, head, pod](case/contact_and_head_drawings.pdf), STEP files in `case/step`, [collision check](case/fit.txt) |
-| Parts and cost | [band](bom_band.csv), [head](bom_head.csv), [whole cost](cost.txt) |
-| Heat, efficiency, trip points, charges per year | [thermal.txt](thermal.txt) |
-| Safety, failures, tests | [SAFETY.md](SAFETY.md) |
-| Cells | [CELLS.md](CELLS.md) |
-| **Order files, review, verdict** | [order/REVIEW.md](order/REVIEW.md), [order/README.md](order/README.md) |
+| **Order files, settings, verdict** | [order/README.md](order/README.md), [order/REVIEW.md](order/REVIEW.md) |
+| Safety, failures | [SAFETY.md](SAFETY.md), [simulation](sim_wear.txt), [worst cases](limits.txt), [heat](thermal.txt) |
+| Test plan | [TESTS.md](TESTS.md) |
+| Cell | [CELLS.md](CELLS.md) |
+| Program | [firmware](firmware/README.md) |
+| Schematics | [band](board/loorp_wired_band_schematic.pdf), [head](head/loorp_charging_head_schematic.pdf) |
+| Boards | [band](board/loorp_wired_band.kicad_pcb), [head](head/loorp_charging_head.kicad_pcb), [measured clearances](board/verify.txt) |
+| Pod, head, cover | [drawings](case/contact_and_head_drawings.pdf), `case/step`, `case/stl`, [collision check](case/fit.txt) |
+| Cost | [cost.txt](cost.txt) |
 
-## What came out
+## Sizes
 
-| Question | Answer |
+| | |
 |---|---|
-| Does it fit on 36 x 22 mm? | **No.** 38 x 22 mm does. The first study was wrong here |
-| Pod | 41.1 x 25.1 mm, 26.4 mm at the contacts, 9.45 mm thick (today 9.95) |
-| Efficiency, USB to stored in the cell | **69 to 72 %** (C). Not 75 %: that left out diode, fuse, cable and electronics |
-| Heat in the band | 65 mW on average, 140 mW in the hottest moment (C) |
-| Charging time | 2.0 to 2.6 h (C). With a weak 4.75 V charger or old fuses 4 to 6 h |
-| Charges per year | **46** with the careful 8 days per charge. The 21 belong to 17 days |
-| Material per device, two built | **$70 with everything fitted by JLCPCB. The $50 target is missed by $20** |
-| Two devices, delivered in Germany | about $239, between $203 and $275 (A) |
+| Band board | 40 x 22 mm, 4 layers, 0.8 mm (was 38 x 22) |
+| Head board | 26 x 21 mm, 2 layers, 1.0 mm (was 22 x 13) |
+| Pod | 43.1 x 25.1 x 9.45 mm, 51.9 mm with the strap bars |
+| Head | 29.4 x 25.8 x 9.1 mm plus a nose of 1.3 mm |
 
-## The board
+Two millimetres more length pay for all new protections, a cell with a real data sheet, and more room between the parts.
 
-![Skin side](images/band_top.png)
+## What is new
 
-- 38 x 22 mm, 4 layers, fully routed. KiCad's rule check: **0 errors, 0 open connections, board and schematic agree.** 105 warnings, nearly all parts that stand close together; every single one is listed in [order/WARNINGS.md](order/WARNINGS.md).
-- All parts sit on the skin side, except the memory chip, which moved next to the motor and is soldered by hand.
-- **Antenna:** no foreign copper in its field. Nearest magnet 5.5 mm, nearest contact 10.4 mm. The memory chip is now 1.8 mm away, and the motor touches the edge of the antenna area as it does today. **Must be measured and tuned again** (U).
-- **Cell:** no parts and no bare pads under it. 150 covered vias lie there, so one layer of polyimide tape is needed. Room for a cell up to 22.0 x 20.5 mm, height 4.7 mm.
-- **Assembly:** smallest gap between two parts 0.20 mm (bodies; JLCPCB recommends 0.3) and 0.14 mm (pads). JLCPCB fits everything except the memory chip, and the cheap assembly line can do that because all its parts are on one side.
+1. The head has **no processor**. It gives 5 V only while a dry, healthy band answers, 7 times a second, limits to 0.13 A, and locks after an overload or hot pins. No program, no second programmer.
+2. A heat fault in the band is stored in hardware and cuts the head too. Before, a dead switch in the band could keep the charger on.
+3. Heartbeat: a hanging processor ends the charge.
+4. Swapped cell wires are blocked.
+5. The charging program exists and passes its tests on a PC.
+6. A cover closes the contacts while the band is worn. The band's own magnets hold it.
+7. **Error found:** plus and minus of the old head board did not match the pod. It would never have charged. Corrected, and checked by the script from now on.
 
-## The contacts
+## Light path to the skin
 
-- Two raised contacts in a pocket, 0.3 mm **below** the surface. The nose of the head has one well per contact, and its pins lie 0.5 mm inside. A flat coin reaches neither.
-- Magnets behind closed plastic, about 4.9 N together, 2.9 to 3.7 N after the springs (C). Turned round, the head is pushed away.
-- **Ordinary gold plating is not good enough.** In a maker's test 0.75 µm of gold on nickel was gone after 2.5 minutes at 5 V in salt water. Wanted: rhodium-ruthenium. Gold only for dry tests on the table.
-- For that reason the 5 V must never meet a wet contact. The **charging head** checks this: a small board with a USB-C socket that gives 5 V only when a dry band answers.
+| | Value | |
+|---|---|---|
+| Green light to each sensor | 4.25 mm, one sensor on either side | C |
+| Top of the sensors to the skin | 1.7 mm | C |
+| Top of the lamps to the skin | 2.1 mm | C |
+| Windows | 4.0 x 5.0 mm over each sensor, 2.3 x 8.6 mm over the lamps | C |
+| Window material | clear UV resin, poured flush and polished. No air gap, no edge | A |
+| Walls between lamps and sensors | 0.52 mm black, up to 0.08 mm below the board | C |
+| Direction of the sensors | cathode at the wide pad, marked K | D |
 
-## The head
+The last 0.08 mm leaks light: a line of black silicone on the wall closes it. The plate stands 0 mm out of the pod, so the strap must press it on: elastic strap, snug, no gap to daylight.
+**Not known:** how good the pulse is while moving. That needs a wrist.
 
-![Head board](images/head_top.png)
+## Wearing
 
-22 x 13 mm, two layers, fully routed, 0 errors. Any USB-C cable fits. Its small program is **not written yet**; the rules are on its circuit plan.
+- Edges at the skin have radii of 0.5 to 0.7 mm, corners 6 mm. No metal towards the skin.
+- Contacts sit in a pocket 0.3 mm below the surface, at 0 V when worn, behind the cover.
+- Strap: 20 mm, elastic nylon, through both slots and over the top.
+- Splash and sweat: plate and contacts glued all round, parts painted with conformal coating (not the antenna, sensors, lamps). **Not waterproof.** No claim before test C4.
+- Skin temperature is the temperature of the plate, not of the body. Within about 0.5 °C only after calibration, at rest.
+- Antenna: no foreign copper in its field, nearest magnet 5.5 mm, nearest contact 10.4 mm. It must be tuned in the closed pod on a wrist (C21, R7, C22 are ready for that).
 
-## What I had to correct in the first study
+## Build
 
-1. Board size: 38 x 22 instead of 36 x 22 mm.
-2. The first cut-off forgot its fault when the head was taken off or lost contact. Now it is off by default, every loss of contact switches it off, and only the processor can switch it on.
-3. The first circuit had one part that could have put cell voltage on the contacts when it fails. Now two parts would have to fail.
-4. "Hard gold" as the contact material, 75 % efficiency, 21 charges a year, $50 per device.
+![Wires](images/wiring.png)
 
-## Open
+1. Boards from JLCPCB. Solder U4 (memory) by hand, [part A](TESTS.md) of the tests, then load `firmware/band_trial2.hex`.
+2. Print shell, plate, head in black resin or PETG, the cover in TPU. Pour the windows, cure fully.
+3. Contacts and magnets into the shell from inside, epoxy behind them: that is the seal. Watch the poles: the head must be pulled, turned round it must be pushed away.
+4. Beads and fuse on the cell as in [CELLS.md](CELLS.md). Tape over the cell side of the board.
+5. Wires as in the picture. **Measure plus and minus of the cell first.** Cell last.
+6. Close it without glue for tests B. Glue with skin-safe silicone only when they have passed.
 
-- **Firmware:** the locks, the comparison of the two cell sensors and the program of the head are rules on paper. Until they exist the band does not charge at all (it is off by default).
-- **Cell:** no cell is chosen. See [CELLS.md](CELLS.md).
-- Price and delivery of rhodium-ruthenium contacts.
-- The comparator while its supply rises. The packages of U8 and U9 were compared with TI's drawings on 28 December 2026 and fit.
+Rebuild everything: `src/rebuild.sh` (band), `src/rebuild_head.sh` (head), `src/export_all.sh` (order files and checks), `case/wired_case.py`, `case/drawings.py`, `sim_wear.py`, `limits.py`, `thermal.py`, `cost.py`.
 
-Rebuild: `src/rebuild.sh` (board), `src/go_head.sh` (head), `case/wired_case.py`, `case/drawings.py`, `thermal.py`, `cost.py`, `sim.py`.
-
-## Sources
-
-[BQ21040](https://www.ti.com/lit/ds/symlink/bq21040.pdf), [TMP302](https://www.ti.com/lit/ds/symlink/tmp302.pdf), [SN74HCS74](https://www.ti.com/lit/gpn/sn74hcs74), [contact test of Umicore](https://mds.umicore.com/storage/ep/jot-ist-03-2021-long-lasting-mobile-devices-thanks-to-rhodium-en-20210901.pdf), [contacts from 5 sets](https://www.johotypro.com/product/magnetic-pogo-pin-connector/), [magnet 4 x 2](https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-4mm-2mm_S-04-02-N), [customs rules](https://www.dhl.com/de-en/home/important-information/2026/new-customs-rules.html), price list of 27 December 2026.
+Sources: [BQ21040](https://www.ti.com/lit/ds/symlink/bq21040.pdf), [TPS25200](https://www.ti.com/lit/gpn/tps25200), [TMP302](https://www.ti.com/lit/ds/symlink/tmp302.pdf), [SN74HCS74](https://www.ti.com/lit/gpn/sn74hcs74), [contact test of Umicore](https://mds.umicore.com/storage/ep/jot-ist-03-2021-long-lasting-mobile-devices-thanks-to-rhodium-en-20210901.pdf), [magnets](https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-4mm-2mm_S-04-02-N), price list of 27 December 2026.

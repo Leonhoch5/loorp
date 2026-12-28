@@ -5,12 +5,13 @@ import wband, pcb, pcbnew as pn, proj
 from pcb import *
 src=open(os.path.join(HERE,'../../../hardware/src/pcb.py')).read(); i=src.rindex('    def ex(b,zone,V):'); j=src.rindex("    build('band'")
 ex_src=textwrap.dedent(src[i:j]); assert '10+(j-1)*1.4' in ex_src
-exec(ex_src.replace('10+(j-1)*1.4','10.75+(j-1)*1.0'))   # the pads of the memory chip lie behind the upper row of vias     # radio, crystal and ground tracks exactly as on today's board
+cut="; track(b,'LED_RS',[P['R18','1'],P['R19','1']],.3)"; assert cut in ex_src      # R19 is gone
+exec(ex_src.replace('10+(j-1)*1.4','10.75+(j-1)*1.0').replace(cut,''))   # the pads of the memory chip lie behind the upper row of vias     # radio, crystal and ground tracks exactly as on today's board
 _ex=ex
 def ex(b,zone,V):
     _ex(b,zone,V); P={(f.GetReference(),q.GetNumber()):(q.GetPosition().x/1e6-100,q.GetPosition().y/1e6-100) for f in b.GetFootprints() for q in f.Pads()}
     cx,cy=P['U8','15']                                  # latch: its ground pins go to the pad under the chip, two vias there
-    for n in ('7','10','11','12'):
+    for n in ('7','11','12'):
         x,y=P['U8',n]; track(b,'GND',[(x,y),(cx+(.35 if x>cx+1 else -.35 if x<cx-1 else 0),cy+max(-.55,min(.55,y-cy)))],.2)
     via(b,'GND',cx,cy-.4); via(b,'GND',cx,cy+.4)
     track(b,'GND',[(15.4,15.08),(15.4,14.7)],.25)       # the ground of C11 and C14 hung on a neck of 0.05 mm
@@ -30,11 +31,11 @@ _ex3=ex
 def ex(b,zone,V):
     """clear marks for the assembly: a dot beside pin 1 of U8 and U6 (their own marks are partly cut off by neighbours), K = cathode of the light sensors"""
     _ex3(b,zone,V)
-    for x,y in((26.44,2.44),(25.62,16.11)):
+    for x,y in((32.29,2.44),(25.62,16.11)):
         q=pn.PCB_SHAPE(b); q.SetShape(pn.SHAPE_T_CIRCLE); q.SetCenter(V2(x,y)); q.SetEnd(V2(x+.11,y)); q.SetFilled(True); q.SetWidth(mm(.1)); q.SetLayer(pn.F_SilkS); b.Add(q)
 V2=lambda x,y: pn.VECTOR2I(mm(100+x),mm(100+y))
 OUT='../board/loorp_wired_band.kicad_pcb'
-_w=proj.write; proj.write=lambda d,n: _w(d,n,power=('VBAT','VIN','VF','VP','VSYS','VCHG','MOT_N','LG','LED_COM'))
-build('wband',OUT,38,22,3.5,.8,4,[(0,0),(5.85,0),(5.85,22),(0,22)],extra=ex)
+_w=proj.write; proj.write=lambda d,n: _w(d,n,power=('VBAT','VIN','VF','VP','VSYS','VCHG','MOT_N','LG','LED_COM','BAT'))
+build('wband',OUT,40,22,3.5,.8,4,[(0,0),(5.85,0),(5.85,22),(0,22)],extra=ex)
 t=open('../board/fp-lib-table').read(); open('../board/fp-lib-table','w').write(t.replace('  (lib (name "loorp")','  (lib (name "Fuse")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Fuse.pretty")(options "")(descr ""))\n  (lib (name "loorp")'))
 t=open('../board/sym-lib-table').read(); open('../board/sym-lib-table','w').write(t.replace('  (lib (name "loorp")',''.join(f'  (lib (name "{l}")(type "KiCad")(uri "${{KICAD10_SYMBOL_DIR}}/{l}.kicad_symdir")(options "")(descr ""))\n' for l in ('Comparator','Diode'))+'  (lib (name "loorp")'))

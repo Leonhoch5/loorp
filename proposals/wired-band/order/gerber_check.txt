@@ -1,14 +1,17 @@
-Read back from the exported files on 28 December 2026 with src/check_gerbers.py, a reader of its own, not KiCad.
-wired_band: 4 copper layers, outline 38.00 x 22.00 mm, plated holes 244 (smallest 0.3 mm), other holes 0
-   352 pads found, 86 nets of the schematic compared
-   vias 244, not covered by solder mask: parts side 12 (heat pads under chips), other side 1
-   smallest gap between different copper 0.115 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
+Read back from the exported files with src/check_gerbers.py, a reader of its own, not KiCad.
+wired_band: 4 copper layers, outline 40.00 x 22.00 mm, plated holes 262 (smallest 0.3 mm), other holes 0
+   385 pads found, 92 nets of the schematic compared
+   vias 262, not covered by solder mask: parts side 11 (heat pads under chips), other side 1
+   smallest gap between different copper 0.117 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
    copper to board edge: F_Cu 0.23, In1_Cu 0.23, In2_Cu 0.23, B_Cu 0.23 mm
    expected because of the printed antenna: ['SHORT: GND + RF2', 'pad AE1.1 is covered by solder mask']
    RESULT: no open, no short, every pad free of mask and with paste
-charging_head: 2 copper layers, outline 22.00 x 13.00 mm, plated holes 46 (smallest 0.3 mm), other holes 0
-   59 pads found, 15 nets of the schematic compared
-   vias 42, not covered by solder mask: parts side 0 (heat pads under chips), other side 0
-   smallest gap between different copper 0.122 mm, smallest ring round a hole 0.074 mm (reading accuracy 0.02)
+charging_head: 2 copper layers, outline 26.00 x 21.00 mm, plated holes 136 (smallest 0.3 mm), other holes 0
+   162 pads found, 33 nets of the schematic compared
+   vias 132, not covered by solder mask: parts side 0 (heat pads under chips), other side 0
+   smallest gap between different copper 0.117 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
    copper to board edge: F_Cu 0.23, B_Cu 0.23 mm
+   RESULT: no open, no short, every pad free of mask and with paste
+The same again with all copper 0.04 mm thinner on every side (bad etching):
+   RESULT: no open, no short, every pad free of mask and with paste
    RESULT: no open, no short, every pad free of mask and with paste

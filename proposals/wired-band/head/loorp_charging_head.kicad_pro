@@ -323,15 +323,15 @@
       },
       {
         "netclass": "Power",
+        "pattern": "VF"
+      },
+      {
+        "netclass": "Power",
         "pattern": "V5"
       },
       {
         "netclass": "Power",
         "pattern": "OUT"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "RET"
       }
     ]
   },

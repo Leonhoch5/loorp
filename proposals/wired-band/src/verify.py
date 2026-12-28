@@ -1,7 +1,7 @@
 """measures the finished board: antenna, cell, motor, contacts, assembly, current paths. Run with KiCad's python: verify.py > ../board/verify.txt"""
 import sys, pcbnew as pn, itertools, math, os
 b=pn.LoadBoard(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../board/loorp_wired_band.kicad_pcb')); M=1e6; X=lambda p:(p.x/M-100,p.y/M-100)
-CELL=(15.0,.75,37.0,21.25); MOTOR=(10.6,13.5,4.05); L={pn.F_Cu:'top (skin side)',pn.In1_Cu:'inner 1',pn.In2_Cu:'inner 2',pn.B_Cu:'cell side'}
+CELL=(15.3,.75,38.3,21.25); MOTOR=(10.6,13.5,4.05); L={pn.F_Cu:'top (skin side)',pn.In1_Cu:'inner 1',pn.In2_Cu:'inner 2',pn.B_Cu:'cell side'}
 bb=b.GetBoardEdgesBoundingBox(); print(f'BOARD {bb.GetWidth()/M-.05:.1f} x {bb.GetHeight()/M-.05:.1f} mm, {b.GetCopperLayerCount()} layers, {b.GetDesignSettings().GetBoardThickness()/M:.1f} mm thick')
 F=list(b.GetFootprints()); fit=[f for f in F if not f.IsExcludedFromBOM() and not f.IsDNP()]; print(f'{len(fit)} parts to fit; on the cell side by hand: {[f.GetReference() for f in fit if f.IsFlipped()]}')
 ae=b.FindFootprintByReference('AE1'); acu=[(g,l) for g in list(ae.GraphicalItems())+list(ae.Pads()) for l in L if g.IsOnLayer(l)]
@@ -43,7 +43,7 @@ for (r,p),(s,q) in itertools.combinations(top,2):
 g.sort(); print('   smallest pad gaps between two parts (mm):',[(round(d,2),r,s) for d,r,s in g[:8]]); print('   pairs closer than 0.20 mm:',sum(d<.2 for d,_,_ in g))
 e=[(min(X(p.GetPosition())[0]-p.GetBoundingBox().GetWidth()/2/M, X(p.GetPosition())[1]-p.GetBoundingBox().GetHeight()/2/M, bb.GetWidth()/M-X(p.GetPosition())[0]-p.GetBoundingBox().GetWidth()/2/M, bb.GetHeight()/M-X(p.GetPosition())[1]-p.GetBoundingBox().GetHeight()/2/M),r) for r,p in top]; print('   pad nearest to the board edge:',min(e)[1],round(min(e)[0],2),'mm')
 print('\nCURRENT PATHS (58 mA charging, 120 mA short peaks from the cell)')
-for n in ('VIN','VF','VP','VCHG','VBAT','VSYS'):
+for n in ('VIN','VF','VP','VCHG','VBAT','BAT','VSYS'):
     w=[t.GetWidth()/M for t in b.GetTracks() if t.GetNetname()==n and t.GetClass()!='PCB_VIA']; le=sum(t.GetLength()/M for t in b.GetTracks() if t.GetNetname()==n and t.GetClass()!='PCB_VIA'); print(f'   {n}: {le:.0f} mm of track, narrowest {min(w):.2f} mm' if w else f'   {n}: no track')
 print('   0.15 mm wide, 35 um thick copper: about 3.3 mOhm per mm; 58 mA over 30 mm drops 6 mV')
 P=lambda r:X(b.FindFootprintByReference(r).GetPosition()); d=lambda a,c:math.dist(P(a),P(c))

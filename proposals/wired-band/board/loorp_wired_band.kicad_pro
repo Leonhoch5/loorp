@@ -352,6 +352,10 @@
       {
         "netclass": "Power",
         "pattern": "LED_COM"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "BAT"
       }
     ]
   },
