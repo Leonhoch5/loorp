@@ -8,10 +8,12 @@ static int band_tick(talk_band_t *t, const talk_in_t *in) {
         memset(t, 0, sizeof *t);
         if (old.away < 120 * 25) { /* the voltage can dip for a moment, and the pack comes and goes: the warming goes on counting */
             t->away = old.away + 1;
-            t->stop_heat = old.stop_heat;
+            t->why = old.why;
             t->coolest = old.coolest;
-        } else
+        } else {
             t->away = old.away;
+            t->why = old.why == WHY_CELL_JUMP ? old.why : WHY_NOT; /* a bead that has moved does not go back by itself: until somebody has looked */
+        }
         return CUR_SLOW; /* the pin floats, as in an empty band */
     }
     t->was = true;
@@ -25,23 +27,44 @@ static int band_tick(talk_band_t *t, const talk_in_t *in) {
     if (temp && (!t->coolest || temp < t->coolest))
         t->coolest = temp;
     int rise = temp ? temp - t->coolest : 0;
-    t->stop_heat |= (cell_ok && (in->cell_c100 > TALK_CELL_STOP || in->cell_c100 < TALK_CELL_COLD)) || (skin_ok && temp > TALK_SKIN_STOP) ||
-                    (skin_ok && !cell_ok && temp < 2 * TALK_CELL_COLD) || rise > TALK_RISE_STOP;
-    /* fast only with a working thermistor on the cell. The skin side alone does not see the cell */
-    bool full = t->full, hot = t->stop_heat, warm = !cell_ok || in->cell_c100 > TALK_CELL_SLOW || (skin_ok && temp > TALK_SKIN_SLOW) ||
-                                                   rise > TALK_RISE_SLOW || t->gentle;
-    int cur = hot ? CUR_NONE : warm ? CUR_SLOW : CUR_FAST;
+    if (cell_ok && (t->since == 1 || t->cell_age >= 250))
+        t->cell_then = in->cell_c100, t->cell_age = 0;
+    t->cell_age += t->cell_age < 255;
+    int jump = cell_ok ? in->cell_c100 - t->cell_then : 0, apart = cell_ok && skin_ok ? in->cell_c100 - temp : 0;
+    /* told to stop one tick ago, after a tick at 21 mA: has the voltage risen? The first words are all at 21 mA for this */
+    if (t->pairs < TALK_OBEY_PAIRS && t->cur == CUR_NONE && t->since > 9) {
+        t->gain += (int)mv - t->before;
+        if (++t->pairs == TALK_OBEY_PAIRS && t->gain >= TALK_OBEY_MV * TALK_OBEY_PAIRS)
+            t->pairs = 255;
+    }
+    t->before = mv;
+    if (!t->why) /* no charging without a thermistor that can be believed. The skin side alone does not see the cell */
+        t->why = !cell_ok                            ? WHY_NO_THERMISTOR
+                 : in->cell_c100 > TALK_CELL_STOP    ? WHY_CELL_HOT
+                 : in->cell_c100 < TALK_CELL_COLD    ? WHY_CELL_COLD
+                 : skin_ok && temp > TALK_SKIN_STOP  ? WHY_SKIN_HOT
+                 : rise > TALK_RISE_STOP             ? WHY_RISE
+                 : jump > TALK_CELL_JUMP || jump < -TALK_CELL_JUMP ? WHY_CELL_JUMP
+                 : apart > TALK_CELL_APART || apart < -TALK_CELL_APART ? WHY_APART
+                 : t->pairs == TALK_OBEY_PAIRS       ? WHY_CHIP
+                                                     : WHY_NOT;
+    bool full = t->full, no = t->why != WHY_NOT;
+    bool warm = !cell_ok || in->cell_c100 > TALK_CELL_SLOW || (skin_ok && temp > TALK_SKIN_SLOW) || rise > TALK_RISE_SLOW || t->gentle || t->pairs != 255;
+    /* A word is a row of short dips. A band that takes nothing between its words cannot be read: the pack hears one long dip, and
+     * until 0.2.1 it never understood "too hot". So the band first stays at 21 mA between the dips, for 3 s at most, and then takes nothing */
+    t->told = no ? t->told + (t->told < 60000) : 0;
+    int cur = no ? (t->told > TALK_TELL || t->why == WHY_CHIP ? CUR_NONE : CUR_SLOW) : warm ? CUR_SLOW : CUR_FAST;
     if (t->since < 8)
         return CUR_SLOW;
     if (++t->tick >= 15) { /* a new word */
         t->tick = 0;
-        t->word = full || hot ? SAY_STOP : t->high < TALK_MV - 200 ? SAY_MORE : t->high > TALK_MV + 300 ? SAY_LESS : SAY_GOOD;
+        t->word = full || no ? SAY_STOP : t->high < TALK_MV - 200 ? SAY_MORE : t->high > TALK_MV + 300 ? SAY_LESS : SAY_GOOD;
         t->left = (uint8_t)(t->word * 2);
         t->high = 0;
     }
     if (t->left) {
         t->left--;
-        return t->left & 1 ? CUR_NONE : cur == CUR_NONE ? CUR_SLOW : cur; /* also a hot band must be able to say stop */
+        return t->left & 1 ? CUR_NONE : cur;
     }
     if (t->tick > (uint8_t)(t->word * 2 + 1))
         t->high = mv; /* measured under load, after the ripples of the dips */
@@ -127,6 +150,7 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
         }
         break;
     case PK_PING: /* 5 short steps through the frequencies. A band, or metal, shifts the coil's resonance */
+        p->forced |= poke; /* a press during a search was lost before */
         if (p->in_state % 10 == 0) {
             p->sig[p->step] = ma * 3800.0f / cell;
             if (++p->step < PACK_STEPS)
@@ -142,12 +166,17 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
                 p->lost = false;
                 p->learn = dw > 0.15f * aw;
                 p->known = p->learn ? 0 : 8; /* 45 s, enough for a restart after an update */
+                p->losses += !p->learn;
+                p->blocked = p->losses > PACK_LOSSES;
             }
             bool changed = !p->learn && d > 0.3f * all, was = p->blocked;
+            p->bare_seen = changed ? 0 : p->bare_seen < 255 ? p->bare_seen + 1 : 255;
+            if (p->bare_seen >= PACK_BARE || p->forced) /* really gone, or somebody pressed the button: start afresh */
+                p->talked = p->fed = p->blocked = was = false, p->losses = 0;
             if (p->learn || !changed) {
                 for (int i = 0; i < PACK_STEPS; i++)
                     p->bare[i] = p->learn ? p->sig[i] : p->forced ? p->bare[i] : p->bare[i] + 0.1f * (p->sig[i] - p->bare[i]);
-                p->learn = p->blocked = false;
+                p->learn = false;
                 p->blind = p->forced; /* the button counts more than the search: it may have been switched on with the band on it */
             }
             if (changed || p->forced) {
@@ -155,7 +184,7 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
                 p->blind &= !changed;
                 go(p, was ? PK_BLOCK : PK_TRY, was ? 0 : PACK_DUTY_START);
             } else
-                go(p, PK_REST, 0);
+                go(p, was ? PK_BLOCK : PK_REST, 0);
             p->forced = false;
         }
         break;
@@ -164,7 +193,7 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
         if (p->news) {
             uint16_t d = p->duty;
             p->known = 0;
-            p->blocked = false;
+            p->talked = true;
             go(p, PK_RUN, d);
             break;
         }
@@ -174,9 +203,10 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
             if (p->blind || p->known) {
                 p->known -= p->known > 0;
                 go(p, PK_REST, 0);
-            } else if (ma < PACK_WAKE_MA)
+            } else if (ma < PACK_WAKE_MA && !p->talked && !p->fed) { /* once. A band that has talked was not empty: its silence means stop */
+                p->fed = true;
                 go(p, PK_WAKE, PACK_DUTY_START);
-            else
+            } else
                 go(p, PK_BLOCK, 0);
         }
         p->over = ma > PACK_WAKE_MA ? p->over + 5 : 0;
@@ -187,6 +217,8 @@ void talk_pack_tick(talk_pack_t *p, float ma, uint16_t cell, bool poke) {
         if (p->news) {
             p->news = false;
             p->heard = 0;
+            if (p->in_state > 600000)
+                p->losses = 0;
             if (p->word == SAY_MORE)
                 p->duty += p->duty < PACK_DUTY_MAX ? 12 : 0;
             if (p->word == SAY_LESS)

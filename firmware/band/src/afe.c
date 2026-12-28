@@ -140,7 +140,7 @@ static void work(void *a, void *b, void *c) {
     for (uint32_t n = 0;; n++) {
         k_sem_take(&turn, K_FOREVER);
         atomic_set(&alive_at, (atomic_val_t)k_uptime_get_32());
-        bool light = atomic_get(&light_on), slow = n % (10 * LP0_PPG_HZ) == 0;
+        bool light = atomic_get(&light_on), slow = n % (power_charging() ? LP0_PPG_HZ : 10 * LP0_PPG_HZ) == 0; /* on the pack every second */
         if (light || slow) {
             gpio_pin_set_dt(&pwr, 1);
             k_usleep(300);

@@ -1,5 +1,7 @@
 # 1. Order
 
+**Stop: do not order the boards yet.** Two points are open: the charger chip and the direction of the light sensors. See [charging safety](v0.2/CHARGING_SAFETY.md).
+
 **Read [what it really costs](v0.2/COST.md) first.** In Germany it can be cheaper and much easier to let JLCPCB solder both boards.
 
 ## Band board at JLCPCB
@@ -43,7 +45,7 @@ For one band and pack:
 | Part | Notes |
 |---|---|
 | All parts of `loorp_pack_BOM.csv` | about $2.40 a set at LCSC. A shop inside the EU saves the new customs fees |
-| **Thermistor, 100k, B 3950**, small glass bead with wires | the kind for 3D printers. Measures the band's cell. Without it charging stays slow |
+| **Thermistor, 100k, B 3950**, small glass bead with wires | the kind for 3D printers. Measures the band's cell. Without it the band is not charged |
 | W25Q128JVSIQ | memory chip, wide SOIC-8 (208 mil), about $2.60 at LCSC |
 | Li-ion pouch cell **402020**, about 120 mAh | **with protection board**, at most 4.0 x 20 x 20.3 mm, must allow 51 mA charging |
 | Li-ion pouch cell **502530**, about 350 mAh | **with protection board**, at most 5 x 25 x 30.5 mm, must allow 255 mA charging |

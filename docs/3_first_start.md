@@ -30,7 +30,7 @@ The private key that signs the updates is not in this project. A band flashed wi
 3. The tab Band shows whether all parts answer. That is also the best tool for the first tests.
 4. Data lives in this browser only. Press "Save everything" now and then.
 
-The band calibrates its skin temperature by itself after 30 minutes on a table, if the thermistor is fitted.
+The band calibrates its skin temperature by itself after 30 minutes on a table. If it says that the thermistor may have come off, open it and look. Only then calibrate by hand in the app: that allows charging again.
 
 ## Tests
 
@@ -51,10 +51,10 @@ The band calibrates its skin temperature by itself after 30 minutes on a table, 
 
 ## Safety
 
-- Charging the band stops when its cell is above 42 or below 5 °C, the skin side above 41 °C, or when it has warmed up by more than 8 °C. Without a thermistor it stays slow.
+- Charging the band stops when its cell is above 42 or below 5 °C, the skin side above 41 °C, or when it has warmed up by more than 8 °C. Without a working thermistor there is no charging. The app says why, in the tab Band.
 - The pack stops at 50 °C on its own board, when the band falls silent, and after 8 hours. After 8 hours it stays off until you take the band off or press the button. It does not fill its own cell above 40 or below 5 °C.
 - These limits were tested in simulation only. **The pack is not safe for use on the wrist until tests 4 and 5 have passed.**
-- If the band's processor is not running, its charger still takes 21 mA. The pack ends that after 10 minutes at most.
+- If the band's processor is not running, its charger still takes 21 mA. The pack ends that after 10 minutes at most and does not begin again until the band was taken off for 15 seconds or the button is pressed.
 - Do not use a cell that is swollen, dented or was shorted. Keep metal off the pack.
 - Do not charge in bed or under a blanket.
 - Not for swimming. Not for health decisions. Not for children.

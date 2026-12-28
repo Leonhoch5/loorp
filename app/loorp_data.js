@@ -149,9 +149,11 @@ export async function openHealthFile(file) {
 /** How well the band saw a workout: share of its minutes with a usable pulse. */
 export function during(min, w) { const v = min.filter((m) => m.t >= w.start - 30 && m.t < w.end), g = v.filter(usable), all = Math.max(1, Math.round((w.end - w.start) / 60)); return { seen: Math.min(1, g.length / all), pulse: g.length / all >= 0.5 ? Math.round(g.reduce((a, m) => a + m.hr, 0) / g.length) : null }; }
 export function csv(min) { return ['time,pulse,rmssd_ms,skin_c,steps,confidence,quality,asleep,charging,moving,time_source\n', ...min.map((m) => `${m.t ? new Date(m.t * 1000).toISOString() : ''},${m.hr || ''},${m.hrv || ''},${m.temp ?? ''},${m.steps},${m.conf},${kind(m)},${m.flags & F.ASLEEP ? 1 : 0},${m.flags & F.CHARGING ? 1 : 0},${m.flags & F.MOVING ? 1 : 0},${m.tq}\n`)]; }
+/** Why the band refuses to be charged: WHY_... in firmware/core/loorp_talk.h. */
+export const WHY = ['', 'the cell is too hot', 'the cell is too cold', 'the skin side is too hot', 'it warmed up too much', 'no thermistor on the cell', 'the thermistor may have come off the cell', 'thermistor and skin side do not agree', 'the charger chip does not stop when told'];
 /** Answer of command 65. */
 export function readDiag(b) {
   if (b.length < 27 || b[0] !== 1) return null; const v = new DataView(b.buffer, b.byteOffset, b.byteLength), t = (o) => { const x = v.getInt16(o, true); return x === -32768 ? null : x / 100; }, f = b[25];
   return { id: [...b.slice(1, 9)].reverse().map((x) => x.toString(16).padStart(2, '0')).join(''), cause: v.getUint32(9, true), restarts: b[13], cell_mv: v.getUint16(14, true), rect_mv: v.getUint16(16, true), skin: t(18), cell: t(20), noise: v.getUint16(22, true) / 1000, light: b[24], beats: b[26],
-    motion: !!(f & 1), front: !!(f & 2), log: !!(f & 4), raw: !!(f & 8), thermistor: !!(f & 16), calibrated: !!(f & 32), heat: !!(f & 64) };
+    motion: !!(f & 1), front: !!(f & 2), log: !!(f & 4), raw: !!(f & 8), thermistor: !!(f & 16), calibrated: !!(f & 32), heat: !!(f & 64), why: b.length > 27 ? b[27] : 0 };
 }

@@ -2,7 +2,9 @@
 
 27 December 2026. Checked: everything between `ef355ec` (V0.1) and `ffee11a` (first V0.2), against the files, not against the reports.
 
-**Verdict: the first V0.2 was only partly correct. It must not be used.** Its band could restart every 4 seconds, and some of its claims were too good. Version 0.2.1 replaces it. It is good enough for tests on the bench, not for charging on the wrist.
+**Verdict: the first V0.2 was only partly correct. It must not be used.** Its band could restart every 4 seconds, and some of its claims were too good. Version 0.2.1 replaced it.
+
+**This review was itself wrong in three places**, found on 28 December 2026 and marked below as corrected: the heat stop of 0.2.1 never reached the pack (R14), a charger that does not stop is not "the safe side" (open point 2), and the failing health tests were real losses, not "meant for rest" (R12). Version 0.2.2 corrects the firmware. **The boards must not be ordered yet**, see [CHARGING_SAFETY.md](CHARGING_SAFETY.md).
 
 | Label | Meaning |
 |---|---|
@@ -26,27 +28,30 @@
 | R5 | medium | "0 % noise" was shown when nothing had been measured | V0.2 | "not known" | SIMULATED |
 | R6 | medium | A dropout of the charging voltage for a moment deleted the heat stop | V0.2 | remembered for 2 minutes | SIMULATED |
 | R7 | medium | The 8 hour limit was only a break of 20 minutes | V0.2 | off until the band was taken off or the button pressed | SIMULATED |
-| R8 | medium | Guide: "without a thermistor it stays slow". Program: a torn thermistor still charged fast if the skin side was calibrated | V0.2 | fast only with a working thermistor | SIMULATED |
+| R8 | high | Guide: "without a thermistor it stays slow". Program: a torn thermistor still charged fast if the skin side was calibrated | V0.2 | since 0.2.2 no charging at all without a believable thermistor | SIMULATED |
 | R9 | low | The pack noticed USB and heat up to 20 s late after a nap | V0.2 | at once | SIMULATED |
 | R10 | medium | A real band could be given to the made-up person of the app | V0.2 | blocked | SIMULATED |
 | R11 | low | Two bands on one person counted steps and load twice | V0.2 | each minute once | SIMULATED |
-| R12 | medium | Only LOOPØ's core tests were run. Of its health tests 5 of 148,535 fail with loorp, 3 of them already in V0.1: variability at 100 beats and above reads low or is missing, one of 160 oxygen readings gives up | V0.1 and V0.2 | documented, not changed: it is meant for rest | SIMULATED |
+| R12 | medium | Only LOOPØ's core tests were run. Of its health tests 5 of 148,535 fail with loorp, 3 of them already in V0.1: variability at 100 beats and above reads low or is missing, one of 160 oxygen readings gives up | V0.1 and V0.2 | **Corrected judgement: real losses against LOOPØ, not a matter of use.** Cause: a plain 1 s mean in our smaller filter. Since 0.2.2 LOOPØ's own filter is used in a short form, and all 148,535 checks pass, unchanged | SIMULATED |
 | R13 | low | The battery table missed the look for the pack, 14 µA | V0.2 | added, and cut to 4 µA | CALCULATED |
+| R14 | **critical** | **The pack never understood "too hot".** A hot band took nothing between its dips, and the pack read that as silence. It kept the coil on for 10 minutes and sometimes most of an hour, and about 5 mA went on into the hot cell. 48 of 48 simulated cases, in V0.1 the same code. The test only looked at what the band *said* | V0.1 and V0.2 | corrected: 0 of 48. Now both programs are tested together | SIMULATED |
+| R15 | high | An empty or silent band could get the 10 minutes of quiet power again and again when the search for the band was disturbed | V0.2 | once per laying on; a band that has talked never gets it | SIMULATED |
+| R16 | medium | A press on the pack's button was lost when it fell into a search, which is likely when it wakes from sleep | V0.1 and V0.2 | corrected | SIMULATED |
 
 ## Variability, the real range
 
 Real program, six made-up pulse shapes, 45 to 75 beats, true values of about 10 to 60 ms, with breathing and partly slow noise. `make shapes` in `firmware/tests`.
 
-| Pulse shape | Minutes used | Typical error (rms) | Mean error per condition |
-|---|---|---|---|
-| Fixed length | 73 to 100 % | 2 to 3 ms | -4 to +5 ms |
-| Fast rise | 68 to 76 % | 3 to 4 ms | -5 to +7 ms |
-| Sharp with notch | 45 to 77 % | 4 to 6 ms | -6 to +12 ms |
-| Broad, double | 100 % | 4 to 5 ms | -10 to +7 ms |
-| Round | 95 to 100 % | 3 ms | -6 to +4 ms |
-| Stretches with the beat | 72 to 100 % | 10 ms | -20 to +5 ms |
+| Pulse shape | Minutes used | Typical error (rms) | Mean error per condition | 0.2.1 (rms) |
+|---|---|---|---|---|
+| Fixed length | 85 to 100 % | 1.9 to 2.7 ms | -3 to +2 ms | 2.2 to 3.4 |
+| Fast rise | 76 to 85 % | 2.9 to 3.5 ms | -4 to +4 ms | 3.2 to 3.8 |
+| Sharp with notch | 55 to 100 % | 2.8 to 4.4 ms | -4 to +10 ms | 4.1 to 5.6 |
+| Broad, double | 82 to 100 % | 3.2 to 4.1 ms | -5 to +6 ms | 3.9 to 4.7 |
+| Round | 81 to 100 % | 2.8 to 3.8 ms | -4 to +5 ms | 2.7 to 3.4 |
+| Stretches with the beat | 77 to 100 % | 10 ms | -21 to +2 ms | 10 |
 
-The last shape is probably too strict, because a real pulse stretches only partly with the beat (ASSUMED). The noise levels, 2 to 8 % of the pulse, are ASSUMED too. V0.1 was better at low noise and with the last shape (rms 6 to 7 ms), worse with sharp pulses and much noise (102 of 360 minutes more than 10 ms off, now 7 of 219).
+Numbers of 0.2.2. The last shape is probably too strict, because a real pulse stretches only partly with the beat (ASSUMED). LOOPØ's own program reads it up to 15 ms too low as well. The noise levels, 2 to 8 % of the pulse, are ASSUMED too. The correction for noise no longer rests on one invented pulse shape: it follows from the noise and from how sharp each top is. Slow noise is still not seen by it.
 
 ## Calculated again
 
@@ -61,7 +66,7 @@ The last shape is probably too strict, because a real pulse stretches only partl
 | Stop level at the charger chip | 3.3 V x 47 / 80 | 1.94 V, **below** its switch-off level of 3.4 to 3.6 V | "it must stop" |
 | Battery | sum of 15 consumers / (120 mAh x 0.88) | 262 µA, 17 days; bad case 8.5 | 258, 17, 9 |
 | Memory chip wear | raw log: 24 x 365 / 15.4 h; minute log: each 73 days | 570 and 5 erases a year of 100,000 | not stated |
-| Program size | build log | 97 % of the update area, 82 to 89 % of the memory | 96.8 % |
+| Program size | build log, 0.2.2 | 97.5 % of the update area, 82 to 90 % of the memory | 96.8 % |
 | JLCPCB bill | own script from the part list and price table: 2 + 8.18 + 1.53 + 5 x 3.07 + 0.74 + 18.19 + 2 | $47.99 | same |
 | Spare parts JLCPCB adds | 10 of the cheapest, 2 of the others | $1 to 6, ASSUMED | $1 to 2 |
 
@@ -84,7 +89,7 @@ ASSUMED, without a source for this device: 41 °C skin, 42 °C cell, 38.5 °C sl
 ## Still open
 
 1. **Direction of the light sensors**: UNKNOWN. Wrong means no pulse at all.
-2. **Does the charger chip really stop at 1.94 V?** UNKNOWN. If not, the pack does not charge, which is the safe side.
+2. **Does the charger chip really stop at 1.94 V?** UNKNOWN. **Corrected: that would not be the safe side.** In simulation 0.2.1 charged on, also after a heat stop. Since 0.2.2 the band tests it at every start and refuses. See CHARGING_SAFETY, section 3.
 3. Heat at the skin, single hot spots, metal on the pack: UNTESTED.
 4. Strength of the pulse signal, antenna, battery life, water: UNTESTED.
 5. JLCPCB's preview, shipping, duty: ASSUMED until the cart shows them.
@@ -92,5 +97,6 @@ ASSUMED, without a source for this device: 41 °C skin, 42 °C cell, 38.5 °C sl
 ## Recommendation
 
 - First V0.2 (`ffee11a`): **reject**.
-- V0.2.1: **test further**, on the bench only, in the order of [TESTS.md](TESTS.md). Do not order before point 1 is settled.
+- V0.2.1: **reject**, because of R14.
+- V0.2.2: firmware fit for tests on the bench. **Boards: do not order.** First the points of [CHARGING_SAFETY.md](CHARGING_SAFETY.md), section 5.
 - Charging on the wrist: **no**, until tests 4 and 5 have passed.

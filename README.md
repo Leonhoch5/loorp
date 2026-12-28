@@ -4,7 +4,7 @@ A cheap, WHOOP-style wrist band without a screen. It is worn all day, measures p
 
 ![loorp with its pack](docs/images/band_with_pack.png)
 
-**Version 0.2.1, an untested prototype.** Do not use the files of the first 0.2: its band could restart every few seconds. Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
+**Version 0.2.2, an untested prototype. Do not order the boards yet:** the charger and the light sensor are not settled, see [charging safety](docs/v0.2/CHARGING_SAFETY.md). Do not use the firmware of 0.2.0 or 0.2.1: their heat stop never reached the pack. Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
 
 ## What it costs
 
@@ -25,7 +25,7 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 
 ## Reports of version 0.2
 
-[Review of our own work](docs/v0.2/REVIEW.md), [audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
+[Charging safety](docs/v0.2/CHARGING_SAFETY.md), [review of our own work](docs/v0.2/REVIEW.md), [audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
 
 ## What it can do
 

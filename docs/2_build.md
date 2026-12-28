@@ -46,7 +46,7 @@ Screw or clamp the cover onto the tool, wind flat from the inside to the outside
 1. **T1**, above all the direction of the light sensors. Then solder the memory chip U4: its dot belongs next to the small triangle, bottom right in [the picture](images/board_band_top.png).
 2. **T2.** Flash the board while the back is still free.
 3. Pour a thin layer of clear UV resin into the three windows of the skin plate, on a strip of smooth tape. Let it cure fully.
-4. Glue the thermistor with thermal glue to the narrow side of the cell, next to the motor, and solder its thin wires to the two NTC pads. Direction does not matter. Insulate them.
+4. **This joint matters most for safety: if it comes off, the band may not notice.** Glue the thermistor with thermal glue to the narrow side of the cell, next to the motor, and solder its thin wires to the two NTC pads. Direction does not matter. Insulate them.
 5. Solder the coil (COIL), the motor (M+, M−) and at the very end the cell (BAT+, BAT−), with wire no thicker than 0.5 mm including insulation: only half a millimetre is free between cell and board. **Check the cell's polarity twice.** There is no protection against swapped wires.
 6. Cover the board's back with Kapton. Then from the top: coil, ferrite, cell and motor, board with its parts towards the skin, skin plate.
 7. **T3 and T4 before you glue.** Then seal the plate and the side light slot with skin-safe silicone.

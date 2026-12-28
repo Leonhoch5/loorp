@@ -61,7 +61,7 @@ In simulation, 25 readings are enough: without noise the variability is 1.4 to 1
 | Danger | First protection | Second protection |
 |---|---|---|
 | Band cell too full | Charger stops at 4.2 V | Protection board of the cell. **Never leave it out** |
-| Cell too hot or too cold | Thermistor: stop above 42 and below 5 °C | Rise of more than 8 °C since the start stops it, even without a thermistor. Without a working thermistor it is never fast |
+| Cell too hot or too cold | Thermistor: stop above 42 and below 5 °C | Rise of more than 8 °C since the start stops it, Without a believable thermistor there is no charging |
 | Skin too hot | Stop above 41 °C, slow above 38.5 °C, once calibrated | Pack stops when its own board is above 50 °C |
 | Band's processor hangs | Pack hears nothing and switches off after 3 s | Watchdog, 4 s |
 | Pack's processor hangs | Watchdog, 2 s | Zener diode keeps the band at 8.2 V, below the charger's limit of 10 V |

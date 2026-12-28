@@ -30,6 +30,9 @@ void power_talk(uint16_t rect_mv, uint16_t prog_mv, int16_t temp_c100, int16_t c
 bool power_charging(void);
 bool power_full(void);
 bool power_heat(void);       /* charging stopped because of the temperature */
+uint8_t power_why(void);     /* why the last charge was refused, WHY_... in loorp_talk.h */
+void power_keep(void);        /* main loop, every 10 s */
+void power_checked(void);     /* the thermistor was checked by hand: trust it again */
 uint8_t power_percent(void); /* call about every 10 s */
 bool power_low(void);        /* cell nearly empty: stop measuring */
 /* motor and the two side lights */

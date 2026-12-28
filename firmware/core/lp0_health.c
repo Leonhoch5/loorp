@@ -46,9 +46,28 @@ float lp0_clean_push(lp0_clean_t *c, float light, const float g[3]) {
 }
 
 /* ------------------------------------------------------------- variability */
-/* loorp: the first version of this block needed 44 KB of memory. This one runs along with the samples and needs 1 KB.
- * A symmetric filter (no phase shift: beats keep their time): a short Gaussian minus a 1 s mean. */
+/* loorp: LOOPØ's version of this block needed 44 KB of memory. This one runs along with the samples and needs 1.2 KB.
+ * The filter is LOOPØ's own band pass, 0.5 to 4 Hz run forwards and backwards, written as one symmetric row of weights (no phase
+ * shift: beats keep their time). Until 0.2.1 it was a short Gaussian less a plain 1 s mean. That mean let part of every beat through
+ * and moved the tops: 1.5 ms too little at rest, 6 ms and more from 100 beats a minute on */
 #define NB LP0_HRV_BUF
+static const float BAND[NB / 2 + 1] = {0.29394f, 0.22283f, 0.07746f, -0.03236f, -0.07093f, -0.06396f, -0.04470f, -0.03108f, -0.02606f, -0.02585f,
+                                         -0.02638f, -0.02574f, -0.02383f, -0.02128f, -0.01864f, -0.01617f, -0.01391f, -0.01181f, -0.00982f, -0.00795f,
+                                         -0.00620f, -0.00461f, -0.00317f, -0.00190f, -0.00078f, 0.00018f, 0.00099f, 0.00167f, 0.00222f, 0.00265f,
+                                         0.00297f, 0.00318f, 0.00326f, 0.00323f, 0.00310f, 0.00289f, 0.00263f, 0.00232f, 0.00200f, 0.00168f,
+                                         0.00136f, 0.00108f, 0.00082f, 0.00060f, 0.00042f, 0.00028f, 0.00017f, 0.00010f, 0.00005f, 0.00002f,
+                                         0.00000f};
+/* the same, smoothed by a Gaussian of 80 ms, for a resting pulse: noise moves the tops less */
+static const float CALM[NB / 2 + 1] = {0.14647f, 0.12945f, 0.08634f, 0.03552f, -0.00566f, -0.02932f, -0.03733f, -0.03632f, -0.03240f, -0.02883f,
+                                         -0.02636f, -0.02454f, -0.02279f, -0.02083f, -0.01865f, -0.01640f, -0.01417f, -0.01205f, -0.01006f, -0.00820f,
+                                         -0.00647f, -0.00490f, -0.00347f, -0.00219f, -0.00107f, -0.00009f, 0.00074f, 0.00143f, 0.00200f, 0.00244f,
+                                         0.00276f, 0.00297f, 0.00307f, 0.00306f, 0.00297f, 0.00280f, 0.00257f, 0.00230f, 0.00201f, 0.00172f,
+                                         0.00143f, 0.00113f, 0.00084f, 0.00057f, 0.00036f, 0.00021f, 0.00011f, 0.00005f, 0.00002f, 0.00001f,
+                                         0.00000f};
+#define CALM_SLOPE 0.01325f
+#define CALM_TOP 0.44f
+#define BAND_SLOPE 0.06868f /* what white noise of 1 does to the slope of the filtered light, squared */
+#define BAND_TOP 0.58f      /* height of a filtered top against the whole pulse, mean of 6 made-up shapes, 0.36 to 0.72. Only for showing the noise */
 static float at(const lp0_hrv_t *h, int back) { /* the sample `back` steps ago */
     return h->x[(h->head + NB - 1 - back) % NB];
 }
@@ -56,19 +75,20 @@ void lp0_hrv_restart(lp0_hrv_t *h) {
     memset(h->x, 0, sizeof h->x);
     h->n = h->head = h->rr_n = h->rate_n = h->moves = 0;
     h->rate_sum = h->amp = h->y1 = h->y2 = 0;
-    h->d4 = h->tops = 0;
-    h->d4_n = h->tops_n = h->hold = h->rate_hold = 0;
+    h->wild = h->tops = h->blunt = 0;
+    h->wild_n = h->tops_n = h->hold = h->rate_hold = 0;
     h->have_last = h->have_peak = false;
 }
 static void beat(lp0_hrv_t *h, float t) { /* t in samples, exact to a part of one */
     h->tops += h->peak_y;
+    h->blunt += h->peak_b;
     h->tops_n++;
     if (h->have_last && h->rr_n < LP0_HRV_BEATS) {
         float rr = (t - h->last_t) * 1000.0f / LP0_PPG_HZ;
         h->rr[h->rr_n] = (uint16_t)(rr > 5000 ? 5000 : rr + 0.5f);
         h->ok[h->rr_n++] = !h->rough;
     }
-    h->rough = false;
+    h->rough = !h->have_last; /* the first top of a minute can be the second hump of a beat: its interval does not count */
     h->last_t = t;
     h->have_last = true;
 }
@@ -96,7 +116,7 @@ static void hrv_minute(lp0_hrv_t *h) {
     h->good_pct = (uint8_t)(100 * good / n);
     if (good < 12 || h->good_pct < LP0_HRV_GOOD_PCT)
         return;
-    float mean = sum / good, hr = 60000.0f / mean, var = 0, dd = 0;
+    float mean = sum / good, hr = 60000.0f / mean, var = 0, dd = 0, b2 = 0;
     int pairs = 0, over = 0;
     for (int i = 0; i < n; i++) {
         if (!h->ok[i])
@@ -113,13 +133,17 @@ static void hrv_minute(lp0_hrv_t *h) {
     if (hr > LP0_HRV_MAX_BPM || pairs < 8 || fabsf(hr - rate) > 0.05f * rate)
         return;
     h->hr = hr;
-    /* loorp: a noisy light signal moves every beat a little and always makes the variability look larger. The share is known, so it is
-     * taken out. Where it would be most of the reading there is no honest number, and 0 means "not known" */
+    /* loorp: a noisy light signal moves every beat a little and always makes the variability look larger. How much follows from the
+     * noise and from how sharp the tops are: a top moves by (noise in the slope) / (bend of the top). One move changes three intervals,
+     * which adds 6 times its square to the square of RMSSD. No pulse shape is assumed. Slow noise and breathing are not seen by this.
+     * Where the noise would be most of the reading there is no honest number, and 0 means "not known" */
     float top = h->tops_n ? h->tops / (float)h->tops_n : 0;
-    h->noise = h->d4_n > LP0_HRV_N / 4 && top > 0 ? sqrtf(h->d4 / (float)h->d4_n / 70.0f) / top * (h->fast ? 0.46f : 0.41f) : 1.0f; /* height of the whole pulse, not of its filtered top */
-    /* ms of false variability for noise as high as the pulse. From simulation with one made-up pulse shape, never checked on an arm */
-    float k = h->fast ? fmaxf(154 - 2.2f * (hr - 88), 110) : hr < 64 ? 198 + 2.5f * (64 - hr) : 199;
-    float b2 = k * h->noise * k * h->noise, ms2 = dd / pairs - b2;
+    if (h->wild_n > LP0_HRV_N / 4 && top > 0) {
+        float s2 = h->wild / (float)h->wild_n / 12870.0f, ms = 1000.0f / LP0_PPG_HZ;
+        h->noise = sqrtf(s2) / top * (h->calm ? CALM_TOP : BAND_TOP);
+        b2 = 6 * (h->calm ? CALM_SLOPE : BAND_SLOPE) * s2 * h->blunt / (float)h->tops_n * ms * ms;
+    }
+    float ms2 = dd / pairs - b2;
     if (h->noise > LP0_HRV_NOISE_MAX || ms2 < 0.8f * b2)
         return;
     h->rmssd = sqrtf(ms2);
@@ -127,8 +151,6 @@ static void hrv_minute(lp0_hrv_t *h) {
     h->pnn50 = 100.0f * over / pairs;
 }
 bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
-    /* half of a Gaussian: 92 ms wide at a resting pulse, 60 ms above 85 beats a minute */
-    static const float FAST[8] = {0.26596f, 0.21297f, 0.10934f, 0.03600f, 0.00760f, 0.00103f, 0, 0}, SLOW[8] = {0.17363f, 0.15797f, 0.11897f, 0.07416f, 0.03827f, 0.01635f, 0.00578f, 0.00169f};
     if (!still)
         h->rate_hold = LP0_PPG_WIN;
     else if (h->rate_hold)
@@ -139,31 +161,29 @@ bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
         h->rate = rate;
     }
     if (!h->n)
-        h->fast = h->rate > 85;
-    const float *G = h->fast ? FAST : SLOW;
-    if (!h->n)
         for (int i = 0; i < NB; i++)
             h->x[i] = light;
     h->x[h->head] = light;
     h->head = (h->head + 1) % NB;
     h->n++;
     if (!still)
-        h->hold = NB + 2 * LP0_PPG_HZ; /* a second until the filter has forgotten it, and two beats that began in it */
+        h->hold = NB + 2 * LP0_PPG_HZ; /* until the filter has forgotten it, and two beats that began in it */
     if (h->hold) {
         h->hold--;
         h->rough = true;
-    } else if (h->n > 5) { /* what a pulse cannot do from one sample to the next is noise. White noise s gives 70 s^2 here */
-        float d = at(h, 0) - 4 * at(h, 1) + 6 * at(h, 2) - 4 * at(h, 3) + at(h, 4);
-        h->d4 += d * d;
-        h->d4_n++;
+    } else if (h->n > 9) { /* what a pulse cannot do from one sample to the next is noise. White noise s gives 12870 s^2 here. The
+                               * fourth difference used before took a fast, sharp pulse for noise */
+        float d = at(h, 0) - 8 * at(h, 1) + 28 * at(h, 2) - 56 * at(h, 3) + 70 * at(h, 4) - 56 * at(h, 5) + 28 * at(h, 6) - 8 * at(h, 7) + at(h, 8);
+        h->wild += d * d;
+        h->wild_n++;
     }
     const int c = NB / 2; /* the filter looks at the sample in the middle of its memory */
-    float s = G[0] * at(h, c), m = 0;
-    for (int i = 1; i < 8; i++)
-        s += G[i] * (at(h, c - i) + at(h, c + i));
-    for (int i = 0; i < NB; i++)
-        m += at(h, i) / NB;
-    float y = m - s; /* more blood = less light */
+    if (h->n == 1)
+        h->calm = h->rate > 0 && h->rate < 85;
+    const float *B = h->calm ? CALM : BAND;
+    float y = -B[0] * at(h, c); /* more blood = less light */
+    for (int i = 1; i <= c; i++)
+        y -= B[i] * (at(h, c - i) + at(h, c + i));
     float t = (float)(h->n - 1 - c);
     if (h->n > NB) {
         h->amp *= 0.995f;
@@ -173,13 +193,14 @@ bool lp0_hrv_push(lp0_hrv_t *h, float light, bool still, float rate) {
             float when = t - 1 + off, gap = h->rate > 0 ? 0.6f * 60.0f / h->rate * LP0_PPG_HZ : 9;
             if (h->have_peak && when - h->peak_t < gap) { /* two tops in one beat: the higher one is it */
                 if (h->y1 > h->peak_y)
-                    h->peak_y = h->y1, h->peak_t = when;
+                    h->peak_y = h->y1, h->peak_t = when, h->peak_b = 1 / (d * d + 1e-9f);
             } else {
                 if (h->have_peak && h->peak_y > 0.4f * h->amp)
                     beat(h, h->peak_t);
                 h->have_peak = h->y1 > 0.4f * h->amp;
                 h->peak_y = h->y1;
                 h->peak_t = when;
+                h->peak_b = 1 / (d * d + 1e-9f);
             }
             if (h->y1 > h->amp && !h->hold) /* a movement is no measure for the pulse */
                 h->amp += 0.3f * (h->y1 - h->amp);

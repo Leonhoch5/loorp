@@ -129,7 +129,10 @@ static int do_spo2(lp0_dev_t *d, bool on) {
 }
 static int do_temp(lp0_dev_t *d, int16_t c100) {
     ARG_UNUSED(d);
-    return afe_temp_set(c100);
+    int e = afe_temp_set(c100);
+    if (!e)
+        power_checked();
+    return e;
 }
 static void do_time(lp0_dev_t *d, uint32_t u, int16_t tz) {
     ARG_UNUSED(d);
@@ -155,7 +158,8 @@ static int do_diag(lp0_dev_t *d, uint8_t *o) {
     o[25] = (uint8_t)((imu_alive() ? 1 : 0) | (afe_ok && !d->safety->fault ? 2 : 0) | (d->log ? 4 : 0) | (raw && raw->state != LP0_RAW_DEAD ? 8 : 0) |
                       (cell != INT16_MIN ? 16 : 0) | (afe_temp_true() ? 32 : 0) | (power_heat() ? 64 : 0));
     o[26] = (uint8_t)hrv.good_pct;
-    o[27] = o[28] = 0;
+    o[27] = power_why();
+    o[28] = 0;
     return LP0_DIAG_SIZE;
 }
 /* On the charger, four double taps within 10 s make the band forget its phone. Somebody has to hold the band and its pack for that */
@@ -357,6 +361,7 @@ int main(void) {
                 temp_ok = true;
             }
             v.battery_pct = power_percent();
+            power_keep();
             /* 30 minutes on a table: cell and skin side have the temperature of the room, so the thermistor can calibrate the diode, once */
             if (safety.charging || ppg.conf > 0.45f || now - worn.moved < 60000)
                 rest_since = now;

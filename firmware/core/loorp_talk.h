@@ -6,14 +6,23 @@
 #include <stdint.h>
 enum { SAY_MORE = 1, SAY_GOOD = 2, SAY_LESS = 3, SAY_STOP = 4 };
 enum { CUR_FAST, CUR_SLOW, CUR_NONE }; /* what the charger chip may take: 51, 21, 0 mA */
+/* why the band refuses to be charged. Also in DIAG, see docs/v0.2/PROTOCOL.md */
+enum { WHY_NOT, WHY_CELL_HOT, WHY_CELL_COLD, WHY_SKIN_HOT, WHY_RISE, WHY_NO_THERMISTOR, WHY_CELL_JUMP, WHY_APART, WHY_CHIP };
 /* ---- band side, call 25 times a second ---- */
 typedef struct {
     uint8_t tick, left, word;
     bool on, was;
     uint8_t cur, thin; /* what the charger was told last; ticks in a row with little current */
-    bool gentle, full, stop_heat; /* stop_heat: too hot, too cold or warmed up too much. Stays until the pack is off */
+    bool gentle, full;
+    uint8_t why;       /* WHY_... The first reason stays until the pack was off for two minutes, WHY_CELL_JUMP until somebody clears it */
+    uint16_t told;     /* ticks since the band refuses. First it says stop so that the pack can read it, then it takes nothing */
+    uint8_t pairs;     /* "current on, current off" seen since the band lies on the pack, 255 = the charger obeys */
+    int32_t gain;      /* sum of what the voltage rose each time the charger was told to stop, mV */
+    uint16_t before;   /* voltage one tick ago, mV */
+    int16_t cell_then; /* thermistor up to 10 s ago */
+    uint8_t cell_age;
     int16_t coolest; /* lowest skin side reading since the band lies on the pack */
-    uint16_t away;   /* ticks without the pack. Heat is only forgotten after two minutes of them */
+    uint16_t away;   /* ticks without the pack. The reason is only forgotten after two minutes of them */
     uint16_t high;  /* rectified volts between the dips, mV */
     uint32_t since; /* ticks on the pack */
 } talk_band_t;
@@ -23,7 +32,7 @@ typedef struct {
     bool done;        /* the charger chip says done */
     int16_t temp_c100; /* skin side, 0 = not known */
     bool temp_true;    /* it has been calibrated. If not, only its changes can be trusted */
-    int16_t cell_c100; /* thermistor on the cell, TALK_NO_CELL = none fitted or broken */
+    int16_t cell_c100; /* thermistor on the cell, TALK_NO_CELL = none fitted, open or shorted. Then there is no charging */
 } talk_in_t;
 /* Heat. A calculation, never measured: about 0.11 W arrive in the band at 51 mA, 0.05 W at 21 mA (sim/link_report.py).
  * The skin limit is below 43 degrees, the usual limit for long contact, because the sensor lies behind 1 mm of plastic. */
@@ -35,6 +44,15 @@ typedef struct {
 #define TALK_SKIN_SLOW 3850
 #define TALK_RISE_STOP 800 /* warmer by this much since it lies on the pack. Works without calibration */
 #define TALK_RISE_SLOW 500
+/* Is the thermistor telling the truth? Not proof, only what cannot be: a cell of 2.5 g takes up 2.5 J per degree, and with the whole
+ * 0.2 W of the link inside it, it warms by 0.8 degrees in 10 s. A bead that has come off and hangs in air just as warm is NOT found */
+#define TALK_CELL_JUMP 200   /* in 10 s */
+#define TALK_CELL_APART 1000 /* from the calibrated skin side, about 5 mm away */
+/* Does the charger chip obey? Its data sheet does not promise that it stops at the level the band can give. When it stops, the voltage
+ * must rise: by 0.7 V or more from 21 mA in the simulation */
+#define TALK_OBEY_MV 300
+#define TALK_OBEY_PAIRS 5
+#define TALK_TELL 75 /* 3 s of words that say stop. The pack needs one */
 #define TALK_MV 4900 /* wanted at the charger chip. Every volt more only makes heat */
 #define TALK_PRESENT_MV 4200
 #define TALK_GENTLE_MV 4060 /* a nearly full cell: 21 mA from here on, so that the current can be read */
@@ -58,6 +76,9 @@ typedef struct {
     bool learn, blocked, forced, lost, blind;
     uint8_t known;        /* a band that fell silent in the middle of a charge gets this many more chances */
     uint16_t over;        /* ms above the current a silent band may take */
+    bool talked, fed;     /* since something was laid on: it has said a word; it has had its 10 minutes of quiet power for an empty cell */
+    uint8_t losses;       /* times it fell silent in the middle of a charge */
+    uint8_t bare_seen;    /* searches in a row that found nothing on the coil */
     uint32_t idle;        /* ms since something happened: it looks less often then */
 } talk_pack_t;
 #define PACK_DUTY_START 300
@@ -65,6 +86,8 @@ typedef struct {
 #define PACK_DUTY_MAX 480
 #define PACK_MAX_MA 260
 #define PACK_WAKE_MA 66
+#define PACK_LOSSES 6
+#define PACK_BARE 3 /* one search can be wrong. Only after this many is the band believed to be gone */
 #define PACK_STEPS 5
 #define PACK_PING_DUTY 50
 /* timer counts at 48 MHz for each step: 87 to 120 kHz to search, 127.7 kHz to charge */

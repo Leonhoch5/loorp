@@ -26,7 +26,7 @@ int main(void) {
             else { vr *= .85f; float t = duty > 0 ? empty(vb, duty) : 0; ma += .93f * (t - ma); }
             if (p.state == PK_PING) { ma = T_SWEEP[((nz + (int)(vb * 10) % 2) * 5 + (there ? 1 + g : 0)) * 5 + (p.step < 5 ? p.step : 4)] * vb / 3.8f; if (there) vr *= .9f; }
             float mn = ma + (nz ? 2.5f * (rand() / (float)RAND_MAX - .5f) * 2 : 0);
-            if (ms % 40 == 0) { lim_now = lim[0]; talk_in_t in = {(uint16_t)(vr * 1000), ms > 190000 ? 4150 : 3800, (uint16_t)(cur == CUR_SLOW ? lim[1] / .021f * 1000 : 200), full && vr > 4, temp, true, (int16_t)(ms > 120000 && ms < 160000 ? 4000 : 3400)}; cur = talk_band_tick(&b, &in); }
+            if (ms % 40 == 0) { lim_now = lim[0]; talk_in_t in = {(uint16_t)(vr * 1000), ms > 190000 ? 4150 : 3800, (uint16_t)(cur == CUR_SLOW ? lim[1] / .021f * 1000 : 200), full && vr > 4, temp, true, (int16_t)(ms < 60000 ? 3400 : ms < 120000 ? 3400 + (ms - 60000) / 100 : ms < 160000 ? 4000 : ms < 220000 ? 4000 - (ms - 160000) / 100 : 3400) /* 1 degree in 10 s: faster no cell can go */}; cur = talk_band_tick(&b, &in); }
             talk_pack_tick(&p, mn, (uint16_t)cell, false);
             if (p.state == PK_RUN && first < 0) first = (int)ms; if (vr > vmax) vmax = vr;
             if (ms > 40000 && ms < 119000 && p.state == PK_RUN && cur == CUR_FAST) { vs += vr; heat += (vr - 3.8) * 51; n++; }
@@ -60,21 +60,22 @@ int main(void) {
             talk_pack_tick(&p, ma, 3800, k == 2 && ms == 10000); if (ms > 40000 && ms < 59000) run1 += p.state == PK_RUN; if (ms > 75000 && ms < 89000) idle += p.state == PK_RUN; if (ms > 110000) run2 += p.state == PK_RUN; }
         printf("%-26s fit %d: %s\n", N[k], g, run1 > 3700 && run2 > 7900 && (k == 1 || !idle) ? "charges again" : "NO"); ok(run1 > 3700 && run2 > 7900 && (k == 1 || !idle), N[k], g, 3.8f); }
     /* heat: what the charger is told, minute by minute. skin/cell in degrees, true = calibrated */
-    struct { const char *n; float skin0, skin1, cell0, cell1; bool tr; int want; } h[] = { /* want: 0 fast to the end, 1 slow, 2 stops */
-        {"all normal", 33, 35, 33, 36, true, 0}, {"cell too hot", 33, 36, 33, 44, true, 2}, {"skin side too hot", 35, 42, 33, 38, true, 2}, {"cell frozen", 20, 20, 2, 3, true, 2},
-        {"no thermistor, not calibrated", 23, 25, -999, -999, false, 1}, {"the same, 9 degrees warmer", 23, 32.5f, -999, -999, false, 2}, {"thermistor broken, calibrated", 33, 35, -999, -999, true, 1},
-        {"diode reads 10 low, cell hot", 23, 30, 33, 43, false, 2}, {"no thermometer at all", 0, 0, -999, -999, false, 1}};
+    /* the charger obeys: without current the voltage rises */
+    struct { const char *n; float skin0, skin1, cell0, cell1; bool tr; int want, why; } h[] = { /* want: 0 fast to the end, 1 slow, 2 stops, and why */
+        {"all normal", 33, 35, 33, 36, true, 0, 0}, {"cell too hot", 33, 36, 33, 44, true, 2, WHY_CELL_HOT}, {"skin side too hot", 35, 42, 33, 38, true, 2, WHY_SKIN_HOT}, {"cell frozen", 20, 20, 2, 3, true, 2, WHY_CELL_COLD},
+        {"no thermistor, not calibrated", 23, 25, -999, -999, false, 2, WHY_NO_THERMISTOR}, {"9 degrees warmer, not calibrated", 23, 32.5f, 23, 30, false, 2, WHY_RISE}, {"thermistor broken, calibrated", 33, 35, -999, -999, true, 2, WHY_NO_THERMISTOR},
+        {"diode reads 10 low, cell hot", 23, 30, 33, 43, false, 2, WHY_CELL_HOT}, {"no thermometer at all", 0, 0, -999, -999, false, 2, WHY_NO_THERMISTOR}, {"cell warm: slowly", 33, 35, 39.5f, 41, true, 1, 0}};
     for (unsigned k = 0; k < sizeof h / sizeof *h; k++) { talk_band_t b = {0}; int fast = 0, slow = 0, stop = 0;
-        for (int i = 0; i < 25 * 600; i++) { float f = i / (25 * 600.f); talk_in_t in = {5000, 3800, 1000, false, (int16_t)(100 * (h[k].skin0 + f * (h[k].skin1 - h[k].skin0))), h[k].tr, h[k].cell0 < -100 ? TALK_NO_CELL : (int16_t)(100 * (h[k].cell0 + f * (h[k].cell1 - h[k].cell0)))};
+        for (int i = 0; i < 25 * 600; i++) { float f = i / (25 * 600.f); talk_in_t in = {b.cur == CUR_NONE ? 6500 : 5000, 3800, 1000, false, (int16_t)(100 * (h[k].skin0 + f * (h[k].skin1 - h[k].skin0))), h[k].tr, h[k].cell0 < -100 ? TALK_NO_CELL : (int16_t)(100 * (h[k].cell0 + f * (h[k].cell1 - h[k].cell0)))};
             int c = talk_band_tick(&b, &in); if (i > 25 * 60) { fast += c == CUR_FAST; slow += c == CUR_SLOW; } stop |= b.word == SAY_STOP; }
-        int got = stop ? 2 : fast ? 0 : 1; printf("%-32s %s\n", h[k].n, got == 2 ? "stops" : got ? "slow only" : "fast"); ok(got == h[k].want, h[k].n, 0, 0); }
+        int got = stop ? 2 : fast ? 0 : 1; printf("%-32s %s, why %d\n", h[k].n, got == 2 ? "stops" : got ? "slow only" : "fast", b.why); ok(got == h[k].want && b.why == h[k].why, h[k].n, 0, 0); }
     { /* too hot, then the voltage drops out for 5 s: still stopped. After 3 minutes without the pack it may try again */
         talk_band_t b = {0}; talk_in_t in = {5000, 3800, 1000, false, 3500, true, 4500}; int c = 0, early = 0, late = 0;
         for (int i = 0; i < 25 * 30; i++) talk_band_tick(&b, &in);
         in.cell_c100 = 3500; in.rect_mv = 0; for (int i = 0; i < 25 * 5; i++) talk_band_tick(&b, &in);
-        in.rect_mv = 5000; for (int i = 0; i < 25 * 30; i++) { c = talk_band_tick(&b, &in); early += c == CUR_FAST; }
+        for (int i = 0; i < 25 * 30; i++) { in.rect_mv = b.cur == CUR_NONE ? 6500 : 5000; c = talk_band_tick(&b, &in); early += c == CUR_FAST; }
         in.rect_mv = 0; for (int i = 0; i < 25 * 180; i++) talk_band_tick(&b, &in);
-        in.rect_mv = 5000; for (int i = 0; i < 25 * 30; i++) { c = talk_band_tick(&b, &in); late += c == CUR_FAST; }
+        for (int i = 0; i < 25 * 30; i++) { in.rect_mv = b.cur == CUR_NONE ? 6500 : 5000; c = talk_band_tick(&b, &in); late += c == CUR_FAST; }
         printf("heat is not forgotten in a dropout: fast for %d ticks after 5 s, %d after 3 min\n", early, late); ok(!early && late > 100, "heat memory", 0, 0); }
     { talk_pack_t p; talk_pack_init(&p); p.state = PK_RUN; p.duty = 300; talk_pack_hot(&p); ok(p.duty == 0 && p.state == PK_FAULT, "pack too hot", 0, 0); }
     printf(bad ? "talk: %d FAILED\n" : "band and pack: pass\n", bad); return bad != 0;

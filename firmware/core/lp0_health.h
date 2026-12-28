@@ -25,16 +25,16 @@ float lp0_clean_push(lp0_clean_t *c, float light, const float g[3]);
 /* ---- variability, once a minute ---- */
 #define LP0_HRV_N (60 * LP0_PPG_HZ)
 #define LP0_HRV_BEATS 200
-#define LP0_HRV_BUF 25 /* 1 s */
+#define LP0_HRV_BUF 101 /* 4 s */
 typedef struct {
     float x[LP0_HRV_BUF];
     int head, n, rr_n, rate_n, moves;
-    float rate, rate_sum, amp, y1, y2, peak_y, peak_t, last_t;
-    bool have_last, have_peak, rough, fast;
+    float rate, rate_sum, amp, y1, y2, peak_y, peak_t, peak_b, last_t;
+    bool have_last, have_peak, rough, calm;
     uint8_t rate_hold;             /* the same for the pulse rate, which looks back 8 s */
     uint8_t hold;                  /* samples until the filter has forgotten a movement */
-    float d4, tops;                /* sum of squares of the fourth difference, and of the pulse tops */
-    int d4_n, tops_n;
+    float wild, tops, blunt;       /* sums: squares of the eighth difference, pulse tops, 1 / bend of the tops squared */
+    int wild_n, tops_n;
     uint16_t rr[LP0_HRV_BEATS]; /* ms */
     bool ok[LP0_HRV_BEATS];
     /* the last full minute; all 0 when it was not good enough */
@@ -42,7 +42,7 @@ typedef struct {
     float noise; /* noise of one sample against the height of the pulse. Known also when the minute was refused for it */
     uint8_t beats, good_pct;
 } lp0_hrv_t;
-#define LP0_HRV_MAX_BPM 120 /* above this the variability is only a few ms, less than this method can see */
+#define LP0_HRV_MAX_BPM 150 /* as in LOOPØ. Above this the variability is only a few ms and the beat finder begins to miss */
 #define LP0_HRV_NOISE_MAX 0.10f /* above this the minute is refused: 20 to 26 ms of the reading would be noise */
 #define LP0_HRV_GOOD_PCT 80 /* share of the beat intervals that must survive the filters */
 void lp0_hrv_restart(lp0_hrv_t *h); /* after lost samples: a gap would count as a long beat */

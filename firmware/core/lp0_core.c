@@ -83,6 +83,18 @@ static void ppg_rate(lp0_ppg_t *p) {
     }
     float hr = 60.0f * LP0_PPG_HZ / lag;
     p->conf = r[bl] < 0 ? 0 : r[bl] > 1 ? 1 : r[bl];
+    if (p->conf > 0.45f) { /* there is a pulse. How clear is it? As LOOPØ counts it, only less the mean of the window: the limits of the
+        * oxygen reading were made for that number, and above 120 beats taking out the 1 s mean makes it look worse than it is */
+        float mean = 0, a = 0, b = 0, c = 0;
+        for (int i = 0; i < LP0_PPG_WIN; i++)
+            mean += at(p, i) / LP0_PPG_WIN;
+        for (int i = 0; i + bl < LP0_PPG_WIN; i++) {
+            float u = at(p, i) - mean, v = at(p, i + bl) - mean;
+            a += u * v, b += u * u, c += v * v;
+        }
+        a /= sqrtf((b + 1e-9f) * (c + 1e-9f));
+        p->conf = a > 1 ? 1 : a > p->conf ? a : p->conf;
+    }
     if (p->conf > 0.45f)
         p->hr = p->hr > 0 && fabsf(hr - p->hr) < 25 ? p->hr + 0.5f * (hr - p->hr) : hr;
     if (p->ibi_n >= 5) {

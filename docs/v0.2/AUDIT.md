@@ -69,7 +69,7 @@ The basic electrical design holds: rule checks are clean, pin assignments fit, b
 - Slow pins only (P0.22 to P0.31) next to the radio, as Nordic asks.
 - Charger limits: 21 or 51 mA into a 120 mAh cell, well below 0.5 C.
 - Fault "full power and nothing charging": the clamp takes 19 mW (C), voltage stays below the charger's 10 V limit (D).
-- Protocol, checksums, flash logs and restart handling: LOOPØ's core tests pass on the changed code. Its health tests do not all pass, see REVIEW, R12.
+- Protocol, checksums, flash logs and restart handling: LOOPØ's core tests pass on the changed code. Its health tests pass since 0.2.2, see REVIEW, R12.
 - Radio access: only one paired, encrypted phone.
 - Buffers: every length is checked before copying in the protocol code. No dynamic memory, so no leaks.
 

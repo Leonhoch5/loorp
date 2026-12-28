@@ -72,10 +72,27 @@ Reasons and proofs: [REVIEW.md](REVIEW.md). Boards, order files and case were no
 | `firmware/core/loorp_talk.c`, `.h` | Heat is remembered (R6), 8 h really end it (R7), fast only with a thermistor (R8) |
 | `firmware/pack/src/main.c` | Measures at once after a nap (R9) |
 | `firmware/band/src/afe.c` | Shorter look for the pack, larger stack for the light thread |
-| `firmware/band/VERSION` | 0.2.1 |
+| `firmware/band/VERSION` | 0.2.1, then 0.2.2 |
 | `firmware/ready-to-flash/*` | All four built again from this source |
 | `app/loorp_data.js`, `loorp_page.html`, `loorp.html` | R5, R10, R11 |
 | `firmware/tests/test_main.c`, `test_pack.c`, `host/`, `host_pack/`, `study_shapes.c`, `Makefile` | New tests |
 | `firmware/tests/test_talk.c`, `app/test.mjs`, `app/test_page.py` | More cases |
 | `sim/battery.py` | One consumer was missing |
 | `README.md`, `docs/` | Claims corrected |
+
+## 0.2.1 to 0.2.2
+
+Boards, order files and case were not changed.
+
+| File | What |
+|---|---|
+| `firmware/core/loorp_talk.c`, `.h` | Band: says stop so that the pack can read it, then takes nothing; no charging without a believable thermistor; jump and distance checks; tests the charger chip at every start. Pack: 10 minutes for an empty band only once, gives up after 6 broken talks, needs 3 empty searches to believe that the band is gone, no lost button press |
+| `firmware/band/src/power.c`, `app.h`, `main.c`, `afe.c` | Reason for refusing, kept over a restart if the thermistor jumped; temperatures every second on the pack |
+| `firmware/core/lp0_health.c`, `.h` | LOOPØ's band pass in a short symmetric form; noise correction without a pulse shape; limit 150 beats again; first interval of a minute no longer counted |
+| `firmware/core/lp0_core.c` | Clarity of the pulse counted as in LOOPØ |
+| `firmware/tests/test_system.c`, `sys_band.c`, `sys_pack.c`, `host_sys/` | New: both programs together, 38 cases |
+| `firmware/tests/test_talk.c`, `test_main.c`, `Makefile` | Charger that reacts, reasons checked, cell warms at a possible speed; targets `system` and `loopo` |
+| `app/loorp_data.js`, `loorp_page.html`, `loorp.html`, `test.mjs` | Shows why charging was refused |
+| `firmware/band/VERSION`, `firmware/ready-to-flash/*` | 0.2.2, all files built again |
+| `docs/v0.2/CHARGING_SAFETY.md` | New |
+| `README.md`, `docs/` | Wrong statements corrected, "do not order yet" |
