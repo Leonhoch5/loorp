@@ -1,0 +1,21 @@
+board with parts: x -19.00 to 19.00, y -11.00 to 11.00, z 1.16 to 5.95
+pod 41.1 x 25.1 mm, 9.45 mm thick; with the contact field 26.4 mm wide, with the strap bars 49.9 mm long
+head 25.4 x 17.8 x 9.1 mm plus a nose of 1.3 mm
+pin pushed back by 0.40 mm of 1.0 mm; contact lies 0.30 mm below the surface; tip lies 0.5 mm below the nose
+collisions: 0
+   pod shell: valid True, 3.02 cm3
+   skin plate: valid True, 0.90 cm3
+   contact +: valid True, 0.01 cm3
+   contact -: valid True, 0.01 cm3
+   magnet N: valid True, 0.03 cm3
+   magnet S: valid True, 0.03 cm3
+   cell 402020 with protection board, largest 22.0 x 20.5 x 4.3: valid True, 1.94 cm3
+   motor 8 x 3: valid True, 0.15 cm3
+   head bottom: valid True, 1.51 cm3
+   head top: valid True, 0.84 cm3
+   pin +: valid True, 0.02 cm3
+   pin -: valid True, 0.02 cm3
+   head magnet S: valid True, 0.03 cm3
+   head magnet N: valid True, 0.03 cm3
+   head board: valid True, 0.29 cm3
+   USB-C socket: valid True, 0.19 cm3

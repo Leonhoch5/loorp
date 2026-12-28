@@ -1,0 +1,41 @@
+ok    cable on, nobody arms: charger input 9 mV
+ok    armed: charger input 4.64 V at 50 mA (cable 5.0 V, 0.4 ohm; the charger slows down below 4.3 to 4.46 V)
+ok    too hot for 0.1 s: latch cleared after 7 us, 0.4 s later still off (0 mV on the latch)
+ok    contact lost for 20 ms: latch cleared, stays off after the contact is back
+ok    contact lost for 0.3 ms: latch stays on
+ok    empty cell (0 V): processor supply 3.30 V from the cable, charger off until armed
+ok    cable off, cell 4.2 V: contacts 0.7 mV; processor supply never below 3.30 V
+ok    same with a dead charger chip (input shorted to the cell): contacts 49 mV, held by D2 and R4
+ok    plus and minus swapped: inside -34 mV, current 0.5 mA through R4
+ok    sweat film of 1 kOhm between live contacts: charging goes on, the film takes 5.0 mA. The band cannot see this. The head can:
+
+Charging head, probe 5 V through 47 kOhm, 60 ms:
+   cell full   film none :  439 mV =  4.5 kOhm -> 5 V on
+   cell full   film 100k :  422 mV =  4.3 kOhm -> 5 V on
+   cell full   film 20k  :  367 mV =  3.7 kOhm -> 5 V on
+   cell full   film 10k  :  315 mV =  3.2 kOhm -> stays off
+   cell full   film 3k   :  189 mV =  1.8 kOhm -> stays off
+   cell full   film 1k   :   87 mV =  0.8 kOhm -> stays off
+   cell 3.6 V  film none :  439 mV =  4.5 kOhm -> 5 V on
+   cell 3.6 V  film 100k :  422 mV =  4.3 kOhm -> 5 V on
+   cell 3.6 V  film 20k  :  367 mV =  3.7 kOhm -> 5 V on
+   cell 3.6 V  film 10k  :  315 mV =  3.2 kOhm -> stays off
+   cell 3.6 V  film 3k   :  189 mV =  1.8 kOhm -> stays off
+   cell 3.6 V  film 1k   :   87 mV =  0.8 kOhm -> stays off
+   cell empty  film none :  371 mV =  3.8 kOhm -> 5 V on
+   cell empty  film 100k :  360 mV =  3.6 kOhm -> 5 V on
+   cell empty  film 20k  :  322 mV =  3.2 kOhm -> stays off
+   cell empty  film 10k  :  284 mV =  2.8 kOhm -> stays off
+   cell empty  film 3k   :  181 mV =  1.8 kOhm -> stays off
+   cell empty  film 1k   :   86 mV =  0.8 kOhm -> stays off
+ok    a dry band is always accepted, a film of 10 kOhm or less never
+
+Check while charging: the head switches off for 0.5 ms every 2 s and looks again
+   film none : 10.3 kOhm -> goes on; latch in the band stays set, VP lowest 3.73 V
+ok    the check does not disturb a dry band
+   film 100k :  9.4 kOhm -> goes on; latch in the band stays set, VP lowest 3.73 V
+   film 30k  :  7.8 kOhm -> switches off; latch in the band stays set, VP lowest 3.73 V
+   film 20k  :  6.9 kOhm -> switches off; latch in the band stays set, VP lowest 3.73 V
+   film 10k  :  5.2 kOhm -> switches off; latch in the band stays set, VP lowest 3.73 V
+ok    a film of 30 kOhm or less stops the charging within 2 s
+trial circuit: pass
