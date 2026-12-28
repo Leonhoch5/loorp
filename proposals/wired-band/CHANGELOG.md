@@ -1,6 +1,6 @@
 # Versions of the band with magnetic charging
 
-## Prototype 3, 28 December 2026 (tag `prototype-3`)
+## Prototype 3, 28 December 2026 (branch `v0.2`, commit `9bef777`)
 - Second current limit for the cell: trips at 38 to 53 mA, without a processor. A broken charger could push 161 mA into a 60 mA cell before.
 - Charge current 25 to 33 mA instead of 44 to 58.
 - Base of the head reaches under the whole pod: no charging on the wrist.
