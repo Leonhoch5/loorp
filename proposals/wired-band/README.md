@@ -35,11 +35,11 @@ Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** a
 
 ![Skin side](images/band_top.png)
 
-- 38 x 22 mm, 4 layers, fully routed. KiCad's rule check: **0 errors, 0 open connections, board and schematic agree.** 103 warnings, nearly all parts that stand close together; each kind is explained in [order/REVIEW.md](order/REVIEW.md).
+- 38 x 22 mm, 4 layers, fully routed. KiCad's rule check: **0 errors, 0 open connections, board and schematic agree.** 105 warnings, nearly all parts that stand close together; every single one is listed in [order/WARNINGS.md](order/WARNINGS.md).
 - All parts sit on the skin side, except the memory chip, which moved next to the motor and is soldered by hand.
 - **Antenna:** no foreign copper in its field. Nearest magnet 5.5 mm, nearest contact 10.4 mm. The memory chip is now 1.8 mm away, and the motor touches the edge of the antenna area as it does today. **Must be measured and tuned again** (U).
 - **Cell:** no parts and no bare pads under it. 150 covered vias lie there, so one layer of polyimide tape is needed. Room for a cell up to 22.0 x 20.5 mm, height 4.7 mm.
-- **Assembly:** smallest gap between two parts 0.13 mm (bodies) and 0.14 mm (pads). JLCPCB fits everything except the memory chip, and the cheap assembly line can do that because all its parts are on one side.
+- **Assembly:** smallest gap between two parts 0.20 mm (bodies; JLCPCB recommends 0.3) and 0.14 mm (pads). JLCPCB fits everything except the memory chip, and the cheap assembly line can do that because all its parts are on one side.
 
 ## The contacts
 

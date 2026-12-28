@@ -34,3 +34,4 @@ PCB.update({'R17':(32.85,15.3,0),'U3':(35.6,16.97,0),'R22':(14.85,18.2,0),'C39':
 PCB.update({'R22':(15.08,18.14,0)})
 PCB.update({'D8':(20.58,7.15,90)})   # broken-bead diode, between comparator and light sensor
 PCB.update({'C15':(16.6,5.05,0),'TH3':(13.15,2.56,180),'U3':(35.6,16.9,0),'Q6':(35.5,20.06,0),'C12':(PCB['C12'][0],PCB['C12'][1]+.1,PCB['C12'][2])})   # bodies stood only 0.02 to 0.13 mm apart
+PCB.update({'C15':(16.52,5.1,0),'C12':(PCB['C12'][0],PCB['C12'][1]+.03,PCB['C12'][2]),'C23':(PCB['C23'][0],PCB['C23'][1]-.05,PCB['C23'][2]),'R8':(PCB['R8'][0]-.07,PCB['R8'][1],PCB['R8'][2]),'R5':(PCB['R5'][0],PCB['R5'][1]-.05,PCB['R5'][2]),'D3':(PCB['D3'][0],PCB['D3'][1]+.05,PCB['D3'][2])})   # JLCPCB recommends 0.3 mm between bodies

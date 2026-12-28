@@ -16,12 +16,12 @@ CELL (board area x 15.0 to 37.0, y 0.8 to 21.2; free height 4.7 mm)
    plated holes with pins that could poke into the cell: none
 
 MOTOR
-   pads under the motor (only test pads, used before it is glued): ['TP10', 'TP5', 'TP7', 'TP2', 'TP1', 'TP8', 'TP3', 'TP4', 'TP9']
+   pads under the motor (only test pads, used before it is glued): ['TP4', 'TP9', 'TP10', 'TP3', 'TP2', 'TP1', 'TP8', 'TP5', 'TP7']
 
 ASSEMBLY
-   smallest pad gaps between two parts (mm): [(0.14, 'D7', 'C30'), (0.16, 'R7', 'C20'), (0.17, 'C23', 'U5'), (0.17, 'R10', 'C30'), (0.17, 'R13', 'C26'), (0.17, 'R13', 'C26'), (0.17, 'R20', 'C26'), (0.17, 'R20', 'C26')]
-   pairs closer than 0.20 mm: 11
-   pad nearest to the board edge: C23 0.34 mm
+   smallest pad gaps between two parts (mm): [(0.14, 'C30', 'D7'), (0.16, 'C12', 'C15'), (0.16, 'C12', 'C15'), (0.16, 'C20', 'R7'), (0.16, 'R5', 'R6'), (0.16, 'R5', 'R6'), (0.17, 'C23', 'U5'), (0.17, 'C26', 'R20')]
+   pairs closer than 0.20 mm: 13
+   pad nearest to the board edge: C23 0.29 mm
 
 CURRENT PATHS (58 mA charging, 120 mA short peaks from the cell)
    VIN: 6 mm of track, narrowest 0.15 mm

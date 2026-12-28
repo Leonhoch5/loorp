@@ -1,0 +1,2 @@
+wired_band: 37 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D1). Without a stored shape: 69 plain R, C, fuse, thermistor (no direction); NOT PROVEN: ['LED5']
+charging_head: 6 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D1). Without a stored shape: 14 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []

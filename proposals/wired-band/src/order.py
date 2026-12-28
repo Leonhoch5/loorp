@@ -1,11 +1,24 @@
 """order files for the two trial boards. Writes only in ../order. Run with KiCad's python, K set by hardware/env.sh. The production files in hardware/ are not read or changed."""
-import csv,glob,math,os,subprocess,zipfile,collections
+import csv,glob,json,math,os,subprocess,zipfile,collections
 import pcbnew as pn
 os.chdir(os.path.dirname(os.path.abspath(__file__))); K=os.environ['K']; O='../order'; T='/tmp/loorp/order'
-# turn between KiCad's zero and JLCPCB's zero, per part number. R = somebody reported it for this very part or family, G = guess. All must be compared with the preview
-TURN={'C15127':(180,'R'),'C7420339':(180,'G'),'C5446':(180,'G'),'C202311':(180,'G'),'C22392482':(180,'G'),'C7420322':(180,'G'),
-      'C7377':(-90,'R'),'C2052951':(-90,'R'),'C77540':(-90,'R'),'C11360':(-90,'G'),'C2919014':(-90,'G'),'C2866191':(-90,'G'),'C2877557':(0,'G'),
-      'C2965582':(0,'G'),'C67891':(0,'G'),'C7502716':(0,'G'),'C283540':(0,'G')}
+# JLCPCB places its own library shape. Its zero angle and centre differ from KiCad's, part number by part number. jlc_footprints.json holds the pads of that
+# shape for each part number, with the source. solve() turns and shifts the shape until its pads lie on ours. Nothing is guessed here.
+LIB=json.load(open('jlc_footprints.json')); IDS={v['id']:k for k,v in LIB.items()}
+SAME={'R_0402_1005Metric':'fafd024f554e426eb74cf4a204aa88b0','C_0402_1005Metric':'0821ed6ea50c44f4909e4be7610e4198'}      # library ID that all plain 0402 parts share (checked for every one of ours)
+NOPROOF={'C965886':'LED5: no copy of the library shape found. Angle as for the other 0603 LEDs. CHECK','C516070':'fuse, works both ways round','C59461':'capacitor without polarity','C25271':'resistor'}
+def solve(p,l):
+    """returns turn, shift, largest pad error, error of the next best angle"""
+    if l not in LIB: return 0,0.,0.,None,None
+    L=LIB[l]; c=p.GetPosition(); r0=p.GetOrientationDegrees(); B=[(q.GetNumber(),(q.GetPosition().x-c.x)/1e6,(q.GetPosition().y-c.y)/1e6) for q in p.Pads() if q.GetNumber()]
+    P=[(L['map'].get(n,n),x,y) for n,x,y in L['pads']]; P=[q for q in P if any(b[0]==q[0] for b in B)]; o=[]
+    for a in (0,90,180,270):
+        w=math.radians(-(r0+a)); G=[(n,x*math.cos(w)-y*math.sin(w),x*math.sin(w)+y*math.cos(w)) for n,x,y in P]; use=[g for g in G if g[0]=='SH'] or G      # plated holes decide when there are any
+        near=lambda g,dx,dy: min(((b[1]-g[1]-dx,b[2]-g[2]-dy) for b in B if b[0]==g[0]),key=lambda v:math.hypot(*v))
+        dx=dy=0.
+        for _ in range(4): e=[near(g,dx,dy) for g in use]; dx+=sum(v[0] for v in e)/len(e); dy+=sum(v[1] for v in e)/len(e)
+        o.append((max(math.hypot(*near(g,dx,dy)) for g in G),a,dx,dy))
+    o.sort(); return o[0][1],o[0][2],o[0][3],o[0][0],o[1][0]
 DOT={'D1','D2'}   # bidirectional or not, the bar is drawn at pad 1
 def svg(b,refs,f,W,H):
     s=40; o=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W*s} {H*s+60}" font-family="DejaVu Sans" font-weight="bold"><rect width="100%" height="100%" fill="#fff"/><g transform="translate(0,0)"><rect x="2" y="2" width="{W*s-4}" height="{H*s-4}" rx="{3*s if W>30 else 1.5*s}" fill="#e9f2ec" stroke="#456" stroke-width="3"/>']
@@ -63,10 +76,14 @@ def go(n,pcb,bom,layers,W,H,note):
         l,m=r['LCSC'],r['MPN']; e=parts.setdefault(l,[r['Value'],[],r['Footprint'],m])
         for x in r['Reference'].split(): e[1].append(x); L[x]=l
     with open(f'{D}/loorp_{n}_BOM.csv','w',newline='') as f: csv.writer(f).writerows([['Comment','Designator','Footprint','JLCPCB Part #','MPN']]+[[v,','.join(sorted(r)),fp,l,m] for l,(v,r,fp,m) in parts.items()])
-    rows=[[x,f"{float(pos[x]['PosX']):.3f}mm",f"{float(pos[x]['PosY']):.3f}mm",'Top',f"{(float(pos[x]['Rot'])+TURN.get(L[x],(0,))[0])%360:g}"] for x in sorted(L)]
+    b=pn.LoadBoard(pcb); rows=[]; A=[]
+    for x in sorted(L):
+        l=L[x]; q=b.FindFootprintByReference(x); t,dx,dy,e,e2=solve(q,l); dx,dy=(dx,dy) if math.hypot(dx,dy)>.1 else (0.,0.); px,py=float(pos[x]['PosX'])+dx,float(pos[x]['PosY'])-dy
+        rows.append([x,f'{px:.3f}mm',f'{py:.3f}mm','Top',f"{(float(pos[x]['Rot'])+t)%360:g}"]); A.append((x,l,parts[l][0],parts[l][3],parts[l][2],float(pos[x]['Rot']),t,dx,dy,e,e2,(float(pos[x]['Rot'])+t)%360))
+    json.dump(A,open(f'{T}/{n}_angles.json','w'))
     with open(f'{D}/loorp_{n}_CPL.csv','w',newline='') as f: csv.writer(f).writerows([['Designator','Mid X','Mid Y','Layer','Rotation']]+rows)
-    b=pn.LoadBoard(pcb); on={p.GetReference() for p in b.GetFootprints() if not p.IsFlipped() and not p.IsExcludedFromBOM()}
-    hot={x for x in L if L[x] in TURN or x[0]=='D' or x.startswith('LED')}; svg(b,hot,f'{D}/check_directions.png',W,H)
+    on={p.GetReference() for p in b.GetFootprints() if not p.IsFlipped() and not p.IsExcludedFromBOM()}
+    hot={x for x in L if x[0] in 'UQDYJP' or x.startswith('LED')}; svg(b,hot,f'{D}/check_directions.png',W,H)
     V={x:v for l,(v,r,fp,m) in parts.items() for x in r}; key=lambda x:(x.rstrip('0123456789'),int(x[len(x.rstrip('0123456789')):]))
     drawing(b,n,W,H,[[x,V[x],L[x],f"{float(pos[x]['PosX'])-100:.2f}",f"{-float(pos[x]['PosY'])-100:.2f}",f"{float(pos[x]['Rot']):g}"] for x in sorted(L,key=key)],f'{D}/loorp_{n}_assembly.pdf',note)
     print(n,'layers in zip',len(fs),'| parts',len(rows),'kinds',len(parts),'| on the board but not in the list:',sorted(on-set(L)))

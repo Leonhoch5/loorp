@@ -46,7 +46,7 @@ add('J5',T,'MOTOR +',TW,'',{'1':'VBAT'},(262,180),bom=False,side='B'); add('J6',
 for i,(n,x) in enumerate((('VP',214),('TRIP_N',226),('ARMED',238))): add(f'TP{8+i}',T,n,TP,'',{'1':n},(x,42),bom=False,side='B')
 P=[q for q in P if q]
 for q in P: q['pcb']=PCB[q['ref']]
-SILK=[('loorp trial',27.0,10.6,2.0,'B'),('BENCH TEST ONLY, NOT FOR WEARING',27.0,13.6,.8,'B'),('K',22.39,15.27,.7,'F'),('K',30.75,15.27,.7,'F')]
+SILK=[('loorp trial',27.0,10.6,2.0,'B'),('BENCH TEST ONLY',27.0,13.4,1.0,'B'),('NOT FOR WEARING',27.0,15.0,1.0,'B'),('K',22.39,15.27,.7,'F'),('K',30.75,15.27,.7,'F')]
 def sheet():
     s=Sheet('loorp_wired_band','loorp band with magnetic contacts: complete trial schematic','A2','trial 1',('TRIAL for bench tests. Not built, not measured. Not a production file','Not safe for wearing or unattended charging until the tests in README.md have passed'))
     s.box(10,14,205,88,'1  CONTACTS, FUSE, SURGE, SUPPLY'); s.box(205,14,292,88,'2  3.3 V AND CELL SENSE'); s.box(10,88,206,286,'3  PROCESSOR AND RADIO (as today)'); s.box(206,88,284,286,'4  MEMORY, MOTION, MOTOR, SIDE LIGHTS (as today)'); s.box(284,60,412,284,'5  PULSE LIGHT, SKIN TEMPERATURE (as today)')
