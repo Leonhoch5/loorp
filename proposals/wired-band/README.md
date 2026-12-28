@@ -1,6 +1,6 @@
 # loorp with magnetic charging contacts: trial design
 
-**Trial only, 28 December 2026.** Nothing is built, nothing is measured, nothing is ordered. No production file is changed and no manufacturing files exist.
+**Trial only, 28 December 2026.** Nothing is built, nothing is measured, nothing is ordered. No production file is changed. Order files for bench prototypes without a battery: [order](order/README.md).
 **This design is not shown to be safe for wearing.** The tests in [SAFETY.md](SAFETY.md) come first.
 
 Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** assumed, **U** untested.
@@ -65,7 +65,7 @@ Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** a
 - **Firmware:** the locks, the comparison of the two cell sensors and the program of the head are rules on paper. Until they exist the band does not charge at all (it is off by default).
 - **Cell:** no cell is chosen. See [CELLS.md](CELLS.md).
 - Price and delivery of rhodium-ruthenium contacts.
-- The comparator while its supply rises, and the exact size of its package on the board, must be checked against the maker's drawing before an order. The same for U8.
+- The comparator while its supply rises. The packages of U8 and U9 were compared with TI's drawings on 28 December 2026 and fit.
 
 Rebuild: `src/rebuild.sh` (board), `src/go_head.sh` (head), `case/wired_case.py`, `case/drawings.py`, `thermal.py`, `cost.py`, `sim.py`.
 
