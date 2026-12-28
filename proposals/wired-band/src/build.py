@@ -13,6 +13,7 @@ def ex(b,zone,V):
     for n in ('7','10','11','12'):
         x,y=P['U8',n]; track(b,'GND',[(x,y),(cx+(.35 if x>cx+1 else -.35 if x<cx-1 else 0),cy+max(-.55,min(.55,y-cy)))],.2)
     via(b,'GND',cx,cy-.4); via(b,'GND',cx,cy+.4)
+    track(b,'GND',[(15.4,15.08),(15.4,14.7)],.25)       # the ground of C11 and C14 hung on a neck of 0.05 mm
 _ex2=ex
 def ex(b,zone,V):
     """neighbouring ground pads are joined, so that they share one way down"""
@@ -25,6 +26,13 @@ def ex(b,zone,V):
             if any(z.GetNetname()!='GND' and z.GetEffectiveShape(pn.F_Cu).Collide(sh,mm(.14)) for z in allp): continue
             track(b,'GND',[(p.GetPosition().x/1e6-100,p.GetPosition().y/1e6-100),(q.GetPosition().x/1e6-100,q.GetPosition().y/1e6-100)],.25); n+=1
     print('ground pads joined:',n)
+_ex3=ex
+def ex(b,zone,V):
+    """clear marks for the assembly: a dot beside pin 1 of U8 and U6 (their own marks are partly cut off by neighbours), K = cathode of the light sensors"""
+    _ex3(b,zone,V)
+    for x,y in((26.44,2.44),(25.62,16.11)):
+        q=pn.PCB_SHAPE(b); q.SetShape(pn.SHAPE_T_CIRCLE); q.SetCenter(V2(x,y)); q.SetEnd(V2(x+.11,y)); q.SetFilled(True); q.SetWidth(mm(.1)); q.SetLayer(pn.F_SilkS); b.Add(q)
+V2=lambda x,y: pn.VECTOR2I(mm(100+x),mm(100+y))
 OUT='../board/loorp_wired_band.kicad_pcb'
 _w=proj.write; proj.write=lambda d,n: _w(d,n,power=('VBAT','VIN','VF','VP','VSYS','VCHG','MOT_N','LG','LED_COM'))
 build('wband',OUT,38,22,3.5,.8,4,[(0,0),(5.85,0),(5.85,22),(0,22)],extra=ex)

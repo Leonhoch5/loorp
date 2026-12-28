@@ -1,6 +1,9 @@
 ok    cable on, nobody arms: charger input 9 mV
 ok    armed: charger input 4.64 V at 50 mA (cable 5.0 V, 0.4 ohm; the charger slows down below 4.3 to 4.46 V)
 ok    too hot for 0.1 s: latch cleared after 7 us, 0.4 s later still off (0 mV on the latch)
+ok    cell bead breaks off while charging: latch cleared after 0.3 ms without the processor, trip line 0.31 V
+ok    cell bead missing from the start: the processor cannot switch the charger on
+ok    with the bead circuit, contact lost for 20 ms: latch cleared, stays off
 ok    contact lost for 20 ms: latch cleared, stays off after the contact is back
 ok    contact lost for 0.3 ms: latch stays on
 ok    empty cell (0 V): processor supply 3.30 V from the cable, charger off until armed

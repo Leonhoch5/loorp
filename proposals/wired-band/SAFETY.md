@@ -50,7 +50,7 @@ Weak point: the memory of the fault is in the processor. A wrong program could a
 | Cell thermistor open | "too cold", stops (R27; without R27 it would charge **without** a check) | processor sees it at TS_SNS, locks |
 | Cell thermistor shorted | stops | same |
 | Bead TH2 shorted | goes on, guarded by its own sensor | latch trips |
-| Bead TH2 open | same | processor sees it, does not arm; hardware does not notice |
+| Bead TH2 open or torn off | same | **latch trips** (second half of U8 with D8, S), the processor cannot arm |
 | Bead TH2 fallen off | same | more than 5 °C difference: locks. In equally warm air: not seen, but the thermistor in the cell still works |
 | Thermistor inside the cell wrong **and** bead off | - | **not found.** Two faults |
 
@@ -79,6 +79,7 @@ Weak point: the memory of the fault is in the processor. A wrong program could a
 | 8 | D1 shorted | short at the contacts | head switches off, F1 trips | none |
 | 9 | R4 open | contacts float when bare | leakage of D2 only; head sees no band | low |
 | 10 | R27 open | not noticed until the thermistor breaks too | bead TH2, latch | low, **hidden** |
+| 10a | D8 open or U8's second half dead | an open bead is no longer noticed by hardware | processor compares both sensors, BQ21040 | low, hidden |
 | 11 | U9 dead, output open | no cell and no skin trip | BQ21040, U7, processor | medium, **hidden**: test once a month by firmware is not possible, test at build |
 | 12 | U7 dead | no board trip | U9, BQ21040 | low, hidden |
 | 13 | R31 open | latch can never be set | - | none, does not charge |
@@ -93,6 +94,10 @@ Weak point: the memory of the fault is in the processor. A wrong program could a
 | 22 | Head on the band while it is worn | heat on the skin | skin trip 40 to 43 °C | medium: 43 °C for hours is too long |
 
 **Worst that is left:** lines 1 to 3 with 11 (heat cut-off dead and not noticed), 16 with 4, 17, and 19.
+
+**Time limit:** the charger stops after 10 h, and after 30 min with a very empty cell. The head's test every 2 s may restart the 30 min when the cell is below about 3.1 V (A). Both programs need their own limit of 5 h.
+**Current between 0.1 and 0.5 A** is stopped by the head's program only.
+**Cell wires swapped:** no protection. Check twice.
 
 ## 7. Tests before it is worn
 
@@ -111,7 +116,7 @@ Every test on at least three devices. Pass values are proposals.
 8. 20 full charges at 5, 25 and 35 °C with thermocouples on cell, U2, D2, F1, contacts, skin plate: cell below 45 °C, no unexpected stop.
 9. The same under a blanket: a trip or below 45 °C.
 10. Empty cells at 0, 2.0, 2.5 and 3.0 V.
-11. Bead pulled off, thermistor wire cut and shorted while charging.
+11. Bead pulled off and cut, thermistor wire cut and shorted while charging: off within 10 ms, also with the processor held in reset. Cold cell at 5, 10 and 15 °C: does U8 refuse by mistake (worst case below 16 °C, C)?
 12. Fault 19 with a resistor of 25 Ω: surface below 60 °C, no harm to the cell.
 
 **C. Contacts and head**

@@ -1,5 +1,5 @@
 BOARD 38.0 x 22.0 mm, 4 layers, 0.8 mm thick
-107 parts to fit; on the cell side by hand: ['U4']
+108 parts to fit; on the cell side by hand: ['U4']
 
 ANTENNA
    antenna copper reaches x = 6.40 mm; keep-out for ground up to x = 5.85 mm
@@ -12,28 +12,28 @@ ANTENNA
 
 CELL (board area x 15.0 to 37.0, y 0.8 to 21.2; free height 4.7 mm)
    parts or bare pads of the cell side under the cell: none
-   vias under the cell (must be covered with solder mask, plus one layer of polyimide tape): 150
+   vias under the cell (must be covered with solder mask, plus one layer of polyimide tape): 157
    plated holes with pins that could poke into the cell: none
 
 MOTOR
-   pads under the motor (only test pads, used before it is glued): ['TP2', 'TP5', 'TP4', 'TP8', 'TP1', 'TP10', 'TP7', 'TP9', 'TP3']
+   pads under the motor (only test pads, used before it is glued): ['TP10', 'TP5', 'TP7', 'TP2', 'TP1', 'TP8', 'TP3', 'TP4', 'TP9']
 
 ASSEMBLY
-   smallest pad gaps between two parts (mm): [(0.14, 'C30', 'D7'), (0.16, 'R7', 'C20'), (0.17, 'C23', 'U5'), (0.17, 'C26', 'R13'), (0.17, 'C26', 'R13'), (0.17, 'C26', 'R20'), (0.17, 'C26', 'R20'), (0.17, 'C30', 'R10')]
+   smallest pad gaps between two parts (mm): [(0.14, 'D7', 'C30'), (0.16, 'R7', 'C20'), (0.17, 'C23', 'U5'), (0.17, 'R10', 'C30'), (0.17, 'R13', 'C26'), (0.17, 'R13', 'C26'), (0.17, 'R20', 'C26'), (0.17, 'R20', 'C26')]
    pairs closer than 0.20 mm: 11
    pad nearest to the board edge: C23 0.34 mm
 
 CURRENT PATHS (58 mA charging, 120 mA short peaks from the cell)
-   VIN: 5 mm of track, narrowest 0.15 mm
+   VIN: 6 mm of track, narrowest 0.15 mm
    VF: 3 mm of track, narrowest 0.40 mm
    VP: 63 mm of track, narrowest 0.15 mm
-   VCHG: 2 mm of track, narrowest 0.30 mm
-   VBAT: 59 mm of track, narrowest 0.15 mm
+   VCHG: 2 mm of track, narrowest 0.40 mm
+   VBAT: 56 mm of track, narrowest 0.15 mm
    VSYS: 26 mm of track, narrowest 0.15 mm
    0.15 mm wide, 35 um thick copper: about 3.3 mOhm per mm; 58 mA over 30 mm drops 6 mV
 
 HEAT SENSORS
    U7 (board, 50 C) to charger U2 3.3 mm, to diode D2 9.6 mm, to switch Q7 5.9 mm
-   TH3 (skin side) to D7 (skin sensor of the processor) 1.6 mm, to U2 19.3 mm
+   TH3 (skin side) to D7 (skin sensor of the processor) 1.7 mm, to U2 19.4 mm
 
-Tracks 2071, vias 230
+Tracks 2079, vias 243

@@ -1,7 +1,9 @@
 # Order files for the two trial boards
 
 **Bench prototypes, made to be tested without a battery.** Nothing is built or measured. Not for wearing, not for charging a cell: the charging program does not exist yet, and the tests in [SAFETY.md](../SAFETY.md) come first.
-The production files in `hardware/` are not touched. Made by `src/order.py`.
+The production files in `hardware/` are not touched. Made by `src/order.py`. Read [REVIEW.md](REVIEW.md) first: checks, open points, verdict.
+
+In each folder: `..._gerbers.zip` (Gerber and drill), `..._BOM.csv`, `..._CPL.csv`, `..._assembly.pdf` (assembly drawing with part list), `check_directions.png`.
 
 ## Settings at JLCPCB (two separate boards)
 
@@ -25,23 +27,11 @@ U4 (memory chip, back side) is left out on purpose. It is soldered by hand.
 
 JLCPCB counts angles differently from KiCad, and the difference belongs to the single part number. The angles for the AO3401A (band Q6, Q7, head Q1), the 8-pin SOIC chips and the band's U1 follow what other people report. **All others are guesses.** Compare every part with `check_directions.png` in the preview: the red dot is pin 1, or the cathode. The most important ones: **U1, U2, U5, U7, U8, U9, PD1, PD2, J1, U6**. Turn what is wrong.
 
-## Checked for this order
-
-| What | Result |
-|---|---|
-| Rule check, both boards | 0 errors, 0 open connections, board and schematic agree |
-| U8 SN74HCS74BQA | pin list agrees with TI's data sheet; pads (0.25 x 0.83, pitch 0.5) cover TI's (0.25 x 0.6) |
-| U9 LM393B, DDF case | pin list agrees; pads (0.5 x 1.33, pitch 0.65) cover TI's (0.45 x 1.05) |
-| Lists against each other | same 106 and 20 parts in both lists, none twice |
-| Light sensor | **changed in this order only: BPW34S-Z (C67891) instead of PD70-01C (C131196).** The drawing of the PD70-01C could not be read, so its direction stays unknown. The footprint was drawn for the BPW34S; its data sheet says the case mark is the cathode. About $3 more |
-| Stock | 27 December: lowest BPW34S-Z 1355, MMA8452Q 2326, BQ21040 2627 |
-
-**Not checked:** JLCPCB's preview, today's stock, delivery to an address in China, antenna tuning, everything electrical.
-
 ## Tests without a battery
 
 1. No power: look for shorts. BAT+ to BAT-, 3V3 to G: above 1 kOhm.
-2. Bench supply at **3.8 V, limit 50 mA**, on BAT+ and BAT-. Watch the polarity: there is no protection against swapped wires.
+2. Bench supply at **3.8 V, limit 50 mA**, on BAT+ and BAT-, for the first power-up; 100 mA later, because the lights take up to 48 mA. Watch the polarity: there is no protection against swapped wires.
 3. Measure 3V3. Then connect the programmer.
 4. **Never connect the charging head while the bench supply is on BAT+ and BAT-.** The charger would push into the supply.
-5. The band firmware in this repository was written for the other board. Sensors, lights and radio use the same pins; pins 21, 37, 39, 41 and 42 have new jobs. It has not been tried on this board. Charging stays off without the new program (ARM is held low by R24).
+5. **The charger cannot be switched on without a bead on the cell pads**, on purpose. To test the charging part later: 10 kOhm between J7 and J8, 10 kOhm from J9 to ground, and an electronic load or a resistor instead of a cell.
+6. The band firmware in this repository was written for the other board. Sensors, lights and radio use the same pins; pins 21, 37, 39, 41 and 42 have new jobs. It has not been tried on this board. Charging stays off without the new program (ARM is held low by R24).

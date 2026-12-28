@@ -10,6 +10,7 @@ from place import PCB
 P=copy.deepcopy(B0.P); GONE={'J1','J2','C1','C2','D1','D2','D3','D4','D5','C3','R1','R2','U2','R3','R4','C4','R21','C31','J7','J8','TP6','U3','C5','J5','J6','J3','J4'}
 P=[q for q in P if q['ref'] not in GONE]; X={q['ref']:q for q in P}
 X['U1']['nets'].update({'39':'TRIP_N','21':'ARM','37':'CHG_N','41':'VIN_SNS','42':'TS_SNS','43':'NTC'})
+for q in ('PD1','PD2'): X[q].update(lcsc='C67891',val='BPW34S-Z',mpn='BPW34S-Z')      # the part this footprint was drawn for; the drawing of the PD70-01C could not be read
 X['U4']['side']='B'                       # memory chip, soldered by hand as today, now on the cell side beside the motor
 RV={**RV,'5.6k':'C25908','510R':'C25123','15k':'C25756'}
 def add(ref,sym,val,fp,lcsc,nets,sch,**k): P.append(dict(ref=ref,sym=sym,val=val,fp=fp,lcsc=lcsc,nets=nets,sch=sch,**k))
@@ -38,22 +39,23 @@ r('R32','47k','VP','T_SKIN',482,216); add('TH3','Device:Thermistor_NTC','10k B33
 r('R33','47k','VP','REF_C',514,206); r('R34','1k','REF_C','REF_S',514,240); r('R35','5.6k','REF_S',G,514,274)
 add('U9','Comparator:LM393','LM393B','Package_TO_SOT_SMD:TSOT-23-8','C2866191',{'3':'T_CELL','2':'REF_C','1':'TRIP_N','5':'T_SKIN','6':'REF_S','7':'TRIP_N','8':'VP','4':G},[(550,208),(550,236),(544,270)],mpn='LM393BIDDFR'); c('C36','100n','VP',G,566,270)
 # ---- 4 latch
-add('U8','loorp:SN74HCS74BQA','SN74HCS74','Package_DFN_QFN:DHWQFN-14-1EP_2.5x3mm_P0.5mm_EP1x1.5mm','C2919014',{'3':'ARM','2':V,'4':V,'1':'TRIP_N','14':V,'5':'ARMED','6':None,'7':G,'11':G,'12':G,'10':G,'13':V,'9':None,'8':None,'15':G},(498,322),mpn='SN74HCS74BQAR')
+add('U8','loorp:SN74HCS74BQA','SN74HCS74','Package_DFN_QFN:DHWQFN-14-1EP_2.5x3mm_P0.5mm_EP1x1.5mm','C2919014',{'3':'ARM','2':V,'4':V,'1':'TRIP_N','14':V,'5':'ARMED','6':None,'7':G,'11':G,'12':G,'10':G,'13':'T_CELL','9':None,'8':'BEAD_OK','15':G},(498,322),mpn='SN74HCS74BQAR')
+add('D8',SK,'BAS70WS',sD,'C7502716',{'1':'BEAD_OK','2':'TRIP_N'},(548,306,0),mpn='BAS70WS')      # a broken bead pulls the trip line down
 r('R31','100k','VT','TRIP_N',434,306); c('C34','10n','TRIP_N',G,434,340); r('R24','100k','ARM',G,452,340); r('R23','100k','ARMED',G,534,340); c('C35','100n',V,G,552,340)
 add('J5',T,'MOTOR +',TW,'',{'1':'VBAT'},(262,180),bom=False,side='B'); add('J6',T,'MOTOR -',TW,'',{'1':'MOT_N'},(274,180),bom=False,side='B')
 for i,(n,x) in enumerate((('VP',214),('TRIP_N',226),('ARMED',238))): add(f'TP{8+i}',T,n,TP,'',{'1':n},(x,42),bom=False,side='B')
 P=[q for q in P if q]
 for q in P: q['pcb']=PCB[q['ref']]
-SILK=[('loorp trial',27.0,10.6,2.0,'B'),('CONTACTS, NOT FOR ORDER',27.0,13.6,.9,'B')]
+SILK=[('loorp trial',27.0,10.6,2.0,'B'),('BENCH TEST ONLY, NOT FOR WEARING',27.0,13.6,.8,'B'),('K',22.39,15.27,.7,'F'),('K',30.75,15.27,.7,'F')]
 def sheet():
-    s=Sheet('loorp_wired_band','loorp band with magnetic contacts: complete trial schematic','A2','trial 1',('TRIAL. Not built, not measured. Not a production file, no order files exist','Not safe for wearing or unattended charging until the tests in README.md have passed'))
+    s=Sheet('loorp_wired_band','loorp band with magnetic contacts: complete trial schematic','A2','trial 1',('TRIAL for bench tests. Not built, not measured. Not a production file','Not safe for wearing or unattended charging until the tests in README.md have passed'))
     s.box(10,14,205,88,'1  CONTACTS, FUSE, SURGE, SUPPLY'); s.box(205,14,292,88,'2  3.3 V AND CELL SENSE'); s.box(10,88,206,286,'3  PROCESSOR AND RADIO (as today)'); s.box(206,88,284,286,'4  MEMORY, MOTION, MOTOR, SIDE LIGHTS (as today)'); s.box(284,60,412,284,'5  PULSE LIGHT, SKIN TEMPERATURE (as today)')
     s.box(418,14,584,110,'6  SWITCH, CHARGER, CELL'); s.box(418,110,584,284,'7  HARDWARE TRIPS: BOARD 50 C, CELL 36 C, SKIN SIDE 42 C'); s.box(418,284,584,366,'8  LATCH: OFF UNLESS THE PROCESSOR ARMS IT')
     s.text(12,82,'R4 holds the contacts at 0 V. D2 blocks a wrong polarity and everything that could come back from the cell.',1.6)
     s.text(420,107,'R27 keeps an open thermistor from looking like "no cell" (then U2 would charge without a temperature check).',1.6)
     s.text(420,282,'U7 sits beside U2. TH3 sits on the heat bridge to the skin plate. The bead at J7 is glued to the cell, away from the built-in one.',1.6)
-    s.text(420,360,'R31 hangs on the cable supply: every loss of contact clears the latch. Any trip clears it. Only ARM from the processor sets it.',1.6)
-    s.text(12,300,'PROCESSOR RULES (firmware not written): keep every heat fault in flash, arm again only after a confirmation in the app and below 32 C.\\nBefore arming: both cell sensors within 5 C, none open or shorted, TS_SNS = 0 (Q7 not shorted), contacts steady for 2 s.\\nWhile charging: contact voltage may drop by 0.4 V at most between no load and full load, else stop and ask to clean the contacts.',2.2)
+    s.text(420,360,'R31 hangs on the cable supply: every loss of contact clears the latch. Any trip clears it. Only ARM from the processor sets it.\\nSecond half of U8: a bead that is open or torn off lifts T_CELL above 2.4 V, its output (pin 8) goes low and D8 pulls TRIP_N down: off, without the processor.',1.6)
+    s.text(12,300,'PROCESSOR RULES (firmware not written): keep every heat fault in flash, arm again only after a confirmation in the app and below 32 C.\\nBefore arming: both cell sensors within 5 C, none open or shorted, TS_SNS = 0 (Q7 not shorted), contacts steady for 2 s. Never charge longer than 5 h in one go.\\nWhile charging: contact voltage may drop by 0.4 V at most between no load and full load, else stop and ask to clean the contacts.',2.2)
     for i,n in enumerate((G,'AFE_PWR','VIN','VP','VSYS','VCHG','VT','VF')): s.flag(214+i*13,330,n)
     for q in P: s.part(q)
     return s

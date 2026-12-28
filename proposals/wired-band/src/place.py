@@ -32,3 +32,5 @@ PCB.update({'R22':(14.95,18.3,0),'Q6':(35.5,20.0,0)})
 PCB.update({'U9':(22.98,4.35,0),'TP5':(13.6,16.7),'TP7':(9.0,11.2)})   # no bare test pad under the cell
 PCB.update({'R17':(32.85,15.3,0),'U3':(35.6,16.97,0),'R22':(14.85,18.2,0),'C39':(18.45,14.62,90)})
 PCB.update({'R22':(15.08,18.14,0)})
+PCB.update({'D8':(20.58,7.15,90)})   # broken-bead diode, between comparator and light sensor
+PCB.update({'C15':(16.6,5.05,0),'TH3':(13.15,2.56,180),'U3':(35.6,16.9,0),'Q6':(35.5,20.06,0),'C12':(PCB['C12'][0],PCB['C12'][1]+.1,PCB['C12'][2])})   # bodies stood only 0.02 to 0.13 mm apart

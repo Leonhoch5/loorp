@@ -16,6 +16,7 @@ Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** a
 | Heat, efficiency, trip points, charges per year | [thermal.txt](thermal.txt) |
 | Safety, failures, tests | [SAFETY.md](SAFETY.md) |
 | Cells | [CELLS.md](CELLS.md) |
+| **Order files, review, verdict** | [order/REVIEW.md](order/REVIEW.md), [order/README.md](order/README.md) |
 
 ## What came out
 
@@ -27,18 +28,18 @@ Marks: **D** data sheet or shop page, **C** calculated, **S** simulated, **A** a
 | Heat in the band | 65 mW on average, 140 mW in the hottest moment (C) |
 | Charging time | 2.0 to 2.6 h (C). With a weak 4.75 V charger or old fuses 4 to 6 h |
 | Charges per year | **46** with the careful 8 days per charge. The 21 belong to 17 days |
-| Material per device, two built | **$69 with everything fitted by JLCPCB. The $50 target is missed by $19** |
-| Two devices, delivered in Germany | about $235, between $200 and $270 (A) |
+| Material per device, two built | **$70 with everything fitted by JLCPCB. The $50 target is missed by $20** |
+| Two devices, delivered in Germany | about $239, between $203 and $275 (A) |
 
 ## The board
 
 ![Skin side](images/band_top.png)
 
-- 38 x 22 mm, 4 layers, fully routed. KiCad's rule check: **0 errors, 0 open connections, board and schematic agree.** 99 warnings, nearly all parts that stand close together. Today's board has 93 of the same kind.
+- 38 x 22 mm, 4 layers, fully routed. KiCad's rule check: **0 errors, 0 open connections, board and schematic agree.** 103 warnings, nearly all parts that stand close together; each kind is explained in [order/REVIEW.md](order/REVIEW.md).
 - All parts sit on the skin side, except the memory chip, which moved next to the motor and is soldered by hand.
 - **Antenna:** no foreign copper in its field. Nearest magnet 5.5 mm, nearest contact 10.4 mm. The memory chip is now 1.8 mm away, and the motor touches the edge of the antenna area as it does today. **Must be measured and tuned again** (U).
 - **Cell:** no parts and no bare pads under it. 150 covered vias lie there, so one layer of polyimide tape is needed. Room for a cell up to 22.0 x 20.5 mm, height 4.7 mm.
-- **Assembly:** smallest gap between two parts 0.14 mm; 11 pairs are closer than 0.20 mm. JLCPCB fits everything except the memory chip, and the cheap assembly line can do that because all its parts are on one side.
+- **Assembly:** smallest gap between two parts 0.13 mm (bodies) and 0.14 mm (pads). JLCPCB fits everything except the memory chip, and the cheap assembly line can do that because all its parts are on one side.
 
 ## The contacts
 

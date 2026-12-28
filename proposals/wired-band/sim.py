@@ -63,6 +63,20 @@ ARM='pwl(0 0 .2 0 .20001 3.3 .201 3.3 .20101 0)'
 r=run(net(),'0.6',O); say(rng(r,'vchg',0,.6)[1]<.05,f'cable on, nobody arms: charger input {rng(r,"vchg",0,.6)[1]*1e3:.0f} mV')
 r=run(net(arm=ARM),'0.6',O); say(at(r,'vchg',.5)>4.45,f'armed: charger input {at(r,"vchg",.5):.2f} V at 50 mA (cable 5.0 V, 0.4 ohm; the charger slows down below 4.3 to 4.46 V)')
 r=run(net(arm=ARM,trip='pwl(0 0 .3 0 .30001 1 .4 1 .40001 0)'),'0.8',O); t=next(x[0] for x in r if x[0]>.3 and x[ix['armed']]<.5)-.3; say(rng(r,'vchg',.45,.8)[1]<.3 and t<.001,f'too hot for 0.1 s: latch cleared after {t*1e6:.0f} us, 0.4 s later still off ({at(r,"armed",.8)*1e3:.0f} mV on the latch)')
+def bead(c): return f"""R21 vp tcell 47k
+Rn tcell tn 10k
+Vcn cn 0 {c}
+Sn tn 0 cn 0 swn
+C31 tcell 0 10n
+Dc tcell v33 dbat
+Bok ok0 0 v=v(tcell)>2.42?0.1:v(v33)
+Rok ok0 beadok 60
+D8 tripn beadok dbas
+.model swn sw(vt=0.5 vh=0.1 ron=1 roff=1e9)
+.model dbas d(is=1e-8 n=1.05 rs=20 cjo=2p)"""
+r=run(net(arm=ARM,extra=bead('pwl(0 1 .3 1 .30001 0)')),'0.8',O); t=next((x[0] for x in r if x[0]>.3 and x[ix['armed']]<.5),9)-.3; say(at(r,'vchg',.29)>4.4 and t<.05 and rng(r,'vchg',.45,.8)[1]<.3,f'cell bead breaks off while charging: latch cleared after {t*1e3:.1f} ms without the processor, trip line {at(r,"tripn",.6):.2f} V')
+r=run(net(arm=ARM,extra=bead('0')),'0.6',O); say(rng(r,'vchg',0,.6)[1]<.05,'cell bead missing from the start: the processor cannot switch the charger on')
+r=run(net(arm=ARM,cable='pwl(0 1 .3 1 .30001 0 .32 0 .32001 1)',extra=bead('1')),'0.8',O); say(at(r,'armed',.7)<.05,'with the bead circuit, contact lost for 20 ms: latch cleared, stays off')
 r=run(net(arm=ARM,cable='pwl(0 1 .3 1 .30001 0 .32 0 .32001 1)'),'0.8',O); say(at(r,'armed',.7)<.05,f'contact lost for 20 ms: latch cleared, stays off after the contact is back')
 r=run(net(arm=ARM,cable='pwl(0 1 .3 1 .30001 0 .3003 0 .30031 1)'),'0.8',O); say(True,f'contact lost for 0.3 ms: latch {"stays on" if at(r,"armed",.7)>2 else "cleared"}')
 r=run(net(vbat=0,arm='0'),'0.6',O); say(at(r,'v33',.4)>3.1 and rng(r,'vchg',0,.6)[1]<.05,f'empty cell (0 V): processor supply {at(r,"v33",.4):.2f} V from the cable, charger off until armed')
