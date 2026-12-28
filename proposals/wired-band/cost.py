@@ -3,7 +3,7 @@ import sys, os, csv, sqlite3
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE+'/src'); sys.dont_write_bytecode=True
 import wband, head
 d=sqlite3.connect('/tmp/t/db/p.db'); d.row_factory=sqlite3.Row; EUR=.89; N=2
-HAND={'U4','F1','TH3'}   # on the band these three are soldered by hand: chip on the cell side, and two parts whose fee is $3.07 each
+HAND={'U4'}   # JLCPCB fits everything except the memory chip: it sits on the other side, and the cheap line fits one side only
 def lines(P,k=False):
     L={}
     for p in P:
@@ -26,9 +26,9 @@ print(f'''PROTOTYPE COST FOR TWO DEVICES. $1 = EUR {EUR}. P = price list or shop
                      band ({nb} parts)   head ({nh} parts)''')
 for k in fb: print(f'   {k:10s}      ${fb[k]:6.2f}            ${fh[k]:6.2f}')
 print(f'   together        ${sb:6.2f}            ${sh:6.2f}\n   special parts, $3.07 each: band {eb}: {", ".join(xb)}\n                              head {eh}: {", ".join(xh)}')
-mem=[x for x in B if 'U4' in x['ref']][0]['price']; two=sum(x['price'] for x in B if x['hand'] and 'U4' not in x['ref'])
+mem=[x for x in B if 'U4' in x['ref']][0]['price']
 rest=[('Cell 402020, 120 mAh, protection board and built-in 10k thermistor',5.0,'A','LiPol sells the cell without thermistor from 5 pieces and offers to add one; eBay asks $3.45 without data'),
-('Thermistor bead 10k B3435 for the cell (MF52D or similar)',.35,'P',''),('Memory chip W25Q128, by hand',mem,'P',''),('Fuse F1 and thermistor TH3 for the band, by hand',two,'P','saves $6.14 of fees per order'),('Coin motor 8 x 3 mm',1.5,'A',''),
+('Thermistor bead 10k B3435 for the cell (MF52D or similar)',.35,'P',''),('Memory chip W25Q128, by hand',mem,'P',''),('Coin motor 8 x 3 mm',1.5,'A',''),
 ('Contacts, 2 pieces, gold, for dry tests only',.6,'A','turned brass, gold plated'),('Spring pins, 2 pieces (C2826552)',.16,'P',''),('Magnets N52 4 x 2 mm, 4 pieces',.8,'P','EUR 0.14 to 0.26 each in EU shops'),
 ('Wire, polyimide tape, foam, epoxy, silicone, heat pad',2.5,'A',''),('Pod and skin plate, clear and black resin',2.0,'A','own printer or a friend'),('Head shells, printed',.7,'A',''),('Strap',5.0,'A',''),('USB-C cable',2.0,'A','most people have one')]
 r=sum(x[1] for x in rest); print('\n2  EVERYTHING ELSE, PER DEVICE'); [print(f'   ${p:5.2f} {k}  {n}{"  ("+t+")" if t else ""}') for n,p,k,t in rest]; print(f'   ${r:5.2f}   together')

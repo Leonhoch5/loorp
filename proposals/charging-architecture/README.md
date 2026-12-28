@@ -5,7 +5,7 @@
 **Status:** study only, 28 December 2026. Nothing is built or measured, no production file is changed. Marks: **P** price list or shop page, **C** calculated, **S** simulated, **A** assumed, **U** untested.
 
 > **Corrected later on 28 December 2026** by the [trial design](../wired-band/README.md). B stays the choice, but four numbers here were too good:
-> the board needs 38 x 22 mm, not 36 x 22; the efficiency is 69 to 72 %, not 75 %; plan with 46 charges a year, not 21; two devices cost about $65 each in material, not $50.
+> the board needs 38 x 22 mm, not 36 x 22; the efficiency is 69 to 72 %, not 75 %; plan with 46 charges a year, not 21; two devices cost about $69 each in material, not $50.
 > Hard gold is **not** good enough for live contacts in sweat, and the simple cable is replaced by a head that checks for water.
 
 ## Overview
