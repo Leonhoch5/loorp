@@ -1,0 +1,53 @@
+1  INSIDE THE POD
+ok    board edge to the wall: 0.25 each side in length, 0.25 in width. The shop cuts boards to about 0.2, a resin print shrinks by 0.1 to 0.2: file one edge if it is tight
+ok    parts to the skin plate with its light walls: 0.14; tallest part ends 1.74 below the board, the plate begins 1.90 below
+ok    parts to the shell: 0.61
+ok    cell to the board: 0.15 (one layer of tape 0.05 to 0.1)
+ok    largest cell to the lid: 1.20, of this 0.6 for the film sensors, 0.4 for swelling, 0.2 foam
+ok    cell to the walls: 1.00; to the motor 0.70; to the contacts 1.30
+ok    memory chip on the cell side: 1.45 to the cell, 0.80 to the motor
+
+2  LIGHT, SKIN, MOTION
+ok    PD1: middle +0.00, +0.00 from the middle of its window (4.0 x 5.0); its active face lies inside
+ok    PD2: middle +0.00, +0.00 from the middle of its window (4.0 x 5.0); its active face lies inside
+ok    LED1: middle +0.00, -1.85 from the middle of its window (2.3 x 8.6); its active face lies inside
+ok    LED2: middle +0.00, +0.00 from the middle of its window (2.3 x 8.6); its active face lies inside
+ok    LED3: middle +0.00, +1.85 from the middle of its window (2.3 x 8.6); its active face lies inside
+ok    LED4: middle +0.00, +3.40 from the middle of its window (2.3 x 8.6); its active face lies inside
+ok    LED5: middle +0.00, -3.40 from the middle of its window (2.3 x 8.6); its active face lies inside
+ok    skin thermistor TH3 and diode D7 sit over the heat bridge of the plate
+ok    side lights LED6 and LED7 sit behind their slot
+      motion sensor U5 at x 18.7, y 3.2, turned 0 degrees, parts side towards the skin: its Z axis points INTO the arm. The program uses the length of the vector and its changes, so no axis is mixed up
+      skin plate: 45.1 x 25.1, flat, edges 0.5; an arm of 55 mm width bends away 9.2 at the ends and touches in the middle, where the light is
+
+3  ANTENNA
+ok    magnet N: 5.7 from the antenna copper
+ok    magnet S: 19.5 from the antenna copper
+ok    contact +: 10.8 from the antenna copper
+ok    contact -: 15.2 from the antenna copper
+ok    motor 8 x 3: 0.2 from the antenna copper
+ok    cell 402020 with protection board: 8.9 from the antenna copper
+      motor and antenna stand edge to edge: this costs range, how much shows test D5
+
+4  STRAP BARS
+      strap pulled with 50 N (test C5): bar 2.20 x 6.30, section 12.9 mm2, bending 17 MPa along the strap (both ends fixed). Tough resin breaks at about 40 to 60 MPa (A)
+ok    factor of two or more against breaking at 50 N, before any aging
+      slot 2.1 x 20.8: takes one layer of nylon up to 1.5 thick, 20 wide
+ok    room for the strap layer under the bar: 1.3 mm
+
+5  HEAD ON THE POD
+ok    J2 on the head board file lies at x -2.20, contact + of the pod at -2.20: same axis, same polarity
+ok    J3 on the head board file lies at x +2.20, contact - of the pod at +2.20: same axis, same polarity
+ok    head to pod when closed: 0.10
+ok    pins pushed in by 0.40 of 1.0; with 0.25 of printing error still 0.15 to 0.65
+ok    pod rests on the base: 0.10 below the skin plate, nose has 0.4 play in height
+ok    flat arm, every tilt up to 20 degrees: the base must sink at least 6.2 into the arm
+      strap so loose that the pod lifts 3 mm: still 3.2 into the arm
+      worst found with 3 mm of lift, 30 degrees of tilt and 12 of turn: 3.2
+ok    no pose found in which the pins touch while the pod lies on an arm, or up to 3 mm above it
+ok    cover: 0.20 above the contacts, nothing metal reachable
+
+6  SYMBOL ON THE LID
+ok    raised 0.30 on the outside, 9.0 x 6.6; the lid keeps its full 0.9 mm, nothing changes inside
+
+mechanics on paper: pass

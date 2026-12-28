@@ -1,0 +1,16 @@
+   B_Cu         515.7 mm2 in the Gerber file,   506.9 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Cu         416.5 mm2 in the Gerber file,   405.5 mm2 in the board; places that differ by 0.05 mm or more: 0
+   In1_Cu       678.0 mm2 in the Gerber file,   674.5 mm2 in the board; places that differ by 0.05 mm or more: 0
+   In2_Cu       495.5 mm2 in the Gerber file,   484.1 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Mask       202.7 mm2 in the Gerber file,   197.6 mm2 in the board; places that differ by 0.05 mm or more: 0
+   B_Mask        28.8 mm2 in the Gerber file,    28.4 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Paste      192.0 mm2 in the Gerber file,   186.8 mm2 in the board; places that differ by 0.05 mm or more: 0
+   Edge_Cuts      7.3 mm2 in the Gerber file,     5.1 mm2 in the board; places that differ by 0.05 mm or more: 0
+   wired_band same shapes
+   B_Cu         413.4 mm2 in the Gerber file,   409.4 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Cu         353.8 mm2 in the Gerber file,   348.2 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Mask        93.0 mm2 in the Gerber file,    90.8 mm2 in the board; places that differ by 0.05 mm or more: 0
+   B_Mask        10.0 mm2 in the Gerber file,     9.9 mm2 in the board; places that differ by 0.05 mm or more: 0
+   F_Paste       77.7 mm2 in the Gerber file,    75.7 mm2 in the board; places that differ by 0.05 mm or more: 0
+   Edge_Cuts      5.5 mm2 in the Gerber file,     3.8 mm2 in the board; places that differ by 0.05 mm or more: 0
+   charging_head same shapes

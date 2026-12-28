@@ -1,4 +1,4 @@
-# Test plan, prototype 3
+# Test plan, prototype 3.1
 
 Three kinds of numbers, never mixed: **S** simulated, **C** calculated or from a data sheet, **M** measured. Every M is empty today.
 **Nobody wears or charges the band unwatched before parts A to D have passed.** Stop at the first failure.
@@ -26,6 +26,7 @@ Three kinds of numbers, never mixed: **S** simulated, **C** calculated or from a
 | A16 | Charger | load instead of a cell, 3.0 to 4.2 V | 25.1 to 33.0 mA, never above 4.24 V | C | |
 | **A18** | **Second current limit** | cell model (supply 3.8 V with 68 ohm across it) on J3/J4. While charging bridge TP8 to J3 with 33 ohm, then 15 ohm; meter in the wire to J4 | trips between 38.1 and 52.6 mA, within 10 ms, locked, head off | 45.1 mA, below 1 ms (C, S) | |
 | A19 | Short behind the cell | 0.5 ohm from J3 to ground with a real protection board and the fuse in the wire, bench supply 4.2 V, 5 A | protection board or fuse opens, R42 and D10 below 80 °C | - | |
+| **A20** | **Second way, without the memory in U8** | 5 V, limit 60 mA, on the contacts instead of the head. While charging join pad 1 of C43 to ground: U8 can no longer clear its latch. Then trip each sensor; oscilloscope at TP10 (gate of Q8), meter in the wire to J4 | TP10 below 0.5 V and cell current 0 within 10 ms, for cell, skin, board and current trip | 0 mA (S) | |
 | A17 | Comparators while the supply rises and falls | 1000 times | never on, no false fault that stays | - | |
 
 ## B. With a cell, watched, on a stone plate
@@ -49,8 +50,8 @@ Three kinds of numbers, never mixed: **S** simulated, **C** calculated or from a
 | C3 | Artificial sweat: 48 h bare with the cover on, then 100 charges started wet | no visible attack, never 5 V on wet contacts | |
 | C4 | Weighed, 30 min under 10 cm of water, weighed again, opened | dry inside. Allows the words "splash proof", nothing more | |
 | **C7** | **Head on a worn band** | five wrists, strap as worn, try to push the head on from every side; then one hole looser | pins never touch (no green light) | base would have to sink 6.2 mm into the arm (C) |
-| C5 | Drop from 1 m on wood, six sides; strap bars pulled with 50 N | no crack, still tight | |
-| C6 | Finger along every edge, inside of a wet arm for 8 h with an empty pod | no mark | |
+| C5 | Drop from 1 m on wood, six sides; strap bars pulled with 50 N; strap closed and opened 200 times | no crack, still tight, bar edges do not cut the nylon | |
+| C6 | Finger along every edge and over the raised symbol, inside of a wet arm for 8 h with an empty pod | no mark | |
 
 ## D. Before skin contact with electronics
 

@@ -1,14 +1,14 @@
 PROTOTYPE COST FOR TWO DEVICES. $1 = EUR 0.89. P = price list or shop page, A = assumption.
 
 1  JLCPCB, bill for five boards each, two of each assembled (P, same fee table as docs/v0.2/COST.md)
-                     band (129 parts)   head (57 parts)
+                     band (130 parts)   head (57 parts)
    boards          $  2.00            $  2.00
    setup           $  8.18            $  8.18
    stencil         $  1.53            $  1.53
    special         $ 33.77            $ 15.35
-   placing         $  1.21            $  0.49
-   parts           $ 24.83            $  2.98
-   together        $ 71.52            $ 30.53
+   placing         $  1.22            $  0.49
+   parts           $ 24.84            $  2.98
+   together        $ 71.53            $ 30.53
    special parts, $3.07 each: band 11: nRF52832-QFAA, 32MHz 8pF, MMA8452Q, BPW34S-Z, infrared 940nm, 0.2 A, BQ21040, TMP302A, 10k B3380, LM393B, SN74HCS74
                               head 5: USB-C, 0.5 A, TPS25200, 10k B3380, SN74HCS74
 
@@ -28,12 +28,12 @@ PROTOTYPE COST FOR TWO DEVICES. $1 = EUR 0.89. P = price list or shop page, A = 
    $23.27   together
 
 3  MATERIAL PER DEVICE, two built, before shipping and tax
-   band board $35.76 + head board $15.27 + the rest $23.27 = $74.30      TARGET $50: MISSED by $24.30
-   If you solder the head yourself (0402 parts!): $61.52
-   Without the head, with a bought watch cable: $59.27. Then 5 V lies open on the cable end and nothing checks for sweat. Not recommended.
+   band board $35.77 + head board $15.27 + the rest $23.27 = $74.31      TARGET $50: MISSED by $24.31
+   If you solder the head yourself (0402 parts!): $61.53
+   Without the head, with a bought watch cable: $59.28. Then 5 V lies open on the cable end and nothing checks for sweat. Not recommended.
 
 4  WHAT TWO DEVICES COST DELIVERED IN GERMANY (first order, 19 % VAT)
-   $102.05  P    JLCPCB bill, band and head
+   $102.07  P    JLCPCB bill, band and head
    $  4.00  A    spare parts JLCPCB adds
    $ 12.00  A    shipping JLCPCB
    $ 11.24  P    customs: 2 kinds of goods x (EUR 3 duty + EUR 2 handling)
@@ -43,7 +43,7 @@ PROTOTYPE COST FOR TWO DEVICES. $1 = EUR 0.89. P = price list or shop page, A = 
    $ 36.55  A/P  everything else from EU shops, VAT included
    $  8.00  A    shipping EU shops
    $ 32.66  P    VAT 19 % on what comes from outside the EU
-   $249.12        together, $125 per device. With 25 % VAT: $259. My assumptions can be wrong by 15 %: $212 to $286.
+   $249.13        together, $125 per device. With 25 % VAT: $259. My assumptions can be wrong by 15 %: $212 to $287.
 
 4b TWO COMPLETE DEVICES, DELIVERED IN SHANGHAI (bought in China, yuan, 6.69 per dollar). No line comes from a cart
    ¥   35 to  250  A    Making both boards, 5 pieces each  (jlc.com, low = special offer for small 4-layer boards applies, high = it does not)
@@ -60,10 +60,10 @@ PROTOTYPE COST FOR TWO DEVICES. $1 = EUR 0.89. P = price list or shop page, A = 
    ¥   60 to  120  A    Straps 2, foam, tape, epoxy, silicone, wire
    ¥   30 to   60  A    Shipping in China: boards free (advertised), 4 small parcels, 1 with cells
    ¥    0 to    0  P    Tax  (Chinese shop prices include it)
-   ¥  973 to 1674       together = $146 to 250, or $73 to 125 per device. Target $50 per device: MISSED
-   of this the boards with parts: ¥652 to 975 = $98 to 146
+   ¥  974 to 1674       together = $146 to 250, or $73 to 125 per device. Target $50 per device: MISSED
+   of this the boards with parts: ¥653 to 975 = $98 to 146
    Not in this sum: programmer about ¥80 (A), contacts and pins with rhodium-ruthenium ¥400 to 1000 once (A; needed before wearing), a second round of boards.
-   Through jlcpcb.com instead of jlc.com: $102.05 for the boards, shipping to mainland China is not confirmed.
+   Through jlcpcb.com instead of jlc.com: $102.07 for the boards, shipping to mainland China is not confirmed.
    Not in there: SWD programmer about $12 (A; the head needs no program), your work, a second round of boards, broken parts.
 
 5  BEFORE ANYBODY WEARS IT

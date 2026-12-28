@@ -1,2 +1,2 @@
-wired_band: 44 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D1). Without a stored shape: 85 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []
+wired_band: 44 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D1). Without a stored shape: 86 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []
 charging_head: 16 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D1). Without a stored shape: 41 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []

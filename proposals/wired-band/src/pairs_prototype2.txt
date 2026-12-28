@@ -1,0 +1,13 @@
+U5 / C23 | 0.20 | 0.78 | 1.0 | 0.29 | 0.55 | 3.3 V, ground of the motion sensor | opened up, acceptable with risk (leadless chip)
+Q7 / R22 | 0.20 | 0.31 | 0.2 | 0.32 | 0.45 | **charger switch** | corrected
+R24 / D8 | 0.21 | moved away | 0.2 | 0.64 | - | **latch** (ARM, stored fault) | corrected
+TH3 / D7 | 0.22 | 0.31 | 0.2 | 0.65 | 0.74 | **skin temperature**, high impedance | corrected
+C15 / U5 | 0.22 | 0.32 | 1.0 | 0.79 | 0.89 | 3.3 V, ground | opened up, acceptable with risk (leadless chip)
+R26 / Q7 | 0.23 | 0.31 | 0.2 | 0.55 | 0.62 | **charge current setting**, switch | corrected
+D6 / R8 | 0.25 | 0.31 | 0.2 | 0.68 | 0.74 | motor | corrected
+R6 / R5 | 0.26 | 0.30 | 0.15 | 0.16 | 0.20 | cell voltage sense, high impedance | corrected
+U3 / Q6 | 0.26 | 0.40 | 0.4 | 0.66 | 0.80 | 3.3 V supply | corrected
+C15 / C12 | 0.28 | 0.33 | 0.15 | 0.32 | 0.30 | 3.3 V, ground | corrected
+C26 / R13 | 0.28 | 0.31 | 0.15 | 0.57 | 0.59 | light reference | corrected
+R20 / C26 | 0.28 | 0.31 | 0.15 | 0.17 | 0.20 | light supply, reference | corrected
+R5 / D3 | 0.28 | 0.31 | 0.2 | 0.35 | 0.39 | cell voltage sense, supply | corrected

@@ -1,4 +1,4 @@
-(kicad_sch (version 20250114) (generator "loorp_schgen") (generator_version "9.0") (uuid "46dc9f13-b28f-5a79-8317-130d6e16c30c") (paper "A3") (title_block (title "loorp charging head without processor: 5 V only for a dry band") (date "2026-12-28") (rev "trial 2") (company "loorp, open wrist band") (comment 1 "Wearable prototype. Not built, not measured")(comment 2 "No program needed"))
+(kicad_sch (version 20250114) (generator "loorp_schgen") (generator_version "9.0") (uuid "46dc9f13-b28f-5a79-8317-130d6e16c30c") (paper "A3") (title_block (title "loorp charging head without processor: 5 V only for a dry band") (date "2026-12-28") (rev "prototype 3.1") (company "loorp, open wrist band") (comment 1 "Wearable prototype. Not built, not measured")(comment 2 "No program needed"))
 (lib_symbols
 (symbol "power:PWR_FLAG" 
 		(power global) 

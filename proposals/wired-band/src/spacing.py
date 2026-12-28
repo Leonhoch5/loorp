@@ -20,10 +20,17 @@ def padgap(a,c): # copper between different nets
         for m,C in PAD[c]:
             if n!=m: v+= [A.Distance(C.CPoint(i))/1e6 for i in range(C.PointCount())]+[C.Distance(A.CPoint(i))/1e6 for i in range(A.PointCount())]
     return min(v)
+def closest(a,c):
+    """the two pads that come closest, whatever their nets: distance, pad, pad, net, net"""
+    b=(9.,)
+    for n,A,p in PN[a]:
+        for m,C,q in PN[c]: d=min([A.Distance(C.CPoint(i))/1e6 for i in range(C.PointCount())]+[C.Distance(A.CPoint(i))/1e6 for i in range(A.PointCount())]); b=min(b,(d,p,q,n,m))
+    return b
+PN={f.GetReference():[(p.GetNetname(),p.GetEffectivePolygon(pn.F_Cu,pn.ERROR_INSIDE).Outline(0),p.GetNumber()) for p in f.Pads() if p.IsOnLayer(pn.F_Cu) and p.GetNumber()] for f in b.GetFootprints() if f.GetReference() in B}
 o=[]
 for a,c in itertools.combinations(sorted(B),2):
     t=T.get(tuple(sorted((K[a],K[c]))),.3); A,C=B[a],B[c]; dx=max(A[0]-C[2],C[0]-A[2]); dy=max(A[1]-C[3],C[1]-A[3]); g=max(dx,dy) if min(dx,dy)<0 else math.hypot(dx,dy)
-    if g<t-.0005: o.append((g/t,a,c,K[a],K[c],round(g,2),t,round(padgap(a,c),2)))
+    if g<t-.0005: q=closest(a,c); o.append((g/t,a,c,K[a],K[c],round(g,2),t,round(padgap(a,c),2),round(q[0],2),*q[1:]))
 if __name__=='__main__':
     for q in sorted(o): print(q[1:])
     print(len(o),'pairs under the table;',len(B),'parts;','without a leadless chip:',sum('QFN' not in q[3:5] for q in o))

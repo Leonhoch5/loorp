@@ -69,3 +69,9 @@ PCB.update({'R43':(37.3,.85,180),'R46':(37.2,10.6,0)})
 PCB.update({'Q1':(39.65,2.4,0),'Q6':(39.35,20.1,0),'U11':(36.52,4.45,90),'C46':(36.97,1.95,0),'R43':(36.97,.85,180)})
 # the cell's wires arrive at the right end, beside Q9, R42 and D10: before, 20 and 35 mm of 0.15 mm track carried every short circuit
 PCB.update({'J3':(40.95,18.0),'J4':(40.95,15.2)})
+# ---- prototype 3b: R47 between latch and Q8 takes the place of R23; R23 goes to the free place between U1 and the first light sensor
+PCB.update({'R47':(31.1,6.73,180),'R23':(20.72,7.15,90)})
+# R47 stands in the way that the line from the latch took anyway, so the crowded part next to U10 stays free
+PCB.update({'R47':(31.85,7.9,270)}); mv('C42',.1,0); mv('R39',.1,0)
+# bodies at least 0.3 mm from the edge, also at the round corners: the shop cuts the boards apart with 0.2 mm tolerance
+PCB.update({'Q6':(39.2,19.8,0),'U3':(39.9,16.5,0)})

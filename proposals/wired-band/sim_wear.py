@@ -4,7 +4,7 @@ import os, sys
 sys.dont_write_bytecode=True; HERE=os.path.dirname(os.path.abspath(__file__)); s=open(HERE+'/../bq21040/sim.py').read(); exec(s[:s.index('def net(')])
 def comp(n,p,m,out,vcc,off=0.):     # open collector comparator
     return f"B{n}c {n}c 0 v=0.5-0.5*tanh((v({p})+{off}-v({m}))*3000)\nR{n}c {n}c {n}d 1k\nC{n}c {n}d 0 1n\nB{n}e {n}e 0 v=(v({n}d)>0.5&&v({vcc})>1.8)?1:0\nS{n} {out} 0 {n}e 0 oc"
-def ff(n,d,clk,clr,pre,vcc,q,qn,vt=.5):  # D latch pair with asynchronous inputs, Schmitt inputs simplified to vt*vcc, smooth edges for the solver
+def ff(n,d,clk,clr,pre,vcc,q,qn,vt=.5):  # D latch pair with asynchronous inputs, Schmitt inputs simplified to vt*vcc, smooth edges for the solver. Both inputs low: both outputs high, as in the data sheet
     H=lambda x:f"(0.5+0.5*tanh((v({x})-{vt}*v({vcc}))*40))"; V=f"v({vcc})"; c,p,k,D=H(clr),H(pre),H(clk),H(d)
     return f"""B{n}m 0 {n}m i=((1-{p})*({V}-v({n}m))+{p}*((1-{k})*({D}*{V}-v({n}m))+{k}*(1-{c})*(-v({n}m))))*1e-3
 C{n}m {n}m 0 1n
@@ -12,10 +12,10 @@ R{n}m {n}m 0 1e13
 B{n}s 0 {n}s i=((1-{c})*(-v({n}s))+{c}*((1-{p})*({V}-v({n}s))+{p}*{k}*(v({n}m)-v({n}s))))*1e-3
 C{n}s {n}s 0 1n
 R{n}s {n}s 0 1e13
-B{n}q {n}q0 0 v={V}*{H(n+'s')}
+B{n}q {n}q0 0 v={V}*max({H(n+'s')},(1-{c})*(1-{p}))
 R{n}q {n}q0 {q} 100
 C{n}q {q} 0 20p
-B{n}n {n}n0 0 v={V}*(1-{H(n+'s')})
+B{n}n {n}n0 0 v={V}*max(1-{H(n+'s')},(1-{c})*(1-{p}))
 R{n}n {n}n0 {qn} 100
 C{n}n {qn} 0 20p"""
 MOD=""".options method=gear reltol=0.005 abstol=1e-9 vntol=1e-5
@@ -89,7 +89,10 @@ R51 vl tr 10k
 R52 tr 0 3.3k
 {comp('ct','tn','tr','flt','vl')}
 """
-def band(vbat=3.8,cell='ok',arm='pulse(0 1 .6 1u 1u .08 .16)',rc='0.05',cab='1',wet=0,tcell='10k',tskin='10k',extra='',q7short=False,stop=None,load=0,v0=None,ich=.0285,rs=1):
+# U8 with stuck outputs. on = latch says charge, mem = memory never sees a fault, dead = both, off = no supply, all outputs float
+_on,_mem='Ru81 v33 armed 60','Ru82 fault 0 60\nRu83 v33 fn 60'; _a,_m='Ru81 arq armed 1','Ru82 faq fault 1\nRu83 fnq fn 1'
+U8F={'':'','on':_on+'\n'+_m,'mem':_a+'\n'+_mem,'dead':_on+'\n'+_mem,'off':'Ru81 armed 0 1e9\nRu82 fault 0 1e9\nRu83 fn 0 1e9','low':'Ru81 armed 0 60\n'+_m,'crow':_a+'\nRu82 v33 fault 60\nRu83 fn 0 60'}
+def band(vbat=3.8,cell='ok',arm='pulse(0 1 .6 1u 1u .08 .16)',rc='0.05',cab='1',wet=0,tcell='10k',tskin='10k',extra='',q7short=False,stop=None,load=0,v0=None,ich=.0285,rs=1,u8='',indep=True):
     v0=(3.3 if vbat>3.4 else max(0,vbat-.1)) if v0 is None else v0
     return f"""
 Vcab cab 0 {cab}
@@ -129,7 +132,10 @@ C6 v33 0 10u
 Mq7 vchg swg vp vp pm
 {'Rq7 vp vchg 0.1' if q7short else ''}
 R22b vp swg 100k
-Mq8 swg armed 0 0 nm
+R47 armed armg 10k
+R23 armg 0 100k
+Mq8 swg armg 0 0 nm
+{comp('b6','heat','bref','armg','vp') if indep else ''}
 C3 vchg 0 1u
 Bbq vchg vbat i=(v(vbat)<0.8?0.015:v(vbat)<2.5?0.005:{ich})*max(0,min(1,(v(vchg)-4.3)*5))*max(0,min(1,(v(vchg)-v(vbat)-0.03)*20))
 Rbq vchg 0 50k
@@ -166,8 +172,9 @@ R39 wd 0 470k
 R40 v33 fclr 100k
 C43 fclr 0 100n
 Vz z 0 0
-{ff('l1','v33','armx','trip','v33','v33','armed','arn')}
-{ff('l2','z','z','fclr','heat','v33','fault','fn')}
+{ff('l1','v33','armx','trip','v33','v33','armed' if not u8 else 'arq','arn')}
+{ff('l2','z','z','fclr','heat','v33','fault' if not u8 else 'faq','fn' if not u8 else 'fnq')}
+{U8F[u8]}
 D8 trip fn dbat
 {f'Rload vp 0 {load}' if load else ''}
 {extra}
@@ -197,8 +204,9 @@ if __name__=='__main__':
     print('Head without processor + band. "dry" = nothing between the contacts.\n')
     for v,t in ((3.8,'cell 3.8 V'),(4.15,'cell 4.15 V'),(0,'cell empty, 0 V')):
         r=sim(head(),band(vbat=v),'2'); on=next((x[0] for x in r if x[0]>.05 and x[ix['q1']]>2),None); ar=next((x[0] for x in r if x[ix['armed']]>1.6),9)
+        blip=sum(b[0]-c[0] for c,b in zip(r,r[1:]) if c[0]>.1 and c[ix['fault']]>.1)   # while the supply rises both inputs of the memory are low for a moment: output high, nothing stored
         w=[x for x in r if x[0]>.1 and x[ix['osc']]<.5 and x[ix['out']]<1]; d=[a[ix['ws']] for a,b in zip(w,w[1:]) if b[0]-a[0]>.01]
-        say(on is not None and ar<1.9 and rng(r,'fault',.1,2)[1]<.1 and (v>4 or v==0 and at(r,'armed',1.95)>2 or rng(r,'vchg',1.85,1.99)[1]>4.2),f'{t}, dry: 5 V on after {on or 9:.2f} s, processor arms, charger on after {ar:.2f} s, no false fault; signature {min(d)*1e3:.0f} to {max(d)*1e3:.0f} mV, accepted {at(r,'reflo',1.9)*1e3:.0f} to {at(r,'reflo',1.9)*3350:.0f}' if d else t+' NO WINDOW')
+        say(on is not None and ar<1.9 and blip<1e-3 and (v>4 or v==0 and at(r,'armed',1.95)>2 or rng(r,'vchg',1.85,1.99)[1]>4.2),f'{t}, dry: 5 V on after {on or 9:.2f} s, processor arms, charger on after {ar:.2f} s, no false fault{"" if blip==0 else f" stored (output high for {blip*1e3:.1f} ms while the supply rises)"}; signature {min(d)*1e3:.0f} to {max(d)*1e3:.0f} mV, accepted {at(r,'reflo',1.9)*1e3:.0f} to {at(r,'reflo',1.9)*3350:.0f}' if d else t+' NO WINDOW')
         if v==3.8: say(rng(r,'vp',1.2,1.99)[0]>3.3 and rng(r,'armed',1.2,1.99)[0]>1.6,f'the 1 ms checks, 4 a second, do not disturb: VP lowest {rng(r,"vp",1.2,1.99)[0]:.2f} V, latch stays set')
     print()
     r=sim(head(),band(cab='0'),'1'); say(rng(r,'q1',0,1)[1]<.5,'no band: never 5 V, only the probe through 47 kOhm')
@@ -238,6 +246,18 @@ if __name__=='__main__':
     cut(sim(head(),band(vbat=3.3,extra='Vsu su 0 pwl(0 0 1.2 0 1.2001 1)\nBsu vchg vbat i=v(su)*0.066*max(0,min(1,(v(vchg)-v(vbat)-0.03)*20))'),'2.5'),1.2,'current setting R25 wrong, charger gives 100 mA')
     cut2=sim(head(lim=.164),band(vbat=3.3,extra=su.format(a='vsys',b='vbat')),'2.5'); x=[(q[0],q[ix['cn']]*1e3) for q in cut2 if q[0]>1.2]; m=max(v for t,v in x if t>1.2002); e=max([t for t,v in x if v>38],default=1.2)-1.2; say(e<.35 and at(cut2,'fault',2.4)>2 and at(cut2,'q1',2.4)<.5,f'change-over D3 or Q6 shorted (a way round charger and Q7): up to {m:.0f} mA for {e*1e3:.0f} ms, then {rng(cut2,"cn",1.6,2.5)[1]*1e3:.0f} mA, fault LOCKED, head off')
     r=sim(head(),band(rs='1meg'),'2'); say(rng(r,'cn',1.7,2)[1]*1e3<1e9 and at(r,'fault',1.9)>2 and rng(r,'vchg',1.9,2)[1]<1,'R42 broken: never charges, locked')
+    print()
+    long='Vh ho 0 pwl(0 0 1.2 0 1.2001 1 1.7 1 1.7001 0)\nSh {n} 0 ho 0 swc'
+    for u,t in (('dead','U8 dead as a whole, outputs stuck at "charge" and "no fault"'),('on','only the latch in U8 stuck at "charge"'),('mem','only the memory in U8 stuck at "no fault"')):
+        for n,w in (('tc','cell sensor'),('ts','skin side'),('heat','board switch or current trip')):
+            r=sim(head(),band(u8=u,extra=long.format(n=n)),'2'); a0=rng(r,'vchg',1.1,1.19)[0]; m=rng(r,'cn',1.21,1.69)[1]*1e3; say(a0>3.5 and m<2,f'{t}, trip by the {w}: cell current {rng(r,"cn",1.1,1.19)[1]*1e3:.0f} mA before, {max(m,0):.0f} mA from 10 ms after the trip on')
+    r=sim(head(),band(u8='dead',indep=False,extra=long.format(n='tc')),'2'); say(rng(r,'cn',1.21,1.69)[1]>.02,f'for comparison, prototype 3 as it was, U8 dead, cell sensor trips: the cell still gets {rng(r,"cn",1.21,1.69)[1]*1e3:.0f} mA')
+    r=sim(head(lim=.164),band(vbat=3.3,u8='dead',extra=su.format(a='vchg',b='vbat')),'1.26'); q=[(x[0],x[ix['cn']]*1e3) for x in r if x[0]>1.21]; av=sum((b[0]-a[0])*(a[1]+b[1])/2 for a,b in zip(q,q[1:]))/(q[-1][0]-q[0][0]); say(av<60,f'two faults, U8 dead and charger U2 shorted: the trip works again and again, {av:.0f} mA on average, {max(v for _,v in q):.0f} mA at most')
+    avg=lambda r,a,b:(lambda q:sum((y[0]-x[0])*(x[1]+y[1])/2 for x,y in zip(q,q[1:]))/(q[-1][0]-q[0][0])*1e3)([(x[0],x[ix['cn']]) for x in r if a<x[0]<b])
+    for ind,t in ((False,'for comparison, prototype 3 as it was'),(True,'now')):
+        r=sim(head(),band(indep=ind,extra=long.format(n='tc')+'\nRfs fclr 0 1'),'2'); m=avg(r,1.21,1.69); say(m<2 or not ind,f'release line of the fault memory stuck low (C43 shorted or a stuck processor pin), cell sensor trips, {t}: {max(m,0):.0f} mA on average'+('' if ind else ', the head cuts and tries again without end'))
+    for u,t in (('off','U8 without supply, outputs float'),('low','latch output stuck low'),('crow','memory stuck at "fault"')):
+        r=sim(head(),band(u8=u),'2'); say(rng(r,'vchg',.3,2)[1]<.6,f'{t}: never charges')
     print()
     r=sim(head(),band(cab='pwl(0 1 1.2 1 1.2001 0)'),'2'); say(last(r,'armed',1.6)-1.2<.06,f'head pulled off: charger latch off after {(last(r,"armed",1.6)-1.2)*1e3:.1f} ms; false fault afterwards: {"yes, the processor must release it" if at(r,"fault",1.9)>2 else "no"}')
     say(rng(r,'out',1.3,2)[1]>4.5 and rng(r,'q1',1.5,2)[1]<.5,'open pins of the head after that: no 5 V, probe only')

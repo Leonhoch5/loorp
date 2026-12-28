@@ -116,4 +116,6 @@ yb=12.55+g.boss_t; dim(a,(-26.95,-12.55),(26.95,-12.55),-2.0); dim(a,(-22.55,-12
 f.text(.05,.27,"""Height: skin plate 1.0, parts 1.9, board 0.8, gap 0.15 with tape, cell space 5.5, lid 0.9 = 10.25 mm. Today: 9.95 mm.
 Cell space 5.5 mm: new cell 4.3 at most, film sensor 0.6, swelling 0.4, soft foam 0.2 when squeezed (0.8 to 1 mm loose). Never hard glue: the foam presses both sensors onto the cell.
 23.0 mm is the limit in length, 20.5 in width: 3.7 mm more are free for the bend of the wires. Sellers state 21, 22 and 22.5 mm for a \u201c402020\u201d with protection board.
-Protection board and wires of the cell point AWAY from the motor, to J3 and J4 at the end of the board. Two film sensors, each with its own tape.""",size=8,va='top',linespacing=1.5); out.savefig(f); plt.close(f); out.close(); print('holding force',[(d,round(v,1)) for d,v in rows])
+Protection board and wires of the cell point AWAY from the motor, to J3 and J4 at the end of the board. Two film sensors, each with its own tape.
+Strap: nylon 20 wide, up to 1.5 thick. Each end goes up through its slot (2.1 x 20.8), over the bar in its recess (1.3 deep) and back onto itself.
+Symbol on the lid: raised 0.3, 9.0 x 6.6, in the middle: 10.55 mm there. The lid keeps its 0.9 mm everywhere.""",size=8,va='top',linespacing=1.5); out.savefig(f); plt.close(f); out.close(); print('holding force',[(d,round(v,1)) for d,v in rows])

@@ -1,5 +1,5 @@
 BOARD 42.0 x 22.0 mm, 4 layers, 0.8 mm thick
-130 parts to fit; on the cell side by hand: ['U4']
+131 parts to fit; on the cell side by hand: ['U4']
 
 ANTENNA
    antenna copper reaches x = 6.40 mm; keep-out for ground up to x = 5.85 mm
@@ -12,30 +12,30 @@ ANTENNA
 
 CELL (board area x 15.3 to 40.3, y 0.8 to 21.2; free height 5.5 mm)
    parts or bare pads of the cell side under the cell: none
-   vias under the cell (must be covered with solder mask, plus one layer of polyimide tape): 222
+   vias under the cell (must be covered with solder mask, plus one layer of polyimide tape): 219
    plated holes with pins that could poke into the cell: none
 
 MOTOR
-   pads under the motor (only test pads, used before it is glued): ['TP4', 'TP7', 'TP10', 'TP8', 'TP5', 'TP9', 'TP2', 'TP1', 'TP3']
+   pads under the motor (only test pads, used before it is glued): ['TP9', 'TP4', 'TP8', 'TP3', 'TP1', 'TP2', 'TP5', 'TP7', 'TP10']
 
 ASSEMBLY
-   smallest pad gaps between two parts (mm): [(0.16, 'PD2', 'R23'), (0.16, 'R38', 'C38'), (0.16, 'R7', 'C20'), (0.18, 'LED6', 'R10'), (0.19, 'R32', 'C37'), (0.19, 'R32', 'C37'), (0.2, 'C19', 'C18'), (0.2, 'C19', 'C18')]
-   pairs closer than 0.20 mm: 6
+   smallest pad gaps between two parts (mm): [(0.16, 'C20', 'R7'), (0.16, 'R38', 'C38'), (0.18, 'R47', 'PD2'), (0.18, 'R47', 'PD2'), (0.18, 'R10', 'LED6'), (0.19, 'R32', 'C37'), (0.19, 'R32', 'C37'), (0.2, 'C19', 'C18')]
+   pairs closer than 0.20 mm: 7
    pad nearest to the board edge: LED6 0.35 mm
 
 CURRENT PATHS (33 mA charging, 120 mA short peaks from the cell; BAT and CELL_N also have copper areas, src/cell_copper.py)
    VIN: 5 mm of track, narrowest 0.15 mm
-   VF: 3 mm of track, narrowest 0.40 mm
-   VP: 81 mm of track, narrowest 0.15 mm
+   VF: 3 mm of track, narrowest 0.15 mm
+   VP: 80 mm of track, narrowest 0.15 mm
    VCHG: 2 mm of track, narrowest 0.40 mm
-   VBAT: 61 mm of track, narrowest 0.15 mm
+   VBAT: 66 mm of track, narrowest 0.15 mm
    BAT: 6 mm of track, narrowest 0.15 mm
-   CELL_N: 18 mm of track, narrowest 0.15 mm
-   VSYS: 32 mm of track, narrowest 0.15 mm
+   CELL_N: 17 mm of track, narrowest 0.15 mm
+   VSYS: 36 mm of track, narrowest 0.15 mm
    0.15 mm wide, 35 um thick copper: about 3.3 mOhm per mm; 33 mA over 30 mm drops 3 mV
 
 HEAT SENSORS
    U7 (board, 50 C) to charger U2 3.3 mm, to diode D2 9.6 mm, to switch Q7 5.9 mm
    TH3 (skin side) to D7 (skin sensor of the processor) 1.8 mm, to U2 19.5 mm
 
-Tracks 2404, vias 306
+Tracks 2450, vias 304

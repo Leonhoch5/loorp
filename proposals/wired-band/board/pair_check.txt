@@ -1,0 +1,29 @@
+1  THE TWO CONTACTS
+ok    head pin + (J2) hangs on the switched output: Q1 drain, sense resistor R5, surge part D1
+ok    band contact + (J1) goes to fuse F1, answer resistor R4, fault resistor R37
+ok    head pin - (J3) and band contact - (J2) are ground on both boards
+   only two contacts exist: power, presence, wetness and faults all travel over this pair
+2  PRESENCE AND WETNESS
+ok    head compares the pin through R6 with two limits; both comparators together give DRY, the data input of the latch U2
+ok    band answers with R4 across R1 + R2
+   sure "dry band": 1935 to 6513 ohm; sure "no": below 1666 or above 7026 ohm (1 % resistors, 9 mV comparator error, 0 to 70 C)
+ok    healthy band 2363 to 2411 ohm: always accepted
+ok    band that reports a fault (R37 through Q10) 701 to 715 ohm: always refused
+ok    no band: the pin rises to the supply of the logic, far above the upper limit: refused
+ok    coin, key, short circuit: near 0 ohm: refused
+   water film across the contacts: below 5.4 kohm always refused, above 10.7 kohm not noticed (limits.txt says 5.9 with the smaller comparator error at 25 C)
+3  FAULT, FROM THE BAND TO THE HEAD
+ok    stored fault (U8 pin 9) switches Q10, which puts R37 across the contacts: the head reads "refused"
+ok    head: answer > latch U2 > pulse through C12 > Q2 > switch Q1. No fresh pulse, no 5 V
+ok    head: overload (U1) and hot pins (U4) set the memory half of U2
+4  FROM THE BAND'S SENSORS TO ITS SWITCH
+ok    one trip line: board heat U7, cell and skin heat U9, open sensor U10, too much current U11
+ok    way 1, stored: trip line > memory half of U8 > clears the latch half
+ok    way 2, without U8: trip line > second half of U10 > pulls the gate of Q8 down; R47 separates it from U8
+ok    Q8 off > R22 closes Q7 > the charger U2 has no input
+5  THE CELL
+ok    minus of the cell (J4) reaches ground only through R42 and D10; R45 only measures
+ok    plus of the cell (J3) reaches the band only through Q9
+ok    two separate temperature sensors: J7 to the comparators, J9 to the charger, J8 common return
+
+band and head from their net lists: pass

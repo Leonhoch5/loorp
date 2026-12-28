@@ -5,8 +5,8 @@ pin pushed back by 0.40 mm of 1.0 mm; contact lies 0.30 mm below the surface; ti
 polarity: pin + of the head at x -2.2, contact + of the pod at x -2.2: match
 band on the wrist: the pins reach the contacts only when the base sinks 6.2 mm into the arm (best tilt 0 degrees). The band would have to be lifted that far off the skin
 collisions: 0
-   pod shell: valid True, 3.45 cm3
-   skin plate: valid True, 0.99 cm3
+   pod shell: valid True, 3.32 cm3
+   skin plate: valid True, 0.98 cm3
    contact +: valid True, 0.01 cm3
    contact -: valid True, 0.01 cm3
    magnet N: valid True, 0.03 cm3

@@ -22,6 +22,19 @@ def field(l,h,y0,y1,r): return cq.Workplane('XZ',origin=(XC,y1,ZC)).rect(l,h).ex
 def contact(x): # turned part, soldered wire at the back
     y=YF-g.pock_d; s=cyl(x,ZC,g.dome_d,y-g.floor-.01,y+g.dome_h).faces('>Y').edges().fillet(.35); return s.union(cyl(x,ZC,g.fl_d,y-g.floor-g.fl_t,y-g.floor))
 def magnet(x,y0=None): y=YF-g.skin if y0 is None else y0; return cyl(x,ZC,g.mag_d,y-g.mag_h,y)
+RELIEF=1.3      # the strap is sewn round the bars: its lower layer lies in this recess, not between plate and skin
+LOGO=.3         # the symbol stands out of the lid by this much. Nothing is cut away, the lid keeps its 0.9 mm
+def logo(height=9.0):
+    """the L symbol in its version for small sizes (slit 0.7 mm), upright along the strap, in the middle of the lid. Outlines from branding/logo/make_logo.py"""
+    sys.path.insert(0,os.path.join(HERE,'../branding/logo')); import make_logo as M; k=height/M.H; s=None
+    for q in M.points(6.5):
+        w=cq.Workplane('XY',origin=(0,0,Z_TOP-.1)).polyline([((M.H/2-y)*k,(M.F/2-x)*k) for x,y in q]).close().extrude(LOGO+.1); s=w if s is None else s.union(w)
+    return s
+def corner(p,u,v,r,sx,width):
+    """what must go so that a sharp edge at p (x, z) between the directions u and v gets the radius r"""
+    n=lambda a: (a[0]/math.hypot(*a),a[1]/math.hypot(*a)); u,v=n(u),n(v); t=math.acos(u[0]*v[0]+u[1]*v[1])/2; b=n((u[0]+v[0],u[1]+v[1])); m=(p[0]+b[0]*r/math.sin(t),p[1]+b[1]*r/math.sin(t)); a=r/math.tan(t); o=(p[0]-b[0]*.05,p[1]-b[1]*.05)
+    q=[o,(p[0]+u[0]*a,p[1]+u[1]*a),m,(p[0]+v[0]*a,p[1]+v[1]*a)]; f=lambda: cq.Workplane('XZ',origin=(0,width/2,0))
+    return f().polyline([(sx*x,z) for x,z in q]).close().extrude(width).cut(f().center(sx*m[0],m[1]).circle(r).extrude(width))
 def shell():
     L=OW+2*C.LUG; SLOT,SW=C.SLOT,C.SW
     s=rr(L,OH,6.2,0,Z_TOP).faces('>Z').edges().fillet(2.2).faces('<Z').edges().fillet(.7)
@@ -29,6 +42,10 @@ def shell():
     s=s.union(field(g.boss_l,g.boss_h,OH/2-1.0,YF,1.4).faces('>Y').edges().chamfer(.3))
     s=s.cut(rr(IW,IH,3.75,-.1,Z_TOP-C.T_TOP)).cut(rr(IW+2*C.RAB,IH+2*C.RAB,4.3,-.1,C.T_PLATE+.05))
     for sx in (1,-1): x=sx*(OW/2+SLOT/2+.05); s=s.cut(box(x-SLOT/2,x+SLOT/2,-SW/2,SW/2,-1,Z_TOP+1))
+    for sx in (1,-1):                                # recess for the strap under each bar, bar edges rounded so that they do not cut the nylon
+        a,b=sorted((sx*(OW/2+.05),sx*(L/2+1))); s=s.cut(box(a,b,-SW/2,SW/2,-1,RELIEF))
+        i=OW/2+.05+SLOT; k=3.9/(L/2+.1-OW/2-.2); top=Z_TOP-k*(i-OW/2-.2); end=Z_TOP-k*(L/2-OW/2-.2)
+        for p,u,v,r in (((i,RELIEF),(0,1),(1,0),.6),((L/2,RELIEF),(0,1),(-1,0),.6),((i,top),(0,-1),(1,-k),.7),((L/2,end),(0,-1),(-1,k),.8),((OW/2+.05,Z_TOP),(0,-1),(-1,0),.4)): s=s.cut(corner(p,u,v,r,sx,SW))
     for a,b in itertools.product((1,-1),(1,-1)):   # four corners carry the board
         s=s.union(cq.Workplane('XY',origin=(a*(IW/2-1.1),b*(IH/2-1.1),Z_B)).box(3.4,3.4,Z_TOP-C.T_TOP-Z_B+.2,centered=(True,True,False)).cut(box(px(14.6),px(40.6),-10.45,10.45,Z_B,Z_TOP)).intersect(rr(IW+.4,IH+.4,3.9,0,Z_TOP)))
     s=s.cut(box(px(12.4),px(18.4),-OH/2-1,-IH/2+.2,1.75,2.95))                       # side lights, as today
@@ -39,12 +56,13 @@ def shell():
 def plate():
     d=2.0                                    # the light front end sits 2 mm further from the antenna
     p=rr(IW+2*C.RAB-.3,IH+2*C.RAB-.3,4.15,0,C.T_PLATE).faces('<Z').edges().fillet(.5); T=C.T_PLATE; ZB=C.Z_BOARD; top=ZB-.08; win=[(20.25+d,11,4.0,5.0),(28.75+d,11,4.0,5.0),(24.5+d,10.75,2.3,8.6)]
-    w=box(px(17.95+d),px(31.0+d),py(7.65),py(14.35),T-.1,ZB-1.3).cut(box(px(18.35+d),px(30.5+d),py(8.15),py(13.85),0,5))
-    for x in (24.42,28.06): w=w.union(box(px(x),px(x+.52),py(6.75),py(15.0),T-.1,top))      # light walls: 0.14 mm to the lamps, 0.17 to the sensors
-    w=w.union(box(px(22.35+d),px(26.65+d),py(6.75),py(7.0),T-.1,top-.95)).union(box(px(22.35+d),px(26.65+d),py(14.95),py(15.2),T-.1,top-.95)); p=p.union(w)
+    w=box(px(17.95+d),px(31.0+d),py(7.65),py(14.35),T-.1,ZB-1.45).cut(box(px(18.35+d),px(30.5+d),py(8.15),py(13.85),0,5))
+    for x in (24.42,28.06): w=w.union(box(px(x),px(x+.52),py(6.95),py(15.0),T-.1,top))      # light walls: 0.14 mm to the lamps, 0.17 to the sensors
+    w=w.union(box(px(22.35+d),px(26.65+d),py(6.95),py(7.2),T-.1,top-.95)).union(box(px(22.35+d),px(26.65+d),py(14.95),py(15.2),T-.1,top-.95)); p=p.union(w)
     for x,y,a,b in win: p=p.cut(cq.Workplane('XY',origin=(px(x),py(y),-.1)).rect(a,b).extrude(T+.2 if a>3 else ZB).edges('|Z').fillet(.6))
     for x,y in ((2.6,2.6),(2.6,19.4)): p=p.union(cq.Workplane('XY',origin=(px(x),py(y),T-.1)).circle(1.1).extrude(ZB-T+.05))
-    return p.union(box(px(12.2),px(15.6),py(2.1),py(4.6),T-.1,ZB-1.2))                  # heat bridge under TH3 and D7
+    p=p.cut(box(px(25.5),px(32.1),py(15.9),py(21.3),T-.25,T+.2))                          # U6 is the tallest part: a shallow pocket gives it 0.4 mm instead of 0.15
+    return p.union(box(px(12.45),px(15.75),py(2.1),py(4.6),T-.1,ZB-1.25))                # heat bridge under TH3 and D7, 0.15 mm for thermal paste
 # ---- charging head: lies on the table like the band. Board flat, pins lie on it, USB-C at the back
 H=dict(l=29.4,h=9.1,t=25.8,base=6.2,tray=.1,wall=1.5,front=2.9,board=(26.0,21.0),t_board=1.0,z_board=2.6); h=type('H',(),H); Y0=YF+g.play; ZHB=h.z_board+h.t_board
 def head():
@@ -67,7 +85,7 @@ def split(): s=head(); z=5.6; return s.intersect(box(-60,60,-60,90,-15,z)), s.in
 def pin(x,push=0.):    # tip at rest 0.5 behind the nose face
     y=Y0-g.nose_t+g.tip+push; back=Y0-g.nose_t+g.tip+g.pin_l; return cyl(x,ZC,g.tip_d,y,y+2).union(cyl(x,ZC,g.pin_d,Y0+.35,back))
 push=(YF-g.pock_d+g.dome_h)-(Y0-g.nose_t+g.tip)   # how far the contact pushes the pin back
-def solids(): return {'pod shell':shell(),'skin plate':plate(),'contact +':contact(CX[0]),'contact -':contact(CX[1]),'magnet N':magnet(MX[0]),'magnet S':magnet(MX[1]),
+def solids(): return {'pod shell':shell().union(logo()),'skin plate':plate(),'contact +':contact(CX[0]),'contact -':contact(CX[1]),'magnet N':magnet(MX[0]),'magnet S':magnet(MX[1]),
   'cell 402020 with protection board, largest 23.0 x 20.5 x 4.3':box(px(15.3),px(38.3),-10.25,10.25,C.Z_CELL,C.Z_CELL+4.3),'room for the cell wires, 3.7 mm':box(px(38.3),px(42.0),-8.3,8.3,C.Z_CELL,C.Z_CELL+4.3),
   'film sensor 1 (J7)':box(px(24.0),px(33.0),-2.3,2.3,C.Z_CELL+4.3,C.Z_CELL+4.9),'film sensor 2 (J9)':box(px(15.8),px(22.8),4.0,8.6,C.Z_CELL+4.3,C.Z_CELL+4.9),'motor 8 x 3':cq.Workplane('XY',origin=(px(10.6),py(13.5),C.Z_CELL)).circle(4.0).extrude(3.0)}
 def on_wrist():

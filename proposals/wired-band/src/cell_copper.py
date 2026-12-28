@@ -1,8 +1,8 @@
 """copper areas for the cell's own path (J3 > Q9, J4 > D10 and R42): it must outlast a short circuit until the fuse opens. Runs after routing. usage: cell_copper.py board.kicad_pcb (KiCad python)"""
 import sys,pcbnew as pn
 b=pn.LoadBoard(sys.argv[1]); mm=pn.FromMM; V=lambda x,y: pn.VECTOR2I(mm(100+x),mm(100+y))
-for net,l,pts in (('BAT',pn.B_Cu,[(33.6,17.1),(41.7,17.1),(41.7,19.0),(33.6,19.0)]),('BAT',pn.F_Cu,[(33.4,17.9),(35.7,17.9),(35.7,19.5),(33.4,19.5)]),
-  ('CELL_N',pn.B_Cu,[(35.9,14.2),(41.7,14.2),(41.7,16.9),(38.9,16.9),(35.9,16.9)]),('CELL_N',pn.F_Cu,[(36.0,15.3),(41.0,15.3),(41.0,16.9),(38.4,16.9),(38.4,21.2),(36.0,21.2)])):
+for net,l,pts in (('BAT',pn.B_Cu,[(33.6,17.1),(41.45,17.1),(41.45,19.0),(33.6,19.0)]),('BAT',pn.F_Cu,[(33.4,17.9),(35.7,17.9),(35.7,19.5),(33.4,19.5)]),
+  ('CELL_N',pn.B_Cu,[(35.9,14.2),(41.45,14.2),(41.45,16.9),(38.9,16.9),(35.9,16.9)]),('CELL_N',pn.F_Cu,[(36.0,15.3),(41.0,15.3),(41.0,16.9),(38.4,16.9),(38.4,21.2),(36.0,21.2)])):
     z=pn.ZONE(b); z.SetLayer(l); z.SetNet(b.FindNet(net)); z.Outline().NewOutline(); [z.Outline().Append(V(*p)) for p in pts]
     z.SetLocalClearance(mm(.13)); z.SetMinThickness(mm(.15)); z.SetAssignedPriority(5); z.SetPadConnection(pn.ZONE_CONNECTION_FULL); z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS); z.SetZoneName(net); b.Add(z)
 pn.ZONE_FILLER(b).Fill(b.Zones())
@@ -19,4 +19,4 @@ for net in ('BAT','CELL_N'):
             if any(s.Collide(c,mm(.14)) for l in O for s in O[l]): continue
             v=pn.PCB_VIA(b); v.SetPosition(q); r=[t for t in b.GetTracks() if t.GetClass()=='PCB_VIA'][0]; v.SetDrill(r.GetDrill()); v.SetWidth(r.GetWidth(pn.F_Cu)); v.SetNet(b.FindNet(net)); b.Add(v); holes.append(q); n+=1
     print(net,'extra vias',n)
-pn.ZONE_FILLER(b).Fill(b.Zones()); pn.SaveBoard(sys.argv[1],b); print('cell copper added')
+from edge_copper import refill; refill(b); pn.SaveBoard(sys.argv[1],b); print('cell copper added')

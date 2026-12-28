@@ -8,7 +8,7 @@ def gaps(f):
         if l.startswith('('): t=ast.literal_eval(l[:l.index(')')+1]); G[tuple(sorted(t[1:]))]=t[0]
     return G
 H='Harmless and justified'; M='Manufacturing concern'
-o=['# Every warning of the checks','','KiCad 10, 28 December 2026. Classes: Harmless and justified, Manufacturing concern, Electrical concern, Mechanical concern, Requires correction. Made by `src/warning_list.py` from the reports. Gaps are measured between the part bodies in the drawings; real parts vary by about 0.1 mm.','','## Summary','','SUMMARY','']
+o=['# Every warning of the checks','','KiCad 10, 29 December 2026. Classes: Harmless and justified, Manufacturing concern, Electrical concern, Mechanical concern, Requires correction. Made by `src/warning_list.py` from the reports. Gaps are measured between the part bodies in the drawings; real parts vary by about 0.1 mm.','','## Summary','','SUMMARY','']
 C={}
 def add(b,k,c,n=1): C[(b,k,c)]=C.get((b,k,c),0)+n
 low=[]
@@ -44,15 +44,28 @@ o+=['','## Checks that are switched off in the project','','They were switched o
 def n(f,k): return sum(x.startswith('['+k) for x in bl(f))
 for k,t,m in(('silk_overlap','Prints overlap','outlines of close parts touch each other in the white print'),('silk_over_copper','Print over a pad','the export cuts the print away from the pads; pin 1 marks were looked at one by one'),('silk_edge','Print at the board edge','band: line of Q6; head: outline of the USB socket, which hangs over the edge'),('track_not','Track not in the middle of a via','both still overlap; the read-back finds no open net'),('lib_footprint_i','Library not found','the shape of U5 is stored in the board itself')):
     o.append(f'| {t} | {n(f"{T}/all_board.txt",k)} | {n(f"{T}/all_head.txt",k)} | {m} | {H} |')
-FN={'U1':'processor','U5':'motion sensor','U8':'latch and fault memory','U2':'latches of the head','U3':'window comparator of the head'}
-o+=['','## Spacing between parts, against the shop\'s own table','',f'Smallest gap between two bodies: **{min(gaps(GB).values()):.2f} mm** on the band, {min(gaps(GH).values()):.2f} mm on the head. JLCPCB advises 0.3 mm in general and gives a table by kind of part ([help page, 9 September 2026](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)): 0402 to 0402 0.15 mm, chip to transistor 0.2, transistor to transistor 0.4, chip to SOIC 0.4, anything to a leadless chip (QFN) 1.0. How it measures is only in a picture that I could not read; here body to body (`src/spacing.py`).','','| Board | Pair | Gap | Table | Copper of different nets | At | Decision |','|---|---|---|---|---|---|---|']
-nq=0
-for b,f in (('Band','/tmp/loorp/sb.txt'),('Head','/tmp/loorp/sh.txt')):
+FN={'U1':'processor','U5':'motion sensor','U8':'**protection**: latch and fault memory','U2':'**protection**: latches of the head','U3':'**protection**: wet check of the head'}
+WHAT={'HEAT_N':'trip line','FCLR_N':'fault release','ARM':'heartbeat','ARMED':'charge latch','FAULT':'stored fault','FAULT_N':'stored fault','TRIP_N':'latch clear','WD':'heartbeat level'}
+def table(f):
     for l in open(f):
-        if l.startswith('('):
-            a,c,ka,kc,g,t,cu=ast.literal_eval(l); q=a if ka in('QFN','SOP') and a[0]=='U' and a in FN else c; nq+=1
-            o.append(f'| {b} | {a} / {c} | {g:.2f} | {t:g} | {cu:.2f} mm | {FN.get(q,q)} | acceptable with risk |'); add(b,'Closer than the shop table advises',M)
-o+=['',f'These {nq} pairs keep their place: the makers of the chips want the capacitors close, and 1.0 mm around every leadless chip does not fit on a board for the wrist. Copper of different nets stays 0.24 mm apart or more there, the shop needs 0.15. Risk: repair by hand is difficult, and the engineer of the shop may ask. The note for him is in [README.md](README.md). U8 belongs to the protection: its function is tested on every board (TESTS.md, A10 to A18).','',
-'### The 13 pairs of prototype 2 that stood at 0.20 to 0.28 mm','','| Pair | Gap before | Now | Table | Copper before (different nets) | Now | What it carries | Decision |','|---|---|---|---|---|---|---|---|']+[f'| {x} |' for x in open('/tmp/loorp/v3/p13.txt').read().strip().split('\n')]+['','The pad pair C30 to D7 (motion sensor, 0.14 mm between different nets) stood below the 0.15 mm limit of the bare board. It is 0.24 mm now.','','## Classes without an entry','','Electrical concern: none among the warnings. Mechanical concern: none; the pod with all parts shows 0 collisions. Requires correction: none left.','']
+        if l.startswith('('): yield ast.literal_eval(l)
+o+=['','## Spacing between parts: every pair below the shop\'s table, pad by pad','','**What binds and what is advice.**','',
+'| Rule of JLCPCB | Value | Kind | We have |','|---|---|---|---|',
+'| Pads of different nets on the bare board ([capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)) | 0.15 mm | **hard limit** of the board process | 0.18 mm between parts |',
+'| Pad to track (same page) | 0.10 mm | **hard limit** | 0.127 mm |',
+'| Smallest part, pin pitch (cheap assembly) | 0402, 0.4 mm | **hard limit** | 0402, 0.4 mm (U1) |',
+'| Copper and parts to the board edge, cheap assembly ([FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2)): boards are cut apart afterwards, 0.2 mm tolerance | more than 0.3 mm | strong advice | copper 0.29 to 0.30 read back from the files (reading accuracy 0.02; drawn with 0.30); solder pads 0.30 or more; bodies 0.35 or more; the USB socket reaches the edge on purpose |',
+'| Part to part, by kind ([help page](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components)) | 0.15 to 1.0 mm | **recommendation** ("recommended minimum") for paste, inspection and repair | the table below |',
+'| Medium or low density after IPC-7351B, parts at least 2.5 mm from the edge ([terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)) | no fixed gap; 2.5 mm | terms of the service. Edge rails, which this rule is about, belong to standard assembly; the cheap line needs none | **not met.** The shop may ask or refuse |','',
+'So nothing here breaks a limit of the machines. The shop does not promise a result below its recommendation, and it can stop the order. How it measures is only in a picture that I could not read; here body to body (`src/spacing.py`).','',
+'| Board | Pair | Closest pads | Bodies | Recommended | Those pads | Different nets | Part of | Class |','|---|---|---|---|---|---|---|---|---|']
+nq=0; low=9
+for b,f in (('Band','/tmp/loorp/sb.txt'),('Head','/tmp/loorp/sh.txt')):
+    for a,c,ka,kc,g,t,cu,d,pa,pc,na,nc in table(f):
+        q=a if a in FN and ka in('QFN','SOP') else c; nq+=1; low=min(low,cu); same='same net' if na==nc else 'different nets'
+        o.append(f'| {b} | {a} / {c} | {a}.{pa} ({na}) to {c}.{pc} ({nc}) | {g:.2f} | {t:g} | {d:.2f}, {same} | {cu:.2f} | {"**protection**: limiter of the head" if (b,q)==("Head","U1") else FN.get(q,q)} | {"acceptable" if g>=.8*t else "acceptable with risk"} |'); add(b,'Closer than the shop recommends',M)
+o+=['',f'{nq} pairs. Copper of different nets stays {low:.2f} mm apart or more in all of them, the board process needs 0.15. "Acceptable": at least 80 % of the recommendation. "With risk": a solder bridge is still unlikely, but the joint is hard to see and to repair.','',
+'**Why they stay.** Around a leadless chip the capacitors must be close to work, and 1.0 mm on all sides does not fit on this board. None of them carries the current of the charger or the cell. Those next to U8 belong to the protection: a bridge there could hide a trip. That is why every trip is tested on every board (TESTS.md, A10 to A20) and why U8 is no longer the only way to stop the charger.','',
+'### The 13 pairs of prototype 2 that stood at 0.20 to 0.28 mm','','| Pair | Gap before | Now | Table | Copper before (different nets) | Now | What it carries | Decision |','|---|---|---|---|---|---|---|---|']+[f'| {x} |' for x in open('pairs_prototype2.txt').read().strip().split('\n')]+['','The pad pair C30 to D7 (motion sensor, 0.14 mm between different nets) stood below the 0.15 mm limit of the bare board. It is 0.24 mm now.','','## Classes without an entry','','Electrical concern: none among the warnings. Mechanical concern: none; the pod with all parts shows 0 collisions. Requires correction: none left.','']
 S=['| Board | Message | Number | Class |','|---|---|---|---|']+[f'| {b} | {k} | {v} | {c} |' for (b,k,c),v in C.items()]
 i=o.index('SUMMARY'); o[i:i+1]=S; open('../order/WARNINGS.md','w').write('\n'.join(o)); print('\n'.join(S))

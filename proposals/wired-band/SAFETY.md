@@ -1,4 +1,4 @@
-# Charging and wearing safety, prototype 3
+# Charging and wearing safety, prototype 3.1
 
 **Nothing here has been measured on hardware.** S = simulated ([sim_wear.txt](sim_wear.txt)), C = calculated from data sheet limits ([limits.txt](limits.txt)), P = tested program on a PC, U = untested.
 
@@ -12,6 +12,8 @@ USB-C > fuse F1 0.5 A > limiter U1 0.13 A, cuts above 7.6 V > switch Q1 > pin | 
 ```
 
 Both ends must agree, and both can cut alone. **Default is off** on both sides.
+
+Inside the band a trip now takes **two ways**: through U8, which stores it and tells the head, and past U8 through the second half of U10, which opens Q7 directly.
 
 ## 2. What was asked, and what does it now
 
@@ -27,7 +29,7 @@ Both ends must agree, and both can cut alone. **Default is off** on both sides.
 | Swapped cell wires | Q9 | yes | S |
 | Short circuit | limiter, F1 on both sides; on the cell side the protection board (3 to 5 A) and a 0.5 A fuse in the red wire. D10 leads this current past R42, so that the protection board still sees the short | yes | S; fuse, D10 U |
 | Contact lost | supply of the trips falls, latch clears in 6 ms | yes | S |
-| Wet contacts | window check in the head before the start and 7 times a second while charging: 5.9 kOhm or less is always refused | yes | S, C |
+| Wet contacts | window check in the head before the start and 7 times a second while charging: 5.9 kOhm or less is always refused (5.4 at 0 or 70 °C) | yes | S, C |
 | Heat at cell, board, contacts | cell see above, skin side 41 °C, board 50 °C (U7), pins of the head 57 °C | yes | S, C |
 | Fault memory | second half of U8 in the band, second half of U2 in the head | yes | S |
 | Band processor hangs | heartbeat: off after 0.5 to 2.4 s | yes | S, C |
@@ -53,15 +55,19 @@ Both ends must agree, and both can cut alone. **Default is off** on both sides.
 | Part | Effect | What is left | Found? |
 |---|---|---|---|
 | Q7 shorted | charger always has power | trips cut the head; charger U2 with its own sensor | before every start |
-| Q8 or latch half of U8 stuck on | same | same | before every start |
-| **U8 dead as a whole** | latch and fault memory gone | charger U2 with its sensor, limiter, program | **hidden**, medium |
+| Q8 shorted | same | same | before every start |
+| Latch half of U8 stuck on | a trip still opens Q7 through U10 (S); the head is told as well | all trips; no heartbeat | before every start |
+| **U8 dead as a whole**, outputs stuck on | latch, fault memory and heartbeat gone. **Every trip still opens Q7 through U10** within 10 ms (S). Not stored: charging can start again when the cell is cool | trips through U10, charger U2 with its sensor, limiter | latch part before every start, memory part **hidden**: test A20 |
+| C43 shorted, or the processor holds its release pin low | a trip is not stored and does not clear the latch. In prototype 3 the cell then went on charging in pulses, 9 mA on average (S). Now Q7 opens through U10: 0 mA (S) | U10, head, U2 | **hidden**, test A12 |
+| U8 dead **and** U2 shorted (two faults) | trips again and again: 45 mA on average, 375 mA in peaks (S) | U11 through U10 | - |
+| Short inside U8 from its trip input to 3.3 V | trip line held high: **no trip works**, not even through U10 | charger U2 with its own sensor, limiter, program | **hidden**, tests A10 to A12 |
 | **U2 shorted from input to output**, or R25 too small | more than 60 mA would flow | U11 trips within about 1 ms, stored, head off | yes, locked |
 | D3 or Q6 shorted: a way round U2 and Q7 | up to 0.16 A into the cell | U11 reports, the head cuts within 0.3 s. Voltage: only the protection board of the cell | yes, locked |
 | U2 no longer stops at 4.2 V, current normal | cell rises above 4.2 V | protection board of the cell at 4.28 V, program at 4.3 V. **No third step** | by the program |
 | U11 dead, R42 or D10 shorted | no second current limit; with U11 no heartbeat either | U2, program, processor watchdog | **hidden**, tests A14, A18 |
 | R42 open | cell has no way to ground | trips, never charges | yes |
 | U9 dead | no first cell trip and no skin trip | charger U2, U7, program | **hidden** |
-| U10 dead | open sensor 1 not seen | program, charger U2 | **hidden** |
+| U10 dead | open sensor 1 not seen, no second way past U8 | first way through U8, program, charger U2 | **hidden**, tests A11, A20 |
 | D2 shorted | contacts could carry cell voltage if U2 fails too | Q7, R4 | **hidden** |
 | Q9 shorted | swapped wires not blocked | - | only matters when a cell is soldered |
 | Q1 in the head shorted | 5 V always on the pins | limiter, wells around the pins, band trips Q7 | light stays green or 5 V without band: test at build |
@@ -80,4 +86,4 @@ Hidden faults wait for a second fault. Test every trip once after building ([TES
 4. In a room above about 28 °C the program will often stop the charge. That is on purpose.
 5. With a cell below about 3.3 V the 1 ms checks may restart the charger's own 30 min and 10 h timers. The program stops after 30 min below 3.0 V and after 5 h (P).
 6. The skin side trip can be as high as 43.1 °C (C). For hours on skin that is too warm: one more reason to charge off the wrist only.
-7. The base of the head does not stop somebody who lifts a very loose band 6 mm off the arm and pushes the head under it. Rule: take the band off.
+7. The base of the head does not stop somebody who lifts a very loose band off the arm and pushes the head under it. With 3 mm of lift and some tilt the base must still sink 3.2 mm into the arm (C). Soft flesh can give way by that much. Rule: take the band off.

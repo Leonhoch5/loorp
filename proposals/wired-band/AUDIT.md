@@ -1,6 +1,6 @@
 # Release audit, band and charging head, prototype 3
 
-28 December 2026. Starting point: commit `8e6915b` (prototype 2). This audit replaces `order/REVIEW.md`.
+28 December 2026, starting point commit `8e6915b` (prototype 2). **Updated on 29 December for prototype 3.1; changed lines are marked 3.1.** The verdicts and the latest checks are in [GATE.md](GATE.md), which counts if the two differ.
 
 **How to read the evidence.** **N** read in the schematic / net list. **D** data sheet or shop page. **C** calculated from data sheet limits. **S** simulated with simple models. **P** program tested on a PC. **M** measured on hardware: **there is no M anywhere in this project yet.** **?** unknown.
 ERC and DRC show that drawing and board agree. They prove neither electrical safety nor reliability.
@@ -12,7 +12,7 @@ ERC and DRC show that drawing and board agree. They prove neither electrical saf
 | | Verdict | Condition or reason |
 |---|---|---|
 | **Band board** | **READY FOR PCBA MANUFACTURING** | preview of the shop must match, no replacement parts |
-| **Charging head board** | **READY FOR PCBA MANUFACTURING** | same. Board unchanged since prototype 2 |
+| **Charging head board** | **READY FOR PCBA MANUFACTURING** | same. 3.1: circuit unchanged, copper pulled back from the edge, new files |
 | **Battery** | **NOT READY** | no cell found with a final data sheet, a thickness tolerance and test reports. Section 5 |
 | **Charging safety** | **NOT VERIFIED** | every protection exists on paper and in simulation only |
 | **Wearable mechanics** | **NOT VERIFIED** | fits in CAD. No sweat-proof contact has been sourced. Nothing printed, nothing worn |
@@ -149,7 +149,7 @@ Limit: a very loose band can be lifted off the arm that far. Then the pulse chec
 | Board too hot | U7 | no | U7 | 10 ms after the limit | yes | S, D | A10 |
 | Skin side too hot | U9 | no | U9 | 10 ms after the limit | yes | S, C | A10, D1 |
 
-**The common point is U8** (latch and fault memory in one chip). When all of it dies in the "on" position, U7, U9, U10 and U11 have no voice. The cell then still gets a normal charge from U2: 25 to 33 mA, 4.2 V, sensor 2. A second failure would be dangerous. It is hidden, so every band must pass A10 to A18 after building. A second latch chip would remove this; I did not add it, because it takes two failures and the board is a prototype under watch.
+**The common point was U8** (latch and fault memory in one chip). In prototype 3 a U8 that died in the "on" position silenced U7, U9, U10 and U11: a hot cell still got 29 mA (S). **3.1: the spare half of U10 now opens the charging switch directly**, 0 mA from 10 ms after the trip, with U8 dead or stuck (S). With U8 dead the fault is not stored, the head is not told, and the heartbeat is gone. One hidden case is left: a short inside U8 that holds the trip line at 3.3 V. So every band must still pass A10 to A20 after building. Details: [GATE.md](GATE.md), section 4.
 
 ## 9. Critical requirements
 
@@ -176,23 +176,23 @@ Limit: a very loose band can be lifted off the arm that far. Then the pulse chec
 | | Band | Charging head |
 |---|---|---|
 | ERC | 0 errors, 10 warnings | 0 errors, 1 warning |
-| DRC | 0 errors, 141 warnings, 0 unconnected | 0 errors, 15 warnings, 0 unconnected |
+| DRC (3.1) | 0 errors, 144 warnings, 0 unconnected | 0 errors, 15 warnings, 0 unconnected |
 | Board against schematic | same | same |
-| Exported files read back by a second program | 97 nets, no open, no short | 33 nets, no open, no short |
+| Exported files read back by a second program | no open, no short | no open, no short |
 | Same with copper 0.04 mm thinner on each side | no open, no short | no open, no short |
 | Direction, pin by pin against the shop's own shapes | 44 parts, 0 wrong, 0 unproven | 16 parts, 0 wrong, 0 unproven |
-| Parts without a direction | 85 | 41 |
+| Parts without a direction (3.1) | 86 | 41 |
 | Kinds of parts: Basic / Preferred / Extended | 32 / 17 / 11 | 22 / 5 / 5 |
-| Built again from a fresh copy | same shapes, holes, parts list and positions | files unchanged since prototype 2 |
+| Built again from a fresh copy (3.1) | same shapes, holes, parts list and positions | same |
 
 **Every warning with reason and decision: [order/WARNINGS.md](order/WARNINGS.md).** In short:
 
 | Warning | Number | Decision |
 |---|---|---|
-| Part outlines with their safety margin touch | 128 + 12 | acceptable, real bodies at least 0.30 mm apart |
-| Closer than JLCPCB's table advises, all but one next to a leadless chip (0.32 to 0.98 mm, table 1.0) | 21 + 3 | **acceptable with risk** |
-| Narrow copper notch | 4 | acceptable, thinner-copper test passes |
-| Ground pad with one spoke | 9 + 3 | acceptable |
+| Part outlines with their safety margin touch | 131 + 12 | acceptable, real bodies at least 0.30 mm apart |
+| Closer than JLCPCB's table advises, all but one next to a leadless chip (0.32 to 0.98 mm, table 1.0) | 20 + 3 | **acceptable with risk** |
+| Narrow copper notch | 5 | acceptable, thinner-copper test passes |
+| Ground pad with one spoke | 8 + 3 | acceptable |
 | Symbol differs from library, two-way pin on a supply | 10 + 1 | acceptable, on purpose |
 
 The 13 pairs of 0.20 to 0.28 mm: 11 now meet the table, 2 were opened up but stay next to a leadless chip. The table with parts, gaps, nets and limits is in WARNINGS.md. JLCPCB's limits used: different pads 0.15 mm, pad to track 0.10 mm ([capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)); we have 0.18 and 0.127.
@@ -221,7 +221,7 @@ Scarcest parts on 27 December: BPW34S-Z 1,355, infrared LED 2,082, MMA8452Q 2,32
 | `sim_wear.*`, `limits.*`, `thermal.*`, `cost.*` | new circuit, new numbers |
 | `CELLS.md`, `SAFETY.md`, `TESTS.md`, `order/*.md` | as above. `order/REVIEW.md` is replaced by this file |
 
-Not touched: `main`, `hardware/`, `firmware/`, `case/`, `app/` of the older band, and the order files of the head.
+Not touched: `main`, `hardware/`, `firmware/`, `case/`, `app/` of the older band. The order files of the head were the same as in prototype 2; **in 3.1 they are new**. What 3.1 changed: [GATE.md](GATE.md), section 2.
 
 ## 13. Order files
 
@@ -230,7 +230,7 @@ Not touched: `main`, `hardware/`, `firmware/`, `case/`, `app/` of the older band
 | Band | `order/wired_band/` | `loorp_wired_band_gerbers.zip`, `_BOM.csv`, `_CPL.csv` |
 | Head | `order/charging_head/` | `loorp_charging_head_gerbers.zip`, `_BOM.csv`, `_CPL.csv` |
 
-Settings, also in Chinese, and the note for the shop's engineer: [order/README.md](order/README.md). Older files of the band must be deleted.
+Settings, also in Chinese, and the note for the shop's engineer: [order/README.md](order/README.md). Older files of band **and head** must be deleted (3.1).
 
 ## 14. Cost, two complete devices in Shanghai
 
@@ -265,4 +265,4 @@ Settings, also in Chinese, and the note for the shop's engineer: [order/README.m
 6. **C3, C7:** sweat on the contacts with voltage, head on a worn band.
 7. **D1 to D7:** skin temperature, materials, pulse while moving, radio on the wrist, one week of wearing.
 
-The simulation has 48 cases and all pass. It uses simple models: it shows logic and timing, nothing about real parts, heat or sweat.
+The simulation has 64 cases (3.1) and all pass. It uses simple models: it shows logic and timing, nothing about real parts, heat or sweat.
