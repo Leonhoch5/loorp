@@ -1,0 +1,52 @@
+1  INPUT VOLTAGE OF THE CHARGER
+   VRECT: 0 to 8.36 V (D5 BZT52B8V2, 2 %; link model at 18 mA: 8.35 V). U101 is rated for 30 V in.
+   U101 out 5.0 V +-2 %: 4.9 to 5.1 V. Q103 at 60 mA, 85 mOhm at 2.5 V gate: 5 mV.
+   U102 window: 4.45 to 6.45 V. Room above: 1.35 V. Room below: 0.45 V when VRECT is above 5.3 V.
+   VRECT where U101 falls out of regulation at 58 + 6 mA: about 5.31 V (245 mV at 50 mA, typical). At VRECT 5.05 V: V5 = 4.74 V, still above 4.46 V.
+
+2  CELL THERMISTOR AT U102 (nominal, then all corners of the data sheet and 1 % parts, B 3435 +-1 %)
+   parallel none   hot stop: nominal 41.3, all corners  41.6    38.3 to  45.1 C | cold stop: nominal 3.0, all corners   3.3     1.2 to   5.2 C
+   parallel 200 k  hot stop: nominal 40.5, all corners  40.8    37.5 to  44.2 C | cold stop: nominal 0.1, all corners   0.3    -1.9 to   2.5 C
+   parallel 237 k  hot stop: nominal 40.6, all corners  40.9    37.6 to  44.4 C | cold stop: nominal 0.6, all corners   0.8    -1.4 to   3.0 C
+   resistance at the hot stop 5.50 k, at the cold stop 25.0 k (network)
+   open thermistor, 200 k alone: fold-back current 4 to 6.5 uA gives 0.79 to 1.31 V. Danger starts at 1.55 V: ok
+   open thermistor, 237 k alone: fold-back current 4 to 6.5 uA gives 0.94 to 1.56 V. Danger starts at 1.55 V: NOT ok
+   self-heating of the thermistor at 25 C: 25 uW, 0.013 C in air (2 mW/C)
+   warm resume: 20 mV lower temperature threshold = 2.0 C below the stop, by itself
+
+3  COMPARATORS (1 % parts, B +-1 %, offset +-9 mV)
+   skin side, V5 5.0 V      trip at  40.8    39.2 to  42.4 C
+   skin side, V5 4.7 V      trip at  40.8    39.2 to  42.5 C
+   pack coil, 4.2 V         trip at  43.5    41.4 to  45.7 C
+   pack coil, 3.3 V         trip at  43.5    41.2 to  45.9 C
+   skin side open detector  trip at -10.3   -11.4 to  -9.2 C
+   pack open detector       trip at  -1.0    -2.1 to   0.2 C
+
+4  CHARGE CURRENT, RISET 10.5 k
+   44.3 / 50.2 / 58.2 mA (min, typ, max). Cell limit 0.5C = 60 mA. Pre-charge below 2.5 V: about 10 mA, chip stops after 30 min.
+
+5  HEAT IN THE BAND WHILE CHARGING (mW)
+   VRECT  cell    LDO   chip  diodes  coil  total
+   5.20 V 3.8 V     14     58     41     25    138   LDO +3 C, chip +8 C above the board
+   5.20 V 3.0 V     16    113     47     32    209   LDO +3 C, chip +15 C above the board
+   6.00 V 3.8 V     56     60     41     25    182   LDO +12 C, chip +8 C above the board
+   6.50 V 3.0 V     96    116     47     32    292   LDO +20 C, chip +15 C above the board
+   8.35 V 3.0 V    214    116     47     32    410   LDO +45 C, chip +15 C above the board
+   5.20 V 2.0 V      4     30     12      2     47   LDO +1 C, chip +4 C above the board
+   Today (TP4054 from 4.7 V, 50 mA): about 113 mW. The regulator makes the band warmer, not cooler.
+
+6  HEAT WITH THE CHARGER OFF AND THE COIL ON AT FULL POWER (from the link model, 4.2 V pack)
+   snug 127 mW, normal 133 mW, loose 301 mW (153 mW of it in D5). The band cannot switch this off.
+
+7  SURFACE (ASSUMED: 52 cm2 to air at 10 W/m2K free or 5 covered, 9.75 cm2 to skin at 20 W/m2K, skin 34 C)
+   heat     air 25 C       air 30 C       air 35 C       air 40 C       (free / covered)
+   113 mW   29.0 / 31.3 C   32.7 / 34.2 C   36.3 / 37.1 C   39.9 / 39.9 C   
+   140 mW   29.4 / 31.9 C   33.0 / 34.8 C   36.7 / 37.6 C   40.3 / 40.5 C   
+   170 mW   29.8 / 32.6 C   33.5 / 35.5 C   37.1 / 38.3 C   40.7 / 41.2 C   
+   301 mW   31.7 / 35.5 C   35.3 / 38.3 C   38.9 / 41.2 C   42.6 / 44.0 C   
+
+8  TIMES
+   heartbeat stops: gate 2.1 V falls below 0.65 V (AO3400A threshold, min) after 117 ms (parts +-10 %: up to 152 ms)
+   trip: comparator pulls C108 (100 nF) down with at least 6 mA in 55 us, then R104 and the gate charge (about 7 nC) open Q103 in about 175 us
+   TALK load: 15 mA, 80 mW at 5.2 V, 206 mW at 8.36 V (R101 and R122: 125 mW each)
+   second sensor, heating pulse: 1.21 mW at 35 C, +0.60 C in still air at 2 mW/C

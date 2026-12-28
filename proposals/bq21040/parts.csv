@@ -1,0 +1,103 @@
+Board,Reference,Value,Footprint,LCSC,MPN,New or as today
+band,J1,COIL A,TestPoint_THTPad_D1.5mm_Drill0.7mm,,,as today
+band,J2,COIL B,TestPoint_THTPad_D1.5mm_Drill0.7mm,,,as today
+band,C1,22n,C_0402_1005Metric,C1532,,as today
+band,D1,1N5819WS,D_SOD-323,C191023,1N5819WS,as today
+band,D2,1N5819WS,D_SOD-323,C191023,1N5819WS,as today
+band,D3,1N5819WS,D_SOD-323,C191023,1N5819WS,as today
+band,D4,1N5819WS,D_SOD-323,C191023,1N5819WS,as today
+band,C3,10u 25V,C_0603_1608Metric,C96446,,as today
+band,D5,BZT52B8V2,D_SOD-123,C22399882,BZT52B8V2,as today
+band,R1,330k,R_0402_1005Metric,C25778,,as today
+band,R2,100k,R_0402_1005Metric,C25741,,as today
+band,R101,680R,R_0805_2012Metric,C17798,,new
+band,R122,680R,R_0805_2012Metric,C17798,,new
+band,Q101,AO3400A,SOT-23,C20917,AO3400A,new
+band,R102,100k,R_0402_1005Metric,C25741,,new
+band,U101,TPS70950,SOT-23-5,C96028,TPS70950DBVR,new
+band,C101,100n 16V,C_0402_1005Metric,C1525,,new
+band,C102,10u,C_0402_1005Metric,C15525,,new
+band,D101,1N5819WS,D_SOD-323,C191023,1N5819WS,new
+band,Q102,AO3401A,SOT-23,C15127,AO3401A,new
+band,D103,1N5819WS,D_SOD-323,C191023,1N5819WS,new
+band,R103,100k,R_0402_1005Metric,C25741,,new
+band,U3,XC6206P332,SOT-23-3,C5446,XC6206P332MR-G,as today
+band,C5,1u,C_0402_1005Metric,C52923,,as today
+band,C6,10u,C_0402_1005Metric,C15525,,as today
+band,Q103,AO3401A,SOT-23,C15127,AO3401A,new
+band,R104,100k,R_0402_1005Metric,C25741,,new
+band,Q104,AO3400A,SOT-23,C20917,AO3400A,new
+band,Q105,AO3400A,SOT-23,C20917,AO3400A,new
+band,U102,BQ21040,SOT-23-6,C202311,BQ21040DBVR,new
+band,C103,1u,C_0402_1005Metric,C52923,,new
+band,R105,10k,R_0402_1005Metric,C25744,,new
+band,R123,510R,R_0402_1005Metric,C25123,,new
+band,C104,10u,C_0402_1005Metric,C15525,,new
+band,BT1,402020 120 mAh + 10k,,,,new
+band,R106,200k,R_0402_1005Metric,C25764,,new
+band,C105,100n,C_0402_1005Metric,C1525,,new
+band,R108,100k,R_0402_1005Metric,C25741,,new
+band,C106,1n,C_0402_1005Metric,C1523,,new
+band,Q106,2N7002,SOT-23,C8545,2N7002,new
+band,R107,100k,R_0402_1005Metric,C25741,,new
+band,R114,10k,R_0402_1005Metric,C25744,,new
+band,R121,15k,R_0402_1005Metric,C25756,,new
+band,C109,100n,C_0402_1005Metric,C1525,,new
+band,U104,TMP302A,SOT-563,C2877557,TMP302ADRLR,new
+band,R115,47k,R_0402_1005Metric,C25792,,new
+band,TH101,10k B3435,,,,new
+band,C110,10n,C_0402_1005Metric,C15195,,new
+band,C115,10n,C_0402_1005Metric,C15195,,new
+band,R116,47k,R_0402_1005Metric,C25792,,new
+band,R117,5.6k,R_0402_1005Metric,C25908,,new
+band,R118,47k,R_0402_1005Metric,C25792,,new
+band,R119,47k,R_0402_1005Metric,C25792,,new
+band,U105,LM393,SOIC-8_3.9x4.9mm_P1.27mm,C7955,LM393DR2G,new
+band,C113,100n,C_0402_1005Metric,C1525,,new
+band,U103,SN74HCS74,DHWQFN-14-1EP_2.5x3mm_P0.5mm_EP1x1.5mm,C2919014,SN74HCS74BQAR,new
+band,R111,100k,R_0402_1005Metric,C25741,,new
+band,C108,100n,C_0402_1005Metric,C1525,,new
+band,C107,100n,C_0402_1005Metric,C1525,,new
+band,R112,100k,R_0402_1005Metric,C25741,,new
+band,R113,100k,R_0402_1005Metric,C25741,,new
+band,C111,100n,C_0402_1005Metric,C1525,,new
+band,D102,1N4148WS,D_SOD-323,C2128,1N4148WS,new
+band,D104,1N4148WS,D_SOD-323,C2128,1N4148WS,new
+band,C112,100n,C_0402_1005Metric,C1525,,new
+band,R120,1M,R_0402_1005Metric,C26083,,new
+band,R109,10k,R_0402_1005Metric,C25744,,new
+band,R110,1k,R_0402_1005Metric,C11702,,new
+band,TH102,10k B3435,,,,new
+band,C114,1n,C_0402_1005Metric,C1523,,new
+band,U1,nRF52832 (part),,C77540,,as today
+pack,Q201,AO3401A,SOT-23,C15127,AO3401A,new
+pack,R201,100k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C149504,,new
+pack,C201,10n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C1710,,new
+pack,R202,10k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17414,,new
+pack,Q202,AO3400A,SOT-23,C20917,AO3400A,new
+pack,C12,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C15850,,as today
+pack,C13,10u,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C15850,,as today
+pack,Q1,AO3401A,SOT-23,C15127,AO3401A,as today
+pack,R13,10k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17414,,as today
+pack,D5,1N5819WS,D_SOD-323_HandSoldering,C191023,1N5819WS,as today
+pack,Q2,AO3400A,SOT-23,C20917,AO3400A,as today
+pack,C10,330n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C1740,,as today
+pack,J4,TX COIL A,TestPoint_THTPad_D1.5mm_Drill0.7mm,,,as today
+pack,J5,TX COIL B,TestPoint_THTPad_D1.5mm_Drill0.7mm,,,as today
+pack,U201,SN74HCS74,DHWQFN-14-1EP_2.5x3mm_P0.5mm_EP1x1.5mm,C2919014,SN74HCS74BQAR,new
+pack,R203,100k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C149504,,new
+pack,SW1,button,SW_SPST_TS-1088-xR020,C720477,TS-1088-AR02016,as today
+pack,C202,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C49678,,new
+pack,R204,100k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C149504,,new
+pack,R205,100k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C149504,,new
+pack,C203,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C49678,,new
+pack,R206,68k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17801,,new
+pack,TH201,10k B3435,,,,new
+pack,C204,10n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C1710,,new
+pack,C206,10n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C1710,,new
+pack,R207,68k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17801,,new
+pack,R208,5.1k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C27834,,new
+pack,R209,68k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17801,,new
+pack,R210,30k,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17621,,new
+pack,U202,LM393,SOIC-8_3.9x4.9mm_P1.27mm,C7955,LM393DR2G,new
+pack,C205,100n,C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,C49678,,new
