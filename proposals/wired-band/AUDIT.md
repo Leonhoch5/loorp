@@ -203,9 +203,9 @@ Scarcest parts on 27 December: BPW34S-Z 1,355, infrared LED 2,082, MMA8452Q 2,32
 
 | | Now | Prototype 2 |
 |---|---|---|
-| Band board | 42.0 x 22.0 x 0.8 mm, 4 layers | 40.0 x 22.0 |
+| Band board | 42.0 x 22.0 x 1.0 mm, 4 layers | 40.0 x 22.0 |
 | Head board | 26.0 x 21.0 x 1.0 mm, 2 layers | same |
-| Pod | 45.1 x 25.1 x 10.25 mm, 53.9 mm with strap bars | 43.1 x 25.1 x 9.45, 51.9 |
+| Pod | 45.1 x 25.1 x 10.45 mm, 53.9 mm with strap bars | 43.1 x 25.1 x 9.45, 51.9 |
 | Head | 29.4 x 25.8 x 15.3 mm, base 25 mm further under the pod | 29.4 x 25.8 x 9.1 |
 
 ## 12. What changed, and why
@@ -234,7 +234,23 @@ Settings, also in Chinese, and the note for the shop's engineer: [order/README.m
 
 ## 14. Cost, two complete devices in Shanghai
 
-**No line comes from a cart.** P = price list or published fee, A = my assumption. Yuan, 6.69 per dollar. [cost.txt](cost.txt)
+**Real quote, jlcpcb.com, 29 December 2026** (5 boards each, 2 assembled, Economic, 1.0 mm, before shipping and tax):
+
+| | Band | Head | Together |
+|---|---|---|---|
+| Boards | $8.05 | $4.15 | $12.20 |
+| Parts | $30.75 | $8.42 | $39.17 |
+| Fee for Extended parts, $3.09 each | $33.99 (11) | $15.45 (5) | $49.44 |
+| Set-up | $8.24 | $8.24 | $16.48 |
+| Stencil | $1.55 | $1.55 | $3.10 |
+| Placing | $2.44 | $0.95 | $3.39 |
+| Confirm placement | $0.45 | $0.45 | $0.90 |
+| Nitrogen | $0.86 | $0.86 | $1.72 |
+| **Together** | **$86.33** | **$40.07** | **$126.40** |
+
+The assembly remark and crystal Y2 can still cost extra after JLCPCB's review. My estimate was $102.07, the quote is 24 % higher. With this quote two devices cost **$174 to 231, or $87 to 115 each**, before JLCPCB's shipping and tax. All other lines are still estimates ([cost.txt](cost.txt)).
+
+**The same bought at jlc.com in China: no line comes from a cart.** P = price list or published fee, A = my assumption. Yuan, 6.69 per dollar.
 
 | | From | To | |
 |---|---|---|---|
@@ -266,3 +282,28 @@ Settings, also in Chinese, and the note for the shop's engineer: [order/README.m
 7. **D1 to D7:** skin temperature, materials, pulse while moving, radio on the wrist, one week of wearing.
 
 The simulation has 64 cases (3.1) and all pass. It uses simple models: it shows logic and timing, nothing about real parts, heat or sweat.
+
+## 16. Part swaps that were checked and rejected
+
+Checked on 29 December 2026 to save JLCPCB's fee of $3.09 for each kind of Extended part. **Result: no swap. Every part stays in BOM and CPL, JLCPCB solders all of them.** Only U4 is soldered by hand, as before. The best plan without losing a protection would have saved $9.27 per order.
+
+Basic and Preferred parts cost no fee on the Economic line ([JLCPCB](https://jlcpcb.com/help/article/pcb-assembly-faqs)). I went through a [list of the 1,546 parts without a fee](https://lrks.github.io/jlcpcb-economic-parts/active.html), read on 29 December, made by a private person. Prices are from the parts list of 27 December. Limits are calculated (C).
+
+| Part | Idea | Why not |
+|---|---|---|
+| **Fuse F1, band and head** | same part, soldered by hand, $3.09 each | a hidden bridge or swapped fuses work like good ones and nobody notices. No fuse is free of the fee. JLCPCB solders them, test A0 looks at them |
+| **Light sensors PD1, PD2** (BPW34S-Z) | same part, soldered by hand, $3.09 | PD2 is 0.18 mm from R47, which belongs to a protection. No free one |
+| Infrared LED | leave it out, about $3.19 | blood oxygen is gone. Too small (0603) for a safe joint by hand |
+| Thermistors TH1, TH3 (10k) | by hand | 0402. A bad joint reads "cold": no trip, and nobody notices. No free one |
+| Board switch U7 (TMP302A) | thermistor and one more LM393B, about $2.80 less | an open thermistor never trips, unnoticed. The only sensor of another type is lost. No room on the board |
+| Comparators, 3 x LM393B | ordinary LM393 (C7955) without a fee, about $4 less | **weaker protection.** Current trip 38.1 to 52.6 mA becomes 33.2 to 57.7: up to 33.0 is normal charging, 60 is the limit of the cell. Cell trip 34.7 to 37.7 °C becomes 34.0 to 38.4, skin trip 39.7 to 43.1 °C becomes 38.9 to 44.0. Larger case, no room |
+| Charger U2 (BQ21040) | by hand | a bad joint at pin 1 charges without the temperature check, unnoticed |
+| Charger U2 | TP4054, TP4056, TP4057 without a fee | no input for a temperature sensor |
+| Latches (SN74HCS74), limiter of the head (TPS25200) | another part, or by hand | no free one. No legs on the case: joints cannot be seen |
+| USB-C socket | by hand, $3.09 | gaps of 0.27 mm next to 5 V, and before the fuse |
+| Processor (nRF52832), 32 MHz crystal | another part, or by hand | no free one. No legs |
+| Motion sensor (MMA8452Q) | MPU-6050, the only free one | $20.19 each instead of $3.15: about $31 more for two bands, fee already taken off |
+| Motion sensor | SC7A20HTR, C19274408, about $0.29 | keeps the fee. Saves about $6 on parts, needs a new footprint and a new program. Worth a look when the MMA8452Q runs out (it is no longer made) |
+| Both boards in one panel | one order instead of two | JLCPCB [charges extra](https://jlcpcb.com/help/article/in-what-cases-will-there-be-charged-extra) for different designs, for assembly panels too. The nubs of the panel would sit at edges with 0.25 mm of room |
+
+Rule for the next try: a protection part is only swapped when the new limits are at least as tight, an open or bad joint is still noticed, and the joint can be seen or measured.

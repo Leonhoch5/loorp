@@ -112,7 +112,7 @@ All from the CAD and the finished board file ([case/mechanics.txt](case/mechanic
 | Skin contact | plate stands 0 out of the pod | the strap must press it on. Not known on a real wrist |
 | Motion sensor | in the middle third, Z axis into the arm | the program uses the length of the vector, no axis is mixed up |
 | Antenna | magnet 5.7, cell 8.9, contact 10.8, **motor 0.2** away | costs range, tune in the closed pod (D5) |
-| Strap bars | 2.2 x 6.3, 17 MPa at 50 N | factor 2 or more for tough resin, before aging. Test C5 |
+| Strap bars | 2.2 x 6.5, 17 MPa at 50 N | factor 2 or more for tough resin, before aging. Test C5 |
 | Contacts | 0.3 below the surface, cover on when worn | plating open. **Gold does not survive sweat** |
 | Assembly | plate comes off as long as only tested | after gluing, the cell is reached only by cutting the silicone seam. Test pads lie under the motor: load the program first |
 
@@ -127,7 +127,7 @@ All from the CAD and the finished board file ([case/mechanics.txt](case/mechanic
 | Exported files against the net list | no open, no short | no open, no short |
 | Same with copper 0.04 mm thinner per side | no open, no short | no open, no short |
 | Copper, mask, paste, outline against the board file | same shapes ([geometry_check.txt](order/geometry_check.txt)) | same shapes |
-| Outline | 42 x 22 mm | 26 x 21 mm |
+| Outline, thickness | 42 x 22 mm, 1.0 mm (was 0.8, see [CHANGELOG.md](CHANGELOG.md)) | 26 x 21 mm, 1.0 mm |
 | Parts in BOM and CPL | 130 in 60 kinds | 57 in 32 kinds |
 | Direction, pin by pin against the shop's shapes | 44 parts, 0 wrong | 16 parts, 0 wrong |
 | Substitutes | none | none |

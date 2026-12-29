@@ -5,6 +5,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(
 import cadquery as cq, case as C
 from case import rr, box
 # ---- pod: board 6 mm longer, no coil, no ferrite. Room for the cell 5.5 mm high: cell 4.3 at most, film sensor 0.6, swelling 0.4, foam 0.2 when squeezed
+C.T_BOARD=1.0; C.Z_CELL=C.Z_BOARD+C.T_BOARD+.15       # 1.0 mm board: the shop's economic assembly line refuses 4 layers at 0.8. Everything above the board moves up by 0.2
 C.PW=42.0; C.IW=C.PW+2*C.GAP; C.OW=C.IW+2*C.WALL; C.T_FER=C.T_COIL=0; C.T_CELL=5.5; C.Z_FER=C.Z_CELL+C.T_CELL; C.Z_TOP=C.Z_FER+C.T_TOP
 PW,PH,IW,IH,OW,OH,Z_TOP=C.PW,C.PH,C.IW,C.IH,C.OW,C.OH,C.Z_TOP; px=lambda x:x-PW/2; py=lambda y:y-PH/2; Z_B=C.Z_BOARD+C.T_BOARD
 # ---- the interface: one set of numbers for band, head and drawings

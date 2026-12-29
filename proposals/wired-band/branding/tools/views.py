@@ -32,7 +32,7 @@ def complete(W,spp):
     S=Scene(); az=-152; d,r=around(az); pod(S,None,strap.closed()); head(S,T(*(r*-66+d*6),0)@T(z=-34.5)@T(rz=-8)); paper(S,az,-40.7,back=620); studio_lights(S,d,r+0*d,key=9.5)
     eye=d*300+r*-26+np.array([0,0,205.]); return S,look(eye,tuple(r*-31+[0,0,-19]),16.2,ap=.45,focus=np.linalg.norm(eye-np.array([-9,-4,5])),env=(.07,.07,.074,.22,.22,.23)),W,int(W*9/16),dict(vig=.25)
 def underside(W,spp):
-    S=Scene(); X=T(rx=180); X=T(z=10.55)@X; az=-118; d,r=around(az); pod(S,X,strap.OPEN_UNDER,board=True); paper(S,az,0,tone=.74); studio_lights(S,d,r,key=8.5)
+    S=Scene(); X=T(rx=180); X=T(z=10.75)@X; az=-118; d,r=around(az); pod(S,X,strap.OPEN_UNDER,board=True); paper(S,az,0,tone=.74); studio_lights(S,d,r,key=8.5)
     eye=d*205+np.array([12,0,205.]); return S,look(eye,(17,0,5),17.0,ap=.5,focus=np.linalg.norm(eye-np.array([0,0,10])),env=(.08,.08,.084,.26,.26,.27)),W,int(W*2/3),dict(vig=.22,exposure=1.05)
 def head(S,X=None,pushed=False):
     for n,m in (('head_bottom','head'),('head_top','head'),('usb','steel'),('pin_p_in' if pushed else 'pin_p','gold'),('pin_n_in' if pushed else 'pin_n','gold')): put(S,n,m,X)
@@ -49,7 +49,7 @@ def exploded(W,spp):
     S=Scene(); materials(S); az=-150; d,r=around(az); U=T(z=LIFT['shell'])
     for n,m in (('shell','shell'),('logo','logo')): put(S,n,m,U)
     for n,m in (('contact_p','gold'),('contact_n','gold'),('magnet_1','steel'),('magnet_2','steel')): put(S,n,m,T(z=LIFT['shell'],y=16))
-    put(S,'plate','plate',T(z=LIFT['plate']),2); put(S,'windows','window',T(z=LIFT['plate'])); put_board(S,T(z=LIFT['board'])); put(S,'motor','steel',T(z=LIFT['motor'])); put(S,'cell','foil',T(z=LIFT['cell'])); put_box(S,17.3-1.2,17.3+.12,-10.05,10.05,3.85+.25,3.85+3.65,'kapton',T(z=LIFT['cell']))
+    put(S,'plate','plate',T(z=LIFT['plate']),2); put(S,'windows','window',T(z=LIFT['plate'])); put_board(S,T(z=LIFT['board'])); put(S,'motor','steel',T(z=LIFT['motor'])); put(S,'cell','foil',T(z=LIFT['cell'])); put_box(S,17.3-1.2,17.3+.12,-10.05,10.05,4.05+.25,4.05+3.65,'kapton',T(z=LIFT['cell']))
     for n in('sensor_1','sensor_2'): put(S,n,'film',T(z=LIFT['sensor']))
     paper(S,az,-68,back=620); studio_lights(S,d,r,z=10,key=9.5)
     eye=d*430+np.array([0,0,215.]); return S,look(eye,(0,1,7),16.4,ap=.25,focus=np.linalg.norm(eye),env=(.12,.12,.124,.34,.34,.35)),W,int(W*5/4),dict(vig=.15)

@@ -48,7 +48,7 @@ def closed(**k):
 def side(out,back):
     """one side only, laid open: from the far end of the band along out to the recess, round the bar, and the tail along back"""
     return np.vstack([spline([*out[::-1],*UNDER])[:-1],spline([UNDER[-1],*OVER[:-2],*back])])
-# pod lying on its lid (the floor is at z = 10.55): the band runs away to one side, the tail between band and floor
+# pod lying on its lid (the floor is at z = 10.75): the band runs away to one side, the tail between band and floor
 OPEN_UNDER=smooth(side([(27.3,.30),(29.0,2.2),(31.5,5.0),(36,7.05),(45,8.42),(58,8.46),(64,8.9),(71,9.75),(80,9.88),(110,9.9),(150,9.9),(178,9.9)],[(27.5,6.55),(29.2,6.55),(32,7.55),(37,8.9),(45,9.86),(56,9.9)]))
 # exploded view: both sides straight out, a little lower at the ends
 OPEN_OUT=smooth(side([(27.3,-.55),(30,-1.0),(40,-1.9),(60,-3.4),(95,-6.0)],[(27.66,5.6),(28.3,3.2),(30.5,1.25),(36,.10),(45,-.75),(60,-1.98)]))

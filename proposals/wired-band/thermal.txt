@@ -32,11 +32,11 @@ EVERYTHING HERE IS CALCULATED. NOTHING HAS BEEN MEASURED.
 
 4  WARMING OF THE POD (area 37 cm2; on a table only 26 cm2 count)
    case                                             free air   on a table   on a bed, covered
-   charging, mean                                                   58 mW   +  2 C   +  2 C   +  5 C
+   charging, mean                                                   58 mW   +  2 C   +  2 C   +  4 C
    charging, highest moment, empty cell and 33 mA                  102 mW   +  3 C   +  4 C   +  8 C
    fault: 80 mA through the band, below every limit, until a heat trip  392 mW   + 11 C   + 15 C   + 30 C
-   fault: 164 mA, highest limit of the head, for 12 ms at most     804 mW   + 22 C   + 31 C   + 63 C
-   fault: head and its limit broken, 200 mA (fuse holds)           920 mW   + 25 C   + 36 C   + 72 C
+   fault: 164 mA, highest limit of the head, for 12 ms at most     804 mW   + 22 C   + 31 C   + 62 C
+   fault: head and its limit broken, 200 mA (fuse holds)           920 mW   + 25 C   + 35 C   + 71 C
    Charger chip, highest moment: 60 mW -> 3 C above the board. Diode D2: 13 mW.
    The mean values say nothing about the hottest spot. Only thermocouples can.
 

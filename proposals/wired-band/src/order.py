@@ -89,5 +89,5 @@ def go(n,pcb,bom,layers,W,H,note):
     print(n,'layers in zip',len(fs),'| parts',len(rows),'kinds',len(parts),'| on the board but not in the list:',sorted(on-set(L)))
 if __name__=='__main__':
     c='F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts'
-    go('wired_band','../board/loorp_wired_band.kicad_pcb','../bom_band.csv',c,42,22,'All parts on one side. U4 (memory chip, other side) is left out on purpose. 4 layers, 0.8 mm, green, lead-free HASL.')
+    go('wired_band','../board/loorp_wired_band.kicad_pcb','../bom_band.csv',c,42,22,'All parts on one side. U4 (memory chip, other side) is left out on purpose. 4 layers, 1.0 mm, green, lead-free HASL.')
     go('charging_head','../head/loorp_charging_head.kicad_pcb','../bom_head.csv',c.replace('In1.Cu,In2.Cu,',''),26,21,'All parts on one side. 2 layers, 1.0 mm, green, lead-free HASL. The two square pads take the spring pins later, by hand.')

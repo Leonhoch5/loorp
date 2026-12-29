@@ -1,5 +1,15 @@
 # Versions of the band with magnetic charging
 
+## Prototype 3.1, band board now 1.0 mm thick, 29 December 2026
+- **Band board 1.0 mm instead of 0.8 mm.** jlc.com and jlcpcb.com both refuse the economic assembly line for 4 layers at 0.8 mm (tried in their order forms). The order guide said 0.8 mm, that was wrong and is corrected. Circuit, copper, holes, Gerber, BOM and CPL files are unchanged; the thickness is only a setting in the shop. The boards keep the mark 3.1.
+- Pod 10.45 mm thick instead of 10.25 (10.75 at the symbol). **Only the pod shell changes: print `pod_shell` again.** Skin plate, contacts, cover and head stay the same.
+- Checked in CAD with the real board, exported from KiCad at 1.0 mm: 33 checks pass, 0 collisions, same distances as before. On the skin side nothing moves; board top, cell, motor and lid go up by 0.2 mm.
+- Antenna: TI's own board for it has 1.0 mm of FR-4 (readme 1.3, swrc062c), so 1.0 mm is closer to it than 0.8 mm was. Not checked on hardware: the antenna in the closed pod on a wrist (test D5 in [TESTS.md](TESTS.md)).
+- The renders still show the old height.
+- New test A0: look at both fuses with a magnifier and measure them before the first power.
+- Order guide: settings for jlcpcb.com. Cost: real quote, band $86.33 and head $40.07 instead of my estimate of $71.53 and $30.53.
+- A cheaper version ("3.2") was looked at and dropped. The rejected part swaps are in [AUDIT.md](AUDIT.md), section 16.
+
 ## Prototype 3.1, 29 December 2026 (branch `v0.2`)
 - **A dead U8 can no longer silence the heat and current trips.** The spare half of U10 opens the charging switch directly; one more resistor (R47). The same path covers a fault memory whose release line is stuck low.
 - Copper on both boards 0.30 mm from the edge (was 0.23), Q6 moved from 0.10 to 0.44 mm.

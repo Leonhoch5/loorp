@@ -15,6 +15,8 @@
 
 Two separate order lines, one per board. Do not combine them in one file.
 
+**Corrected on 29 December 2026: the band board is 1.0 mm thick.** This page said 0.8 mm before. That was wrong: Economic assembly refuses 4 layers at 0.8 mm, seen in the order forms of jlc.com and jlcpcb.com. JLCPCB's [public table](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) lists 0.8 mm for Economic and does not mention this limit. The Gerber files carry no thickness, so they stay the same. The 1.0 mm board needs the new `pod_shell` (10.45 mm).
+
 | | Band | Charging head | On the Chinese page |
 |---|---|---|---|
 | Layers | 4 | 2 | 板子层数 |
@@ -22,7 +24,7 @@ Two separate order lines, one per board. Do not combine them in one file.
 | Quantity | 5 (smallest) | 5 (smallest) | 板子数量 |
 | Different designs | 1 | 1 | 款数 |
 | Delivery | single pieces | single pieces | 单片出货 |
-| **Thickness** | **0.8 mm** | **1.0 mm** | 板厚 |
+| **Thickness** | **1.0 mm.** Not 0.8: then only Standard assembly is left | **1.0 mm** | 板厚 |
 | Colour, print | green, white | green, white | 阻焊颜色 / 字符颜色 |
 | Surface | HASL lead-free | HASL lead-free | 无铅喷锡 |
 | Copper | 1 oz (inner: standard) | 1 oz | 铜厚 |
@@ -46,7 +48,7 @@ The words on the Chinese page may differ a little: I know its field names, but c
 | 产品类型 | 消费类 (consumer). Not medical: that adds a paid test | same |
 | 确认生产稿 | 需要 | 需要 |
 | 拼板款数 / 出货方式 | 1 / 单片 | 1 / 单片 |
-| 成品板厚 | **0.8** | **1.0** |
+| 成品板厚 | **1.0** | **1.0** |
 | 层压, 阻抗 | 无要求. **Not 3313:** the cheap assembly line refuses it | - |
 | 阻焊 / 字符 | 绿色 / 白色 | same |
 | 阻焊覆盖 | 过孔盖油, or 过孔塞油 when it is free. With Gerber files the file decides | 过孔盖油 |
@@ -57,6 +59,50 @@ The words on the Chinese page may differ a little: I know its field names, but c
 | 是否SMT贴片 / 钢网 | 需要 / 不需要 | same |
 
 Sources: [assembly lines](https://www.jlc.com/portal/server_guide_30669.html), [limits](https://www.jlc.com/portal/vtechnology.html), [vias](https://www.jlc.com/portal/server_guide_4055.html).
+
+### The form on jlcpcb.com, as filled in on 29 December 2026
+
+| Field | Band | Head |
+|---|---|---|
+| Base material, layers, size, quantity | FR-4, 4, 42 x 22 mm, 5 | FR-4, 2, 26 x 21 mm, 5 |
+| Product type | Industrial/Consumer electronics | same |
+| Deburring/Edge rounding | No (Yes costs $0.10) | same |
+| Different design, delivery format | 1, Single PCB | same |
+| **PCB thickness** | **1.0 mm** | **1.0 mm** |
+| Colour, silkscreen, material | Green, White, FR4 TG135 | same |
+| **Surface finish** | **LeadFree HASL** | same |
+| Copper | outer 1 oz, inner 0.5 oz | 1 oz |
+| Specify layer sequence, stackup | No, No | - |
+| Via covering | Plugged | Tented |
+| Min via hole size/diameter | 0.3 mm/(0.4/0.45 mm) | same |
+| Confirm Production file | Yes, and tick **"Do not confirm automatically"** | same |
+| Mark on PCB | Remove Mark | same |
+| PCB Assembly | on, **Economic**, Top Side, **2** pieces | same |
+| Tooling holes | Added by JLCPCB (the remark keeps them away from the antenna) | Added by JLCPCB |
+| Confirm Parts Placement | Yes, and tick **"Do not confirm automatically"** | same |
+| Parts Selection | By Customer | same |
+| Stencil | No | No |
+| Product description | Research, education, DIY | same |
+
+What to expect there:
+- The site knows all 60 part kinds of the band and all 32 of the head. **Y2 (C32346) comes up not selected**, with the note that it is difficult to process. It is in stock: tick it. A fee can follow after the review.
+- The assembly remark is "quoted after review": it can cost something.
+- When the placement picture stays empty, reload the page. The work is saved.
+- On 29 December every pin 1 and every cathode in the preview agreed with `check_directions.png`, on both boards.
+
+Remarks, shortened to the limits of the page (assembly 500, PCB 200 characters):
+
+> **Band, assembly:** Smallest gap between part bodies is 0.30 mm; 0402 parts stand 0.32 to 1.0 mm from the QFN chips; parts stand 0.35 mm or more from the board edge. We know this is below your recommended spacing. Please place as drawn, or tell us before you start. U4 (back side) stays empty, do not add it. All round pads on the back stay without parts. No replacement parts without asking us first.
+
+> **Band, PCB:** Vias covered with solder mask. Copper is 0.30 mm from the edge, keep as drawn. Antenna end of the board (first 6 mm, the end without parts): no copper pour, no fiducials, no tooling holes.
+
+> **Head, assembly:** Smallest gap between part bodies is 0.30 mm; parts stand 0.35 mm or more from the board edge, except the USB-C socket, which stands at the edge on purpose. We know this is below your recommended spacing. Please place as drawn, or tell us before you start. The two bare 2 x 2 mm pads stay without parts. No replacement parts without asking us first.
+
+> **Head, PCB:** Vias covered with solder mask. Copper is 0.30 mm from the board edge, please keep it as drawn.
+
+jlc.com registers only with a phone number, also after WeChat, and did not accept a German one. jlcpcb.com takes an e-mail address and also delivers inside mainland China ([notice of July 2024](https://jlcpcb.com/news/update-vat-refund-policy-china): 8 % VAT then, check the rate).
+
+Cart on 29 December 2026, 2 assembled sets, nothing ordered: band $8.05 + $78.28, head $6.15 + $35.92 (the $4.15 special price goes to one design per cart), together $128.40. With one $20 assembly coupon and $2.07 shipping inside Guangdong: **$110.47**, before a possible tax and review fees. Only one coupon works per order.
 
 ## Steps
 
@@ -80,5 +126,5 @@ Rails: the cheap (economic) line needs none. If the shop asks for rails anyway: 
 
 ## After delivery
 
-Part A of [TESTS.md](../TESTS.md), without a cell. First power: 3.8 V, limit 50 mA. The head needs no program.
+Part A of [TESTS.md](../TESTS.md), without a cell. **Before any power: test A0, both fuses with a magnifier and a meter.** First power: 3.8 V, limit 50 mA. The head needs no program.
 **Never connect the charging head while a bench supply is on J3 and J4:** the charger would push into the supply.

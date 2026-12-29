@@ -36,6 +36,6 @@ def ex(b,zone,V):
 V2=lambda x,y: pn.VECTOR2I(mm(100+x),mm(100+y))
 OUT='../board/loorp_wired_band.kicad_pcb'
 _w=proj.write; proj.write=lambda d,n: _w(d,n,power=('VBAT','VIN','VF','VP','VSYS','VCHG','MOT_N','LG','LED_COM','BAT','CELL_N'))
-build('wband',OUT,42,22,3.5,.8,4,[(0,0),(5.85,0),(5.85,22),(0,22)],extra=ex)
+build('wband',OUT,42,22,3.5,1.0,4,[(0,0),(5.85,0),(5.85,22),(0,22)],extra=ex)
 t=open('../board/fp-lib-table').read(); open('../board/fp-lib-table','w').write(t.replace('  (lib (name "loorp")','  (lib (name "Fuse")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Fuse.pretty")(options "")(descr ""))\n  (lib (name "loorp")'))
 t=open('../board/sym-lib-table').read(); open('../board/sym-lib-table','w').write(t.replace('  (lib (name "loorp")',''.join(f'  (lib (name "{l}")(type "KiCad")(uri "${{KICAD10_SYMBOL_DIR}}/{l}.kicad_symdir")(options "")(descr ""))\n' for l in ('Comparator','Diode'))+'  (lib (name "loorp")'))

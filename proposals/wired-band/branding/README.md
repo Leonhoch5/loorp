@@ -42,7 +42,7 @@ Type: **Inter**, SemiBold for headlines, Regular for text (free, SIL Open Font L
 
 ## The symbol on the pod
 
-9.0 x 6.6 mm in the middle of the lid, raised 0.3 mm, small version of the symbol. It stands upright when the arm points away from you. The lid keeps its full 0.9 mm below, no sensor, contact or antenna is touched, and the board was not changed for it. The pod is 10.55 mm thick there instead of 10.25.
+9.0 x 6.6 mm in the middle of the lid, raised 0.3 mm, small version of the symbol. It stands upright when the arm points away from you. The lid keeps its full 0.9 mm below, no sensor, contact or antenna is touched, and the board was not changed for it. The pod is 10.75 mm thick there instead of 10.45.
 
 It is printed in one piece with the pod, so it comes out **black on black**. The pictures show it filled with white paint: wipe paint over it, then rub the flat top clean the other way round, or use a paint pen. Black on black is the quieter version and costs nothing.
 
@@ -59,7 +59,7 @@ Woven nylon, black, 20 mm wide, about 1.3 mm thick, one piece. Each end goes up 
 | ![Hero](renders/hero.jpg) | ![Three-quarter view](renders/three_quarter.jpg) |
 | Band | From the side of the charging contacts |
 | ![Top](renders/top.jpg) | ![Side](renders/side.jpg) |
-| Top, with the symbol | Side. 10.25 mm thick |
+| Top, with the symbol | Side. Drawn with the older 0.8 mm board: 10.25 mm, now 10.45 |
 | ![Underside](renders/underside.jpg) | ![Charging head](renders/charging.jpg) |
 | Skin side: two light sensors, five lamps between them, strap laid open | Charging head and pod, both contact sides, strap taken off. The band must be **off the wrist** to charge |
 | ![Set](renders/complete.jpg) | ![Exploded view](renders/exploded.jpg) |

@@ -12,7 +12,7 @@
 
 | | | |
 |---|---|---|
-| Pod | 45.1 x 25.1 x 10.25 mm, 10.55 at the raised symbol, 53.9 mm long with the strap bars | CAD |
+| Pod | 45.1 x 25.1 x 10.45 mm, 10.75 at the raised symbol, 53.9 mm long with the strap bars | CAD |
 | Pulse | three green lamps, one red, one infrared, two light sensors | D |
 | Movement | 3-axis sensor MMA8452Q | D |
 | Skin temperature | diode at the skin plate. Temperature of the plate, not of the body | A |

@@ -1,4 +1,4 @@
-BOARD 42.0 x 22.0 mm, 4 layers, 0.8 mm thick
+BOARD 42.0 x 22.0 mm, 4 layers, 1.0 mm thick
 131 parts to fit; on the cell side by hand: ['U4']
 
 ANTENNA

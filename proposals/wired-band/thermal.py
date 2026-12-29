@@ -52,7 +52,7 @@ for n,k in C:
 r=R[C[0][0]]; p=r['parts']; print(f"\n   Where the power goes, usual case, mean: from USB {p['inp']:.0f} mW = stored {p['use']:.0f} + charger {p['ch']:.0f} + diode {p['di']:.0f} + band electronics {p['own']:.0f} + fuse and switch {p['fu']:.0f} + cell {p['cell']:.0f} + cable and head {p['cable']:.0f}")
 ef=[x['eta'] for x in R.values()]; print(f"   So: {100*min(ef):.0f} to {100*max(ef):.0f} % from the USB socket, by calculation. The 75 % of the first study left out the diode, the fuse, the cable and the electronics.")
 print(f"   From the wall socket it is less: a small USB charger gives perhaps 60 to 75 % at 0.3 W (A), so {100*min(ef)*.6:.0f} to {100*max(ef)*.75:.0f} %. One charge takes {r['wh']:.2f} Wh from USB; 46 a year are {46*r['wh']/.65:.0f} Wh from the wall. Heat matters, the bill does not.")
-A=(2*45.1*25.1+2*(45.1+25.1)*10.25)*1e-6; At=(45.1*25.1+2*(45.1+25.1)*10.25)*1e-6
+A=(2*45.1*25.1+2*(45.1+25.1)*10.45)*1e-6; At=(45.1*25.1+2*(45.1+25.1)*10.45)*1e-6
 print(f'\n4  WARMING OF THE POD (area {A*1e4:.0f} cm2; on a table only {At*1e4:.0f} cm2 count)'); print('   case                                             free air   on a table   on a bed, covered')
 cases=[('charging, mean',r['band']),('charging, highest moment, empty cell and 33 mA',1e3*sum(step(.0330,3.0,5.25)[k] for k in('ch','di','fu','own'))+1e3*.0330**2*.2),('fault: 80 mA through the band, below every limit, until a heat trip',80*4.9),('fault: 164 mA, highest limit of the head, for 12 ms at most',164*4.9),('fault: head and its limit broken, 200 mA (fuse holds)',200*4.6)]
 for n,w in cases: print(f'   {n:62s} {w:4.0f} mW   +{w/1e3/(10*A):3.0f} C   +{w/1e3/(10*At):3.0f} C   +{w/1e3/(5*At):3.0f} C')
