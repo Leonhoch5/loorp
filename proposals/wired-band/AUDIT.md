@@ -116,7 +116,7 @@ Fit (C, with the real board model): length 23.0 for the cell + 3.7 mm for wires 
 
 ## 7. Charging while worn
 
-**Now excluded by shape, without electronics.** The lower shell of the head goes on under the whole pod, 6.1 mm thick. The pins sit at the inner end of that base, so they can only touch the contacts when the base lies where the wrist would be. Checked in CAD for every tilt from -20 to +20 degrees: the base would have to sink 6.2 mm into the arm (C).
+**Now made hard by shape, without electronics.** (3.1: not excluded with a loose band, see [GATE.md](GATE.md), section 6.) The lower shell of the head goes on under the whole pod, 6.1 mm thick. The pins sit at the inner end of that base, so they can only touch the contacts when the base lies where the wrist would be. Checked in CAD for every tilt from -20 to +20 degrees: the base would have to sink 6.2 mm into the arm (C).
 Limit: a very loose band can be lifted off the arm that far. Then the pulse check of the program stops the charge (P), and the board says "CHARGE OFF THE WRIST ONLY". **Charging is allowed only with the band taken off.** Test C7. Anybody who prints an older head loses this protection.
 
 ## 8. When something fails
