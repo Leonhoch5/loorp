@@ -29,7 +29,7 @@ Two separate order lines, one per board. Do not combine them in one file.
 | Surface | HASL lead-free | HASL lead-free | 无铅喷锡 |
 | Copper | 1 oz (inner: standard) | 1 oz | 铜厚 |
 | Layer stack, impedance | standard, no | - | 默认, 不要求阻抗 |
-| Vias | covered (tented) | covered | 过孔盖油 |
+| Vias | plugged with solder mask on jlcpcb.com (free, Tented is locked there), 过孔塞油 or 过孔盖油 on jlc.com | covered | 过孔塞油 / 过孔盖油 |
 | Gold fingers, castellated holes, X-ray, form test | no | no | 不需要 |
 | Assembly | **Economic**, 2 pieces | **Economic**, 2 pieces | 经济型 SMT, 2 片 |
 | Side with parts | top | top | 顶层贴片 |
