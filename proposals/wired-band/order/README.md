@@ -34,7 +34,29 @@ Two separate order lines, one per board. Do not combine them in one file.
 | Confirm parts placement | **yes** | **yes** | 需要确认 |
 | Stencil, coating, extra test, cable work | no | no | 不需要 |
 
-The words on the Chinese page may differ a little: I could not open the order form itself. If the page switches to "Standard" (标准型) assembly, stop: it costs much more.
+The words on the Chinese page may differ a little: I know its field names, but could not open it with a file inside. If the page switches to "Standard" (标准型) assembly, stop: it costs much more.
+
+### The form on jlc.com, field by field
+
+| Field | Band | Head |
+|---|---|---|
+| 板材类别 | FR-4 | FR-4 |
+| 板子尺寸, **in cm** | **4.2 x 2.2** | **2.6 x 2.1** |
+| 板子数量 / 层数 / HDI | 5 / 4 / no | 5 / 2 / no |
+| 产品类型 | 消费类 (consumer). Not medical: that adds a paid test | same |
+| 确认生产稿 | 需要 | 需要 |
+| 拼板款数 / 出货方式 | 1 / 单片 | 1 / 单片 |
+| 成品板厚 | **0.8** | **1.0** |
+| 层压, 阻抗 | 无要求. **Not 3313:** the cheap assembly line refuses it | - |
+| 阻焊 / 字符 | 绿色 / 白色 | same |
+| 阻焊覆盖 | 过孔盖油, or 过孔塞油 when it is free. With Gerber files the file decides | 过孔盖油 |
+| 焊盘喷镀 | **无铅喷锡. Never OSP:** the cheap assembly line refuses it | same |
+| 最小孔径/外径 | hole 0.3, outer 0.45 | hole 0.3, outer 0.45 |
+| Everything under 个性化服务 | default, free, 不需要 | same |
+| 板上加标志 | 加嘉立创客编 (free) | same |
+| 是否SMT贴片 / 钢网 | 需要 / 不需要 | same |
+
+Sources: [assembly lines](https://www.jlc.com/portal/server_guide_30669.html), [limits](https://www.jlc.com/portal/vtechnology.html), [vias](https://www.jlc.com/portal/server_guide_4055.html).
 
 ## Steps
 
