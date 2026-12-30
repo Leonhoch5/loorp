@@ -1,0 +1,53 @@
+Joined boards, checks of 29 December 2026. Read from the exported files.
+
+joined_saw: against the single boards, 0.01 mm per pixel
+   F_Cu          band part differs: 0 px, head part: 0 px
+   B_Cu          band part differs: 0 px, head part: 0 px
+   In1_Cu        band part differs: 0 px, head part: 251640 px, all of it rings round its own holes
+   In2_Cu        band part differs: 0 px, head part: 251640 px, all of it rings round its own holes
+   F_Mask        band part differs: 0 px, head part: 0 px
+   B_Mask        band part differs: 0 px, head part: 0 px
+   F_Paste       band part differs: 0 px, head part: 0 px
+   F_Silkscreen  band part differs: 0 px, head part: 50755 px, all of it in the neck (saw lines or break-off holes)
+   B_Silkscreen  band part differs: 0 px, head part: 50754 px, all of it in the neck (saw lines or break-off holes)
+   PTH holes: 441, missing 0, additional 0
+   NPTH holes: 0, missing 0, additional 0
+   CPL: 130 band parts letter by letter the same, 57 head parts turned by 180 degrees; wrong: none; total 187
+   BOM: every part has the same JLCPCB number as before: True; parts in BOM and CPL the same: True
+joined_saw: 4 copper layers, outline 71.00 x 23.50 mm, plated holes 441 (smallest 0.3 mm), other holes 0
+   575 pads found, 130 nets of the schematic compared
+   vias 437, not covered by solder mask: parts side 11 (heat pads under chips), other side 0
+   smallest gap between different copper 0.110 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
+   copper to board edge: F_Cu 0.29, In1_Cu 0.29, In2_Cu 0.29, B_Cu 0.29 mm
+   expected because of the printed antenna: ['SHORT: GND + RF2', 'pad AE1.1 is covered by solder mask']
+   RESULT: no open, no short, every pad free of mask and with paste
+   joined_saw: 60 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D101). Without a stored shape: 127 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []
+RESULT joined_saw ALL THE SAME
+   KiCad rule check: errors 0, 0 open nets, warnings:  5 [connection_width]; 143 [courtyards_overlap]; 11 [starved_thermal];
+
+joined_snap: against the single boards, 0.01 mm per pixel
+   F_Cu          band part differs: 0 px, head part: 0 px
+   B_Cu          band part differs: 0 px, head part: 0 px
+   In1_Cu        band part differs: 0 px, head part: 251640 px, all of it rings round its own holes
+   In2_Cu        band part differs: 0 px, head part: 251640 px, all of it rings round its own holes
+   F_Mask        band part differs: 0 px, head part: 52450 px, all of it in the neck (saw lines or break-off holes)
+   B_Mask        band part differs: 0 px, head part: 52450 px, all of it in the neck (saw lines or break-off holes)
+   F_Paste       band part differs: 0 px, head part: 0 px
+   F_Silkscreen  band part differs: 0 px, head part: 0 px
+   B_Silkscreen  band part differs: 0 px, head part: 0 px
+   PTH holes: 441, missing 0, additional 0
+   NPTH holes: 20, missing 0, additional 20 (the 20 break-off holes)
+   CPL: 130 band parts letter by letter the same, 57 head parts turned by 180 degrees; wrong: none; total 187
+   BOM: every part has the same JLCPCB number as before: True; parts in BOM and CPL the same: True
+joined_snap: 4 copper layers, outline 70.00 x 23.50 mm, plated holes 441 (smallest 0.3 mm), other holes 20
+   575 pads found, 130 nets of the schematic compared
+   vias 437, not covered by solder mask: parts side 11 (heat pads under chips), other side 0
+   smallest gap between different copper 0.110 mm, smallest ring round a hole 0.068 mm (reading accuracy 0.02)
+   copper to board edge: F_Cu 0.29, In1_Cu 0.29, In2_Cu 0.29, B_Cu 0.29 mm
+   expected because of the printed antenna: ['SHORT: GND + RF2', 'pad AE1.1 is covered by solder mask']
+   RESULT: no open, no short, every pad free of mask and with paste
+   joined_snap: 60 parts checked pin by pin, wrong: 0; largest pad offset 0.34 mm (D101). Without a stored shape: 127 plain R, C, fuse, thermistor (no direction); NOT PROVEN: []
+RESULT joined_snap ALL THE SAME
+   KiCad rule check: errors 0, 0 open nets, warnings:  5 [connection_width]; 143 [courtyards_overlap]; 11 [starved_thermal];
+
+Single boards: band 5 connection_width, 131 courtyards_overlap, 8 starved_thermal; head 12 courtyards_overlap, 3 starved_thermal.
