@@ -30,6 +30,7 @@ static atomic_t gone;
 static void hang_up(void) {
     if (atomic_cas(&gone, 1, 0)) {
         dev->stream = 0;
+        dev->log_move = false;
         dev->log_left = 0;
         dev->raw_left = 0;
     }

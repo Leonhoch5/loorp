@@ -25,6 +25,7 @@ static int f_erase(uint32_t a) {
 static const lp0_flash_t flash = {f_read, f_write, f_erase, 2u << 20, 4096}; /* 70 days of minutes. The raw log has the rest of the chip */
 static lp0_ppg_t ppg;
 static lp0_motion_t motion;
+static move_t move;
 static lp0_minute_t minute; /* average pulse for the log */
 static lp0_clean_t clean;
 static lp0_hrv_t hrv;
@@ -289,6 +290,8 @@ int main(void) {
         static float g[3]; /* the last known one, if the sensor misses a turn */
         if (imu_take(g)) {
             lp0_motion_push(&motion, g[0], g[1], g[2]);
+            int guess;
+            move_push(&move, g[0], g[1], g[2], &guess);
             lp0_sleep_push(&rest, g, ppg.conf > 0.45f && safety.led_on);
             if (raw && !safety.charging && safety.led_on) { /* nothing worth keeping while it lies on a table */
                 lp0_raw_acc(raw, now, g[0], g[1], g[2]);
@@ -419,7 +422,7 @@ int main(void) {
                                   .hr_x10 = hr,
                                   .rmssd_ms = v.rmssd_ms,
                                   .temp_c100 = v.temp_c100,
-                                  .steps = (uint16_t)(motion.steps - steps0),
+                                  .steps = move_minute(&move, motion.steps - steps0, imu_alive()), /* with the kind of movement in the upper bits */
                                   .confidence = (uint8_t)MIN(conf_sum / 60, 100u), /* seconds without a pulse count as 0 */
                                   .flags = (uint8_t)((v.flags & ~LP0_FLAG_WORN) | (hr ? LP0_FLAG_WORN : 0))};
             steps0 = motion.steps;

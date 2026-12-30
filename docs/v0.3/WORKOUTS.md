@@ -1,0 +1,76 @@
+# V0.3: workouts without a button
+
+Only the programs and the app changed. **No board, order file, case or safety limit was touched, and nothing of this has run on a real band.**
+
+## Who does what
+
+| | |
+|---|---|
+| Band | guesses the movement every 5 seconds and stores one kind and one strength per minute. [How it learned that, and how well it works](../../firmware/tests/move/README.md) |
+| App | puts minutes and pulse together: workouts, effort, recovery, sleep need. All in `app/loorp_data.js` |
+| You | have the last word: change the type, remove, add. loorp keeps your choice when new data comes |
+
+## Protocol
+
+| What | Details |
+|---|---|
+| Command 66, `LOG_MOVE` | one byte, 1 = on. From then until the phone disconnects, `steps` in stored minutes carries more |
+| `steps` with command 66 | bits 0 to 8: steps, at most 511. Bits 9 to 11: kind. Bits 12 to 15: strength, 0 to 15, logarithmic from 0.01 g to 2.6 g |
+| Kinds | 0 not known, 1 still, 2 other, 3 walking, 4 running, 5 cycling, 6 lifting |
+| Without command 66 | the band sends plain steps as before, so LOOPØ's apps do not change |
+| Older band | answers `UNKNOWN`. The app then finds workouts by pulse only and says so |
+
+## When is it a workout?
+
+| Type | Condition |
+|---|---|
+| Run | 8 minutes |
+| Ride | 10 minutes, and the pulse not at rest: a shaking car is not a bicycle |
+| Walk | 15 minutes, at least 50 steps a minute |
+| Strength | 15 minutes, a minute with repetitions at least every few minutes |
+| Type not clear | 12 minutes with a pulse above 40 % of the way from rest to highest, and no known movement |
+
+Short breaks belong to it: 5 to 7 minutes, in a game or at the gym up to 15.
+
+## The numbers
+
+| Number | How | Tested on people? |
+|---|---|---|
+| Effort, 0 to 100 | Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
+| Recovery, 1 to 99 | variability half, resting pulse 30 %, sleep 20 %, against your last 28 nights. An ordinary night gives about 60. Nothing before 7 good nights | no |
+| Effort that fits | low recovery up to 35, middle 35 to 60, high 55 to 85 | no |
+| Sleep needed | your goal, plus a third of what you missed on average in 7 nights (at most 45 min), plus up to 30 min after a hard day | no |
+| Journal | mean recovery on mornings after a tag against mornings without, at least 5 of each. Shown only when the difference is clearly larger than chance | it is a comparison, not a proof |
+
+Effort sees only the pulse. Heavy lifting looks easier than it is. The step counter also counts handlebars, dumbbells and tooth brushing, so minutes of those kinds give no steps.
+
+## Battery of the band
+
+The level is at the top of every screen, everything else under Band: days left, the day it will be empty, use per day, the curve with its continuation, the last charges, time to full while charging, and a warning when it gets low or may not last the night.
+
+| What | Where it comes from |
+|---|---|
+| Level | the band, from the voltage of its cell. A few per cent up or down mean nothing |
+| Days left | **measured** once the level has fallen 4 % over at least half a day, given as a range. Before that from earlier charges, and at the very beginning **calculated**: 8 to 17 days for a full cell ([battery report](../v0.2/BATTERY.md)). The app says which of the three it is |
+| Time to full | measured while charging with the app connected, else calculated: 3.3 to 6 h for a whole charge |
+| Charges | from the stored minutes, also when no phone was near. Their levels only when the app was connected around that time |
+
+The app only learns the level while it is connected. In between it carries the last value on and says so. The age of the cell is not shown: the band cannot measure it.
+
+## Not possible, or left out on purpose
+
+- Swimming: the band is not waterproof.
+- Deep and dream sleep: from this sensor it would be a guess.
+- Notifications while the app is closed: a web page cannot fetch from the band in the background. While it is open and connected, it fetches every 5 minutes.
+- The app looks like loorp, not like WHOOP: own names, own scale, own drawing.
+
+## Checked
+
+| Check | Result, 30 Dec 2026 |
+|---|---|
+| `firmware/tests`: `make` | 68 checks and 234 runs of band and pack together, pass |
+| Band program | builds: 219,768 bytes flash (42 %), 57,836 bytes RAM (88 %) |
+| Program for the prototype 3 board | builds, its 36 charging cases pass, `band_trial3.hex` is new |
+| `node app/test.mjs` | 50 pass |
+| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
+| On a real band | **nothing** |

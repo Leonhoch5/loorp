@@ -1,7 +1,12 @@
 // loorp: everything that is calculated or decided, without a page or a database, so that it can be tested (node app/test.mjs).
-// Times are unix seconds. A minute is {i, t, hr, hrv, temp, steps, conf, flags, tq}; hr in beats, hrv in ms, temp in degrees, 0 or null = not known.
+// Times are unix seconds. A minute is {i, t, hr, hrv, temp, steps, mv, str, conf, flags, tq}; hr in beats, hrv in ms, temp in degrees, 0 or null = not known.
+// mv: kind of movement as the band saw it (MOVE), str: how strong, 0 to 15. Both from firmware 0.3 on.
 export const F = { CHARGING: 1, WORN: 2, MOVING: 4, SIMULATED: 8, FAULT: 16, NOT_CHARGING: 32, ASLEEP: 64, NO_CLOCK: 128 };
 export const REAL_TIME = 1700000000;
+/** Kinds of movement: MOVE_... in firmware/core/loorp_move.h. They sit in the upper bits of the steps when the app asks with command 66. */
+export const MOVE = { UNKNOWN: 0, STILL: 1, OTHER: 2, WALK: 3, RUN: 4, CYCLE: 5, LIFT: 6 };
+/** The step counter also counts handlebars, dumbbells and tooth brushing. Those minutes give no steps. */
+export const stepsOf = (m) => (m.mv === MOVE.CYCLE || m.mv === MOVE.LIFT || (m.mv === MOVE.OTHER && m.steps > 60) ? 0 : m.steps);
 const med = (v) => { const s = [...v].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 export const median = med;
 
@@ -9,7 +14,7 @@ export const median = med;
 export function toMinutes(records) {
   const out = records.map((r) => {
     const known = !(r.flags & F.NO_CLOCK) && r.time > REAL_TIME;
-    return { i: r.index, t: known ? r.time : null, up: known ? null : r.time, hr: r.hr_x10 ? r.hr_x10 / 10 : 0, hrv: r.rmssd_ms, temp: r.temp_c100 ? r.temp_c100 / 100 : null, steps: r.steps, conf: r.confidence, flags: r.flags & 127, tq: known ? 'ok' : 'unknown' };
+    return { i: r.index, t: known ? r.time : null, up: known ? null : r.time, hr: r.hr_x10 ? r.hr_x10 / 10 : 0, hrv: r.rmssd_ms, temp: r.temp_c100 ? r.temp_c100 / 100 : null, steps: r.steps & 511, mv: (r.steps >> 9) & 7, str: r.steps >> 12, conf: r.confidence, flags: r.flags & 127, tq: known ? 'ok' : 'unknown' };
   });
   for (let k = out.length - 2; k >= 0; k--) {
     const a = out[k], b = out[k + 1];
@@ -74,7 +79,7 @@ export function day(all, t0, person) {
   const t1 = midnight(t0, 1), own = all.filter((m) => m.t >= t0 && m.t < t1), count = { clear: 0, weak: 0, moving: 0, off: 0, charging: 0 };
   for (const m of own) count[kind(m)]++;
   const list = sleeps(all.filter((m) => m.t >= t0 - 6 * 3600 && m.t < t1)).filter((s) => s.at(-1).t >= t0 && s.at(-1).t < t0 + 15 * 3600), n = night(list.reduce((a, b) => (b.length > (a?.length ?? 0) ? b : a), null));
-  return { day: dayKey(t0), t0, night: n, count, recorded: own.length, repaired: own.filter((m) => m.tq === 'repaired').length, steps: own.reduce((a, m) => a + m.steps, 0), simulated: own.some((m) => m.flags & F.SIMULATED),
+  return { day: dayKey(t0), t0, night: n, count, recorded: own.length, repaired: own.filter((m) => m.tq === 'repaired').length, steps: own.reduce((a, m) => a + stepsOf(m), 0), simulated: own.some((m) => m.flags & F.SIMULATED),
     load: load(own, maxPulse(person, new Date(t0 * 1000).getFullYear())) };
 }
 
@@ -85,23 +90,142 @@ export function range(nights, key, floor, log = false) {
   const m = med(v), s = Math.max(floor, 1.4826 * med(v.map((x) => Math.abs(x - m)))), back = log ? Math.exp : (x) => x;
   return { n: v.length, ready: true, firm: v.length >= 14, m, s, log, mid: back(m), lo: back(m - s), hi: back(m + s), z: (x) => ((log ? Math.log(x) : x) - m) / s };
 }
-/** Today against the 28 days before. No score: a direction, and the reasons for it. The steps are our own choice, nobody has validated them. */
+/** Today against the 28 days before: a direction, the reasons for it, and a score from 1 to 99. Weights and steps are our own choice, nobody has validated them. */
 export function recovery(today, before, need) {
   const past = before.map((d) => d.night), hrv = range(past, 'hrv', 0.1, true), rest = range(past, 'rest', 1.5), temp = range(past, 'temp', 0.3), n = today?.night, r = { hrv, rest, temp, parts: [], state: 'unknown', why: '' };
   if (!n) { r.why = 'No sleep of an hour or more was recorded for this day.'; return r; }
   if (n.quality === 'poor') { r.why = 'The night was recorded too badly to judge it: too few minutes with a clear pulse.'; return r; }
   const left = 7 - Math.min(hrv.n, rest.n);
   if (left > 0) { r.why = `loorp first has to learn what is usual for you: ${left} more good ${left === 1 ? 'night' : 'nights'}.`; return r; }
-  let sum = 0; const add = (name, value, points, text) => { sum += points; r.parts.push({ name, value, points, text }); };
-  if (n.hrv) { const z = hrv.z(n.hrv); add('Variability', n.hrv, z <= -2 ? -2 : z <= -1 ? -1 : z >= 1 ? 1 : 0, z <= -1 ? 'lower than usual for you' : z >= 1 ? 'higher than usual for you' : 'in your usual range'); }
-  if (n.rest) { const z = rest.z(n.rest); add('Resting pulse', n.rest, z >= 2 ? -2 : z >= 1 ? -1 : z <= -1 ? 1 : 0, z >= 1 ? 'higher than usual for you' : z <= -1 ? 'lower than usual for you' : 'in your usual range'); }
-  const short = need - n.asleep; add('Sleep', n.asleep, short > 120 ? -2 : short > 45 ? -1 : 0, short > 45 ? `about ${Math.round(short / 15) * 15} minutes less than your goal` : 'close to your goal or above');
+  let sum = 0, z = 0, w = 0; const cap = (v) => Math.max(-2.5, Math.min(2.5, v)), mix = (v, k) => { z += cap(v) * k; w += k; }; const add = (name, value, points, text) => { sum += points; r.parts.push({ name, value, points, text }); };
+  if (n.hrv) { const z = hrv.z(n.hrv); mix(z, 0.5); add('Variability', n.hrv, z <= -2 ? -2 : z <= -1 ? -1 : z >= 1 ? 1 : 0, z <= -1 ? 'lower than usual for you' : z >= 1 ? 'higher than usual for you' : 'in your usual range'); }
+  if (n.rest) { const z = rest.z(n.rest); mix(-z, 0.3); add('Resting pulse', n.rest, z >= 2 ? -2 : z >= 1 ? -1 : z <= -1 ? 1 : 0, z >= 1 ? 'higher than usual for you' : z <= -1 ? 'lower than usual for you' : 'in your usual range'); }
+  const short = need - n.asleep; mix(short > 0 ? -short / 60 : Math.min(1, -short / 60), 0.2); add('Sleep', n.asleep, short > 120 ? -2 : short > 45 ? -1 : 0, short > 45 ? `about ${Math.round(short / 15) * 15} minutes less than you needed` : 'close to what you needed, or more');
   if (temp.ready && n.temp && temp.z(n.temp) >= 2.5) add('Skin temperature', n.temp, -1, 'warmer than usual. A warm room or a tight band can do that too');
   if (r.parts.length < 2) { r.why = 'Too few of the values could be measured.'; return r; }
+  if (r.parts.some((p) => p.name === 'Skin temperature')) z -= 0.4;
+  r.score = Math.max(1, Math.min(99, Math.round(100 * bell((0.75 * z) / w + 0.25)))); // an ordinary night gives 60
   r.state = sum <= -2 ? 'lower' : sum >= 1 ? 'higher' : 'usual';
   r.sure = n.quality === 'good' && hrv.firm && rest.firm ? 'good' : 'fair';
   return r;
 }
+
+const bell = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp((-x * x) / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }; // share of a normal curve below x
+export const level = (score) => (score === null || score === undefined ? 'unknown' : score >= 67 ? 'high' : score >= 34 ? 'middle' : 'low');
+
+// ---- effort: how much the heart had to do, from the pulse between rest and highest (Banister's training impulse, 1991), squeezed into 0 to 100.
+/** Usual resting pulse from the nights. 60 when nothing is known yet. */
+export function restPulse(days) { const v = days.map((d) => d.night?.rest).filter(Boolean).slice(-28); return v.length ? { hr: med(v), known: true } : { hr: 60, known: false }; }
+export const reserve = (hr, rest, max) => Math.min(1, Math.max(0, (hr - rest) / (max - rest)));
+const cost = (x) => x * 0.64 * Math.exp(1.92 * x) * Math.min(1, Math.max(0, (x - 0.2) / 0.2)); // for one minute. Below 20 % of the reserve nothing, from 40 % on all of it: sitting at a desk is no training
+export const toEffort = (points) => Math.round(100 * (1 - Math.exp(-points / 120))); // a steady hour of running is about 60, two hard hours about 90
+/** The minutes of a stretch with a pulse for each. Gaps of up to 5 minutes between two clear ones are filled with a straight line and marked. */
+export function filled(min, start, end) {
+  const n = Math.max(0, Math.round((end - start) / 60)), at = Array(n).fill(null); for (const m of min) { const k = Math.floor((m.t - start) / 60 + 0.5); if (k >= 0 && k < n && usable(m)) at[k] = { t: start + k * 60, hr: m.hr, real: true }; }
+  let last = -1; for (let k = 0; k < n; k++) { if (!at[k]) continue; if (last >= 0 && k - last > 1 && k - last <= 6) for (let q = last + 1; q < k; q++) at[q] = { t: start + q * 60, hr: at[last].hr + ((at[k].hr - at[last].hr) * (q - last)) / (k - last), real: false }; last = k; }
+  return at;
+}
+/** Pulse, zones and effort of one stretch. */
+export function measure(min, start, end, rest, max) {
+  const at = filled(min, start, end), v = at.filter(Boolean), real = v.filter((m) => m.real), zones = [0, 0, 0, 0, 0]; let points = 0;
+  if (max) for (const m of v) { points += cost(reserve(m.hr, rest, max)); if (m.hr >= 0.5 * max) zones[Math.min(4, Math.floor((m.hr / max - 0.5) * 10 + 1e-9))]++; }
+  return { minutes: at.length, seen: at.length ? real.length / at.length : 0, avg: v.length ? Math.round(v.reduce((a, m) => a + m.hr, 0) / v.length) : null, top: real.length ? Math.round(Math.max(...real.map((m) => m.hr))) : null, zones, points, effort: max && v.length >= at.length * 0.3 ? toEffort(points) : null, curve: at,
+    steps: min.filter((m) => m.t >= start - 30 && m.t < end - 30).reduce((a, m) => a + stepsOf(m), 0) };
+}
+
+// ---- workouts, found without a button. The band says what the arm did in every minute, the pulse says how hard it was.
+const LEAST = { run: 8, cycle: 10, sport: 12, walk: 15, strength: 15 }; // minutes
+const SPORT_OF = { [MOVE.RUN]: 'run', [MOVE.WALK]: 'walk', [MOVE.CYCLE]: 'cycle', [MOVE.LIFT]: 'strength' };
+/** min: sorted, at most a few days. Gives [{start, end, type, sure, ...measure()}]. type: run, walk, cycle, strength, or sport when the pulse was high and the movement fits nothing. */
+export function workoutsIn(min, rest, max) {
+  if (!min.length) return [];
+  const t0 = min[0].t, n = Math.round((min.at(-1).t - t0) / 60) + 1, own = Array(n).fill(null), hard = Array(n).fill(null), clear = Array(n).fill(0);
+  for (const m of min) {
+    if (m.flags & (F.CHARGING | F.ASLEEP)) continue;
+    const k = Math.round((m.t - t0) / 60), x = max && usable(m) ? reserve(m.hr, rest, max) : null; hard[k] = x; clear[k] = +usable(m); let a = SPORT_OF[m.mv ?? 0] ?? null;
+    if (a === 'cycle' && x !== null && x < 0.2) a = null; // a car on a bad road shakes too
+    if (a === 'walk' && m.steps < 50) a = null;
+    if (!a && x !== null && x >= 0.4) a = 'sport';
+    own[k] = a;
+  }
+  // The strongest kind within 4 minutes on either side. A set of repetitions counts more, because the pause after it belongs to it. A high pulse alone speaks only where no kind does.
+  const NEED = { strength: 2.5, walk: 5, sport: 4 }, label = own.map((_, k) => { const w = {}; for (let q = Math.max(0, k - 4); q <= Math.min(n - 1, k + 4); q++) if (own[q]) w[own[q]] = (w[own[q]] ?? 0) + (own[q] === 'strength' ? 2.5 : 1); if (w.sport && w.run) w.sport += w.run; const top = Object.entries(w).filter(([t, v]) => v >= (NEED[t] ?? 4)).sort((a, b) => (a[0] === 'sport') - (b[0] === 'sport') || b[1] - a[1])[0]; return top?.[0] ?? null; });
+  let runs = []; for (let k = 0; k < n; k++) { const r = runs.at(-1); if (r && r.type === label[k]) r.b = k + 1; else runs.push({ type: label[k], a: k, b: k + 1 }); }
+  const join = () => { const o = []; for (const r of runs) { const l = o.at(-1); if (l && l.type === r.type) l.b = r.b; else o.push({ ...r }); } runs = o; };
+  for (let k = 1; k + 1 < runs.length; k++) if (runs[k].b - runs[k].a <= (runs[k].type ? 7 : 5) && runs[k - 1].type && runs[k - 1].type === runs[k + 1].type) runs[k].type = runs[k - 1].type; // a red light, a drink
+  join();
+  // In a game or at the gym also half time or some minutes of running, up to 15 minutes together, as long as the pulse, where it is known, stays up.
+  for (let k = 0; k < runs.length; k++) for (let q = k + 2; q < runs.length && ['sport', 'strength'].includes(runs[k].type) && runs[q].a - runs[k].b <= 15; q++) if (runs[q].type === runs[k].type) { const x = hard.slice(runs[k].b, runs[q].a).filter((v) => v !== null); if (x.length && x.reduce((u, v) => u + v, 0) / x.length < 0.25) break; runs[k].b = runs[q].b; runs.splice(k + 1, q - k); q = k + 1; }
+  join();
+  // Lifting and a high pulse without a known kind next to each other are one visit to the gym, or one game with a few swings that look like lifting.
+  const real = runs.filter((r) => r.type); runs = [];
+  for (const r of real) { const l = runs.at(-1), two = l && [l.type, r.type].every((q) => q === 'sport' || q === 'strength') && r.a - l.b <= 5; if (!two) { runs.push({ ...r }); continue; } l.b = r.b; const lifts = own.slice(l.a, l.b).filter((q) => q === 'strength').length; l.type = lifts >= 0.12 * (l.b - l.a) ? 'strength' : 'sport'; }
+  const out = [];
+  for (const r of runs) {
+    const its = (q) => q === r.type || (r.type === 'strength' && q === 'sport') || (r.type === 'sport' && (q === 'strength' || q === 'run')); let { a, b } = r; while (a < b && !its(own[a])) a++; while (b > a && !its(own[b - 1])) b--; if (b - a < LEAST[r.type]) continue;
+    { const told = r.type === 'sport' ? own.slice(a, b).filter((q, k) => q || clear[a + k]).length : b - a; if (r.type !== 'strength' && own.slice(a, b).filter(its).length < 0.6 * told) continue; } // walking about the house is not a walk
+    const x = hard.slice(a, b).filter((q) => q !== null), mean = x.length ? x.reduce((p, q) => p + q, 0) / x.length : null, seen = clear.slice(a, b).reduce((p, q) => p + q, 0) / (b - a);
+    if (r.type === 'cycle' && mean !== null && seen >= 0.3 && mean < 0.25) continue; if (r.type === 'sport' && (seen < 0.4 || mean < 0.4)) continue; if (r.type === 'strength' && mean !== null && seen >= 0.3 && mean < 0.12) continue;
+    const hit = own.slice(a, b).filter((q) => q === r.type).length / (b - a), fit = (r.type === 'strength' ? Math.min(1, hit / 0.35) : hit) * (0.6 + 0.4 * Math.min(1, seen / 0.7)), start = t0 + a * 60, end = t0 + b * 60;
+    out.push({ id: `auto-${start}`, start, end, type: r.type, sure: r.type === 'sport' ? 'low' : fit >= 0.75 ? 'high' : fit >= 0.5 ? 'middle' : 'low', from: 'band', ...measure(min, start, end, rest, max) });
+  }
+  return out;
+}
+export const overlap = (a, b) => Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start)) / Math.min(a.end - a.start, b.end - b.start);
+const APPLE = { Running: 'run', Walking: 'walk', Hiking: 'hike', Cycling: 'cycle', 'Traditional Strength Training': 'strength', 'Functional Strength Training': 'strength', Swimming: 'swim', Soccer: 'football', Basketball: 'basketball', Tennis: 'tennis', Rowing: 'row', Yoga: 'yoga', 'Mixed Cardio': 'sport', 'High Intensity Interval Training': 'hiit' };
+export const appleType = (t) => APPLE[t] ?? 'sport';
+/** What the band found, corrected by the wearer, together with workouts from Apple Health. edits: {id, start, end, type, state: 'changed' | 'removed' | 'manual'}. The wearer always wins. */
+export function merged(auto, edits, apple, min, rest, max) {
+  const out = []; const mine = edits.filter((e) => e.state !== 'manual');
+  for (const a of auto) { const e = mine.find((q) => overlap(a, q) >= 0.5); if (e?.state === 'removed') continue; out.push(e ? { ...a, type: e.type, sure: 'yours', edit: e.id, found: a.type } : a); }
+  for (const w of apple) { const a = out.find((q) => overlap(q, w) >= 0.5); if (a) { if (a.sure !== 'yours') { a.type = appleType(w.type); a.sure = 'high'; } a.apple = w; } else if (!mine.some((q) => q.state === 'removed' && overlap(q, w) >= 0.5)) out.push({ id: `apple-${w.id}`, start: w.start, end: w.end, type: appleType(w.type), sure: 'high', from: 'apple', apple: w, ...measure(min, w.start, w.end, rest, max) }); }
+  for (const e of edits) if (e.state === 'manual') out.push({ id: e.id, start: e.start, end: e.end, type: e.type, sure: 'yours', from: 'you', edit: e.id, ...measure(min, e.start, e.end, rest, max) });
+  return out.sort((a, b) => a.start - b.start);
+}
+/** Effort of a whole day: every clear minute awake, and the filled gaps inside workouts. */
+export function dayEffort(min, acts, rest, max, before = []) { // before: workouts that began the day before, their minutes count there
+  if (!max) return { score: null, points: 0, inside: 0, curve: [] };
+  let points = 0, inside = 0; const curve = [], held = (t) => [...acts, ...before].some((a) => t >= a.start - 30 && t < a.end - 30), add = [];
+  for (const m of min) if (usable(m) && !(m.flags & F.ASLEEP) && !held(m.t)) add.push([m.t, cost(reserve(m.hr, rest, max)), 0]);
+  for (const a of acts) for (const m of a.curve ?? []) if (m) add.push([m.t, cost(reserve(m.hr, rest, max)), 1]);
+  for (const [t, c, k] of add.sort((a, b) => a[0] - b[0])) { points += c; inside += k * c; if (!curve.length || t - curve.at(-1)[0] >= 600) curve.push([t, 100 * (1 - Math.exp(-points / 120))]); }
+  if (add.length) curve.push([add.at(-1)[0], 100 * (1 - Math.exp(-points / 120))]);
+  return { score: toEffort(points), points, inside: points ? inside / points : 0, curve };
+}
+/** How much effort fits today. Our own steps, not validated. */
+export const room = (score) => ({ low: [0, 35], middle: [35, 60], high: [55, 85], unknown: null })[level(score)];
+/** Sleep needed tonight: the own goal, a third of what was missing on average in the last 7 nights, and up to half an hour after a hard day. */
+export function sleepNeed(goal, nights, effort) { const v = nights.slice(-7).filter(Boolean).map((n) => Math.max(0, goal - n.asleep)), debt = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, extra = Math.min(45, Math.round(debt / 3)), hard = effort > 60 ? Math.round(((effort - 60) / 40) * 30) : 0; return { need: goal + extra + hard, goal, extra, hard, debt: Math.round(debt) }; }
+export const sleepScore = (night, need) => (night ? Math.min(100, Math.round((100 * night.asleep) / need)) : null);
+/** How far bedtimes lie apart in the last 7 nights, in minutes. */
+export function rhythm(nights) { const v = nights.slice(-7).filter(Boolean).map((n) => { const d = new Date(n.start * 1000); return ((d.getHours() * 60 + d.getMinutes() + 720) % 1440); }); if (v.length < 4) return null; const m = med(v); return Math.round(med(v.map((x) => Math.abs(x - m))) * 1.4826); }
+/** Journal: recovery on the mornings after a tag against the mornings after days without it. rows: [{tags, next}] */
+export function effects(rows, tags) {
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, noise = (v) => v.reduce((a, x) => a + (x - mean(v)) ** 2, 0) / (v.length - 1) / v.length;
+  return tags.map((t) => { const has = rows.filter((r) => r.next !== null && r.tags.includes(t)).map((r) => r.next), not = rows.filter((r) => r.next !== null && !r.tags.includes(t)).map((r) => r.next); const enough = has.length >= 5 && not.length >= 5, by = enough ? mean(has) - mean(not) : 0; return { tag: t, n: has.length, others: not.length, by: enough ? Math.round(by) : null, clear: enough && Math.abs(by) >= 3 && Math.abs(by) > 2.5 * Math.sqrt(noise(has) + noise(not)) }; }); // clear: more than chance would easily do
+}
+
+// ---- battery of the band
+/** Calculated, not measured: days from full to empty and hours from empty to full (docs/v0.2/BATTERY.md). The band switches itself off at 3.35 V, that is about 2 %. */
+export const CELL = { days: [8, 17], hours: [3.3, 6], off: 2 };
+/** Stretches on the charger, from the stored minutes. min: sorted. */
+export function charges(min) { const o = []; for (const m of min) { if (!(m.flags & F.CHARGING) || m.t === null) continue; const a = o.at(-1); if (a && m.t - a.end <= 600) a.end = m.t + 60; else o.push({ start: m.t, end: m.t + 60 }); } return o.filter((c) => c.end - c.start >= 180); }
+/**
+ * How full, how fast it empties, how long it lasts. list: readings [{t, pct, chg}] sorted, ch: charges(), t: now.
+ * from: 'this' = measured since the last charge, 'before' = measured on earlier charges, 'calculated' = nothing measured yet.
+ * The percentage comes from the voltage of the cell, so single per cents mean little: a measurement needs half a day and 4 %.
+ */
+export function battery(list, ch, t) {
+  const r = list.filter((q) => q.pct > 0 && q.t <= t + 60); if (!r.length) return null; const last = r.at(-1), runs = [];
+  for (const q of r) { const a = runs.at(-1)?.at(-1); if (!a || q.chg || a.chg || q.pct > a.pct + 3 || ch.some((c) => c.start < q.t && c.end > a.t)) runs.push([]); runs.at(-1).push(q); }
+  const speed = (v) => { const d = (v.at(-1).t - v[0].t) / 86400, drop = v[0].pct - v.at(-1).pct; return !v[0].chg && d >= 0.5 && drop >= 4 ? { use: drop / d, drop, d } : null; }, cur = speed(runs.at(-1)), old = runs.slice(0, -1).map(speed).filter((q) => q && q.d >= 1).slice(-4);
+  let use, lo, hi, from; if (cur && (cur.drop >= 15 || !old.length)) { const e = Math.min(0.6, Math.hypot(3 / cur.drop, 0.15)); use = cur.use; lo = use * (1 - e); hi = use * (1 + e); from = 'this'; } else if (old.length) { use = med(old.map((q) => q.use)); lo = Math.min(use * 0.8, ...old.map((q) => q.use)); hi = Math.max(use * 1.2, ...old.map((q) => q.use)); from = 'before'; } else { [lo, hi] = [100 / CELL.days[1], 100 / CELL.days[0]]; use = (lo + hi) / 2; from = 'calculated'; }
+  const age = (t - last.t) / 86400, room1 = Math.max(0, last.pct - CELL.off), left = [hi, lo].map((u) => Math.max(0, room1 / u - age)), stale = ch.some((c) => c.end > last.t + 300 && !last.chg) || (last.chg && age > 1 / 96), o = { pct: last.pct, at: last.t, mv: last.mv ?? 0, charging: !!last.chg, stuck: !!last.stuck, stale, use, from, left, empty: last.t + (room1 / use) * 86400, whole: [(100 - CELL.off) / hi, (100 - CELL.off) / lo], now: last.chg || stale ? last.pct : Math.max(CELL.off, Math.round(last.pct - use * age)), full: null, last: ch.at(-1) ?? null };
+  if (last.chg) { let k = r.length - 1; while (k > 0 && r[k - 1].chg && !ch.some((c) => c.end > r[k - 1].t && c.end < r[k].t)) k--; const h = (last.t - r[k].t) / 3600, gain = last.pct - r[k].pct, miss = 100 - last.pct; o.full = h >= 0.15 && gain >= 4 ? { hours: [(miss * h) / gain, (1.5 * miss * h) / gain], from: 'this' } : { hours: CELL.hours.map((q) => (q * miss) / 100), from: 'calculated' }; } // it fills more slowly at the end
+  return o;
+}
+/** Does the battery need the wearer? null, or {kind: 'now' | 'night' | 'soon'}. h: hour of the day. */
+export function batteryCall(b, h) { if (!b || b.charging || b.stale) return null; if (b.now <= 10) return 'now'; const night = (h >= 17 ? 24 - h : -h) + 9; if ((h >= 17 || h < 3) && b.left[0] * 24 < night) return 'night'; return b.now <= 25 || b.left[0] < 1.5 ? 'soon' : null; }
 
 /** Whose minutes are these? Decides before anything is saved. band: what is stored about it, or undefined. log: {first, next} on the band. */
 export function ownership(band, active, log) {
@@ -148,7 +272,7 @@ export async function openHealthFile(file) {
 }
 /** How well the band saw a workout: share of its minutes with a usable pulse. */
 export function during(min, w) { const v = min.filter((m) => m.t >= w.start - 30 && m.t < w.end), g = v.filter(usable), all = Math.max(1, Math.round((w.end - w.start) / 60)); return { seen: Math.min(1, g.length / all), pulse: g.length / all >= 0.5 ? Math.round(g.reduce((a, m) => a + m.hr, 0) / g.length) : null }; }
-export function csv(min) { return ['time,pulse,rmssd_ms,skin_c,steps,confidence,quality,asleep,charging,moving,time_source\n', ...min.map((m) => `${m.t ? new Date(m.t * 1000).toISOString() : ''},${m.hr || ''},${m.hrv || ''},${m.temp ?? ''},${m.steps},${m.conf},${kind(m)},${m.flags & F.ASLEEP ? 1 : 0},${m.flags & F.CHARGING ? 1 : 0},${m.flags & F.MOVING ? 1 : 0},${m.tq}\n`)]; }
+export function csv(min) { return ['time,pulse,rmssd_ms,skin_c,steps,movement,strength,confidence,quality,asleep,charging,moving,time_source\n', ...min.map((m) => `${m.t ? new Date(m.t * 1000).toISOString() : ''},${m.hr || ''},${m.hrv || ''},${m.temp ?? ''},${m.steps},${['', 'still', 'other', 'walking', 'running', 'cycling', 'lifting'][m.mv ?? 0]},${m.str ?? ''},${m.conf},${kind(m)},${m.flags & F.ASLEEP ? 1 : 0},${m.flags & F.CHARGING ? 1 : 0},${m.flags & F.MOVING ? 1 : 0},${m.tq}\n`)]; }
 /** Why the band refuses to be charged: WHY_... in firmware/core/loorp_talk.h. */
 export const WHY = ['', 'the cell is too hot', 'the cell is too cold', 'the skin side is too hot', 'it warmed up too much', 'no thermistor on the cell', 'the thermistor may have come off the cell', 'thermistor and skin side do not agree', 'the charger chip does not stop when told'];
 /** Answer of command 65. */

@@ -3,6 +3,7 @@
 #include "lp0_core.h"
 #include "lp0_health.h"
 #include "lp0_raw.h"
+#include "loorp_move.h"
 #include <zephyr/kernel.h>
 /* pulse light, skin temperature, cell and pack voltage: one thread, 25 times a second */
 int afe_init(void);

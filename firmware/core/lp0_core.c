@@ -555,6 +555,10 @@ void lp0_receive(lp0_dev_t *d, const uint8_t *f, size_t n) {
         NEED(0) on = d->diag ? (uint8_t)d->diag(d, o) : 0;
         st = on ? LP0_ST_OK : LP0_ST_NO_SENSOR;
         break;
+    case LP0_CMD_LOG_MOVE: /* loorp only. An app that does not ask gets plain steps, as LOOPØ's apps expect */
+        NEED(1) if (p[0] > 1) st = LP0_ST_BAD_ARGUMENT;
+        else d->log_move = p[0];
+        break;
     case LP0_CMD_SHOW_BATTERY:
         NEED(0) if (d->battery(d)) st = LP0_ST_NO_SENSOR;
         break;
@@ -785,6 +789,8 @@ bool lp0_log_pump(lp0_dev_t *d, int budget) {
         lp0_log_record_t r;
         if (lp0_log_get(d->log, d->log_pos, &r) == 0) {
             uint8_t b[LP0_LOG_RECORD_SIZE];
+            if (!d->log_move)
+                r.steps &= 511;
             lp0_log_record_pack(&r, b);
             lp0_event(d, LP0_EVT_LOG_RECORD, b, sizeof b);
         }

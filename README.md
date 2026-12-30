@@ -23,6 +23,10 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 3. [First start, app and safety](docs/3_first_start.md)
 4. [Test plan with pass and fail](docs/v0.2/TESTS.md)
 
+## New in version 0.3
+
+The band recognises movement, and the new app finds workouts by itself and shows how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). Only programs changed, no board.
+
 ## Reports of version 0.2
 
 [Charging safety](docs/v0.2/CHARGING_SAFETY.md), [review of our own work](docs/v0.2/REVIEW.md), [audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
@@ -34,17 +38,19 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 | Pod | 39 x 25 x 10.0 mm, 48 mm with the strap bars | 34.7 x 24 x 10.6 mm |
 | Screen | none | none |
 | Charging | pack slides on while you wear it, wireless | pack slides on while you wear it |
-| Battery | 8 to 20 days, calculated. Plan with 8 | 14 days, stated by the maker |
+| Battery | 8 to 20 days, calculated. Plan with 8. The app shows the level and the days left, measured from your own use | 14 days, stated by the maker |
 | Pulse, variability, sleep, steps | yes, unproven. Unclear readings are left out | yes |
 | Skin temperature | trend only | yes |
-| Recovery | compared with your own nights, with reasons, not validated | score |
+| Workouts | found without a button: run, ride, walk, strength, or "type not clear". Tested only with other people's recordings | found without a button |
+| Effort | 0 to 100 from the pulse, own scale, not validated | strain, 0 to 21 |
+| Recovery | 1 to 99, compared with your own nights, with reasons, not validated | score |
 | Blood oxygen | rough estimate, not calibrated | yes |
 | Buzzing alarm | yes, a double tap stops it | yes |
 | ECG | no | only the MG model |
 | Water | splashes at best, untested | waterproof |
 | Data | stays with you, no subscription | subscription |
 
-![The app, with made-up data](docs/images/app_trends.png)
+![The app, with made-up data](docs/images/app_v03.png)
 
 ## What is in the folders
 

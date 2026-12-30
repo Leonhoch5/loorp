@@ -111,6 +111,7 @@ bool lp0_safety_ecg_allowed(const lp0_safety_t *s);
 /* loorp only, not in LOOPØ's protocol 7. LOOPØ's apps never send these, and ignore the flag */
 #define LP0_CMD_TEMP_SET 64
 #define LP0_CMD_DIAG 65
+#define LP0_CMD_LOG_MOVE 66 /* u8 1: stored minutes come with the kind of movement in the upper bits of `steps` (loorp_move.h), until the phone leaves */
 #define LP0_DIAG_SIZE 29 /* layout in docs/v0.2/PROTOCOL.md */
 #define LP0_FLAG_NO_CLOCK 128 /* nobody has told the band the time since it lost it: `time` counts from its start */
 typedef struct lp0_dev {
@@ -135,6 +136,7 @@ typedef struct lp0_dev {
     uint8_t stream, seq;
     uint32_t now_ms;
     uint32_t log_pos, log_left;
+    bool log_move; /* asked for with LP0_CMD_LOG_MOVE */
     uint32_t raw_pos, raw_left;
     int raw_len, raw_off;
     uint32_t unix_s;                 /* the clock, set by the app every tick */
