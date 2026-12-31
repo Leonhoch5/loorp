@@ -39,6 +39,18 @@ You say on which days you can train, how often each sport, and how many minutes 
 
 A plan that listens to the body in the morning is an idea from studies with heart rate variability. What they found is modest: [one review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/) saw no clear difference in VO2max against a fixed plan, but fewer people who got worse. [Another](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7663087/) saw a small advantage. They used one measurement in the morning, not loorp's recovery. **loorp's own rules have not been tested on anybody.**
 
+### A plan that you already have
+
+| | |
+|---|---|
+| With the [loorp extension](../connector/README.md) | give Claude the plan as a photo, a PDF or text and write "put this into loorp". It shows up in the app within seconds |
+| Without it | Plan, **I have a plan already**, copy the question for Claude, paste the answer |
+| Without Claude | a table with date, sport, minutes and more (CSV, German names too), or a plan from the older project baseline |
+
+First you see the whole plan, and nothing changes before **Use this plan**. loorp warns when it starts with much more than you do now, when it jumps from one week to another, has more than three hard sessions in a week or no day off. **Compare it with the original:** a program that reads a photo can get something wrong.
+
+loorp then takes the plan as it is, without own raises or easier weeks. Low recovery and illness still make a day easier, and you can move and skip.
+
 ## For Bevel and other apps
 
 | Where to | How |
@@ -205,9 +217,9 @@ The app only learns the level while it is connected. In between it carries the l
 |---|---|
 | `firmware/tests`: `make` | pass, 76 checks, among them 16 cases of the wired charging from the pin to the decision |
 | Band program 0.4.0 | builds: 204,032 bytes flash (39 %), 57,836 bytes RAM (88 %). The version with updates over Bluetooth fits again |
-| `node app/test.mjs` | 94 pass, among them 3000 random training plans against the rules above |
-| `python3 app/test_plan.py` | 43 pass: the choice under Me, the plan with wrong entries, illness, moving and skipping, the folder, two open windows, files, 320 to 1280 px |
-| `node connector/test.mjs` | 26 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
-| `python3 connector/test_app.py` | 41 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `node app/test.mjs` | 98 pass, among them 3000 random training plans against the rules above |
+| `python3 app/test_plan.py` | 57 pass: the choice under Me, the plan with wrong entries, illness, moving and skipping, plans pasted in or from a file, the folder, two open windows, files, 320 to 1280 px |
+| `node connector/test.mjs` | 28 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
+| `python3 connector/test_app.py` | 49 pass: extension, real app, the questions of Claude, a plan from Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
 | `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

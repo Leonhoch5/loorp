@@ -37,8 +37,14 @@ On the phone there is no extension. There **Ask Claude** opens the share menu wi
 | `loorp_overview` | the wearer, VO2max, training, the training plan of the next two weeks, averages, the newest day, limits of the numbers |
 | `loorp_days` | one row per day, up to 90 days |
 | `loorp_workouts` | workouts with effort, pulse, distance, power |
+| `loorp_plan` | the whole training plan that is still to come |
+| `loorp_save_plan` | proposes a training plan, see below |
 
-Claude can only read. It cannot change or delete anything in loorp.
+Claude can read, and it can propose a training plan. It cannot change or delete anything in loorp.
+
+## A training plan from Claude
+
+Give Claude your plan as a photo, a PDF or text and write: **put this into loorp**. Or let Claude make or change one. The plan waits in the app until you have looked at it and pressed **Use this plan**. If the app is closed, it waits until you open it. [What loorp does with it](../docs/app.md#a-plan-that-you-already-have)
 
 ## What happens to your data
 
@@ -46,6 +52,7 @@ Claude can only read. It cannot change or delete anything in loorp.
 - It keeps one file per person in the folder `.loorp` of your home folder, readable for your user only: one row per day, workouts, journal tags, your first name as you typed it, age, sex and weight. No single minutes, no free notes. It is not encrypted, so another program running as you could read it.
 - Without your Yes nothing is handed over. **Disconnect** under Me deletes the file, and so does deleting the person. Removing the extension from Claude does not, so press Disconnect first.
 - With Strava: the keys lie in `strava.json` in the same folder, readable for your user only, not encrypted. The workouts are only in the browser, for 7 days at most, without map and places. **Disconnect** under Strava deletes both, and ends the access at Strava too if you want.
+- A training plan that Claude proposes lies in the same folder until you have decided, then it is deleted.
 - What Claude reads becomes part of the chat and so goes to Anthropic, like everything you type.
 
 ## Building and checking
