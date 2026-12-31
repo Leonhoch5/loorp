@@ -2,25 +2,60 @@
   "manifest_version": "0.3",
   "name": "loorp",
   "display_name": "loorp",
-  "version": "0.3.0",
-  "description": "Lets Claude read your days, sleep, workouts and VO2max from the loorp app.",
-  "long_description": "Claude can look up your recovery, sleep, effort, heart rate variability, resting pulse, workouts, VO2max and journal tags by itself.\n\nIt reads one file that the loorp app writes, in one folder that you choose. It changes nothing and never goes online itself. What Claude reads becomes part of your chat, so it goes to Anthropic like everything you type.\n\nIn the loorp app: Me, Claude, then Save file, or Update a folder by itself.",
-  "author": { "name": "Leonhoch5", "url": "https://github.com/Leonhoch5/loorp" },
-  "repository": { "type": "git", "url": "https://github.com/Leonhoch5/loorp" },
+  "version": "0.4.0",
+  "description": "Opens the loorp app on this computer and lets Claude look up your days, sleep, workouts and VO2max.",
+  "long_description": "The loorp app opens at http://localhost:47615 in your browser. Say yes once, and Claude always has your newest values: recovery, sleep, effort, heart rate variability, resting pulse, workouts, VO2max and journal tags. Nothing to export or import.\n\nThe values stay on this computer, in the folder .loorp of your home folder, until you ask Claude something. What Claude reads becomes part of your chat, so it goes to Anthropic like everything you type. Websites cannot reach them.\n\nTo begin, ask Claude: open loorp.",
+  "author": {
+    "name": "Leonhoch5",
+    "url": "https://github.com/Leonhoch5/loorp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Leonhoch5/loorp"
+  },
   "icon": "icon.png",
   "server": {
     "type": "node",
     "entry_point": "server/index.js",
-    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js", "${user_config.folder}"] }
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
   },
   "tools": [
-    { "name": "loorp_overview", "description": "The wearer, VO2max, training, averages and what the numbers can say" },
-    { "name": "loorp_days", "description": "One row per day" },
-    { "name": "loorp_workouts", "description": "Workouts with effort, pulse, distance and power" }
+    {
+      "name": "loorp_open",
+      "description": "The address of the loorp app on this computer"
+    },
+    {
+      "name": "loorp_overview",
+      "description": "The wearer, VO2max, training, averages and what the numbers can say"
+    },
+    {
+      "name": "loorp_days",
+      "description": "One row per day"
+    },
+    {
+      "name": "loorp_workouts",
+      "description": "Workouts with effort, pulse, distance and power"
+    }
   ],
-  "keywords": ["loorp", "wearable", "sleep", "training"],
-  "user_config": {
-    "folder": { "type": "directory", "title": "Folder with the loorp file", "description": "Where the loorp app saves loorp-for-claude-....json. Files from Save file land in your downloads.", "required": true, "default": "${DOWNLOADS}" }
-  },
-  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=16.6.0" } }
+  "keywords": [
+    "loorp",
+    "wearable",
+    "sleep",
+    "training"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=16.6.0"
+    }
+  }
 }

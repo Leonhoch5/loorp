@@ -25,7 +25,7 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 
 ## New in version 0.3
 
-The band recognises movement, and the new app finds workouts by itself shows your pulse live, and how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). There is also a [connector for Claude](connector/README.md). Only programs changed, no board.
+The band recognises movement, and the new app finds workouts by itself, shows your pulse live and how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). With the [loorp extension](connector/README.md) Claude always has your newest values. Only programs changed, no board.
 
 ## Reports of version 0.2
 

@@ -71,7 +71,7 @@ The app compares the mean load of the last 7 days with the last 28, and looks at
 
 ## Claude
 
-Under Me: share or copy the last 30 days as text, or use the [connector for Claude Desktop](../../connector/README.md).
+**Ask Claude** on every page opens Claude with a fitting question already typed. On a computer with the [loorp extension](../../connector/README.md) in the Claude app, Claude looks up the newest values by itself, without files. Without it, and on the phone, the last 30 days go along as text.
 
 ## Live view
 
@@ -124,6 +124,7 @@ The app only learns the level while it is connected. In between it carries the l
 | Band program | builds: 219,800 bytes flash (42 %), 57,836 bytes RAM (88 %) |
 | Program for the prototype 3 board | builds, its 36 charging cases pass, `band_trial3.hex` is new |
 | `node app/test.mjs` | 76 pass |
-| `node connector/test.mjs` with a file from the app | 10 pass. Never installed in a real Claude Desktop |
-| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, file for Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
+| `node connector/test.mjs` | 13 pass, with attempts from other websites to read, write or delete |
+| `python3 connector/test_app.py` | 16 pass: extension, real app and the questions of Claude together, also while Claude is closed. Never installed in a real Claude Desktop |
+| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

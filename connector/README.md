@@ -1,32 +1,41 @@
 # loorp for Claude
 
-Lets Claude Desktop look up your days, sleep, workouts, VO2max and journal tags by itself. Then you can just ask: "Why was my recovery low on Tuesday?" or "Which evenings are good for my sleep?"
+One thing to install, then Claude always has your newest values. Nothing to export, import or choose. You just ask: "Why was my recovery low on Tuesday?" or "Which evenings are good for my sleep?"
+
+![The question at the top of the app, and the connection under Me](../docs/images/app_claude.png)
 
 ## Set it up
 
-1. Install `loorp.mcpb` in Claude Desktop: double-click it, or Settings, Extensions, Advanced settings, Install Extension.
-2. Choose the folder in which the loorp file will be. The default is your downloads folder.
-3. In the loorp app on the same computer: Me, Claude, then **Save file**. In Chrome and Edge, **Update a folder by itself** writes the file again after every fetch from the band.
-4. Ask Claude something about your data.
+1. Install `loorp.mcpb` in the Claude app on your computer: double-click it, or Settings, Extensions, Advanced settings, Install Extension.
+2. Say to Claude: **open loorp**. It gives you the address of the app, `http://localhost:47615`. Open it in Chrome or Edge. In the menu of the browser you can install it as an app of its own.
+3. The app asks once whether Claude may have your values. Press **Yes**.
 
-On the phone there is no connector. Use **Share with Claude** or **Copy for Claude** in the app instead. A connector for the phone would need a server on the internet that holds your health data. That was not built on purpose.
+From then on the app hands over the newest values after every change and after every fetch from the band. If Claude is closed, the app still opens, and sends what is new as soon as Claude is back. **Ask Claude** on every page opens Claude with a fitting question already typed. You only press send.
 
-## What it can do
+Always use this address, not the file `loorp.html`: a browser keeps the data of each address separately. To move over, use **Save everything** under Me in the old one and **Load a saved person** in the new one, once.
+
+On the phone there is no extension. There **Ask Claude** opens the share menu with your question and your last 30 days. Always up to date on the phone too would need a server on the internet that holds your health data. That was not built on purpose.
+
+## What Claude can ask for
 
 | Tool | Gives |
 |---|---|
+| `loorp_open` | the address of the app |
 | `loorp_overview` | the wearer, VO2max, training, averages, the newest day, limits of the numbers |
 | `loorp_days` | one row per day, up to 90 days |
 | `loorp_workouts` | workouts with effort, pulse, distance, power |
 
-## What it does with your data
+Claude can only read. It cannot change or delete anything in loorp.
 
-- It only reads, only files called `loorp-for-claude*.json`, only in the folder you chose. It cannot write, delete or go online.
+## What happens to your data
+
+- The extension runs a small web server that only this computer can reach. Other devices in your network cannot, other websites in your browser cannot read from it or write to it, and it never goes online itself.
+- It keeps one file per person in the folder `.loorp` of your home folder, readable for your user only: one row per day, workouts, journal tags, your first name as you typed it, age, sex and weight. No single minutes, no free notes. It is not encrypted, so another program running as you could read it.
+- Without your Yes nothing is handed over. **Disconnect** under Me deletes the file, and so does deleting the person. Removing the extension from Claude does not, so press Disconnect first.
 - What Claude reads becomes part of the chat and so goes to Anthropic, like everything you type.
-- The file has one row per day, workouts and journal tags, your first name as you typed it, age, sex and weight. No single minutes, no free notes.
 
 ## Building and checking
 
-`python3 build.py` packs `loorp.mcpb`. `node test.mjs <file saved by the app>` unpacks it and talks to it the way Claude Desktop does. The manifest was checked against the official schema 0.3 of the [MCPB format](https://github.com/modelcontextprotocol/mcpb).
+`python3 build.py` packs `loorp.mcpb` with the app from `../app/loorp.html`. `node test.mjs` unpacks it, talks to it the way Claude Desktop does, and tries to misuse it. `python3 test_app.py` runs the whole chain with the real app in a real browser. The manifest was checked against the official schema 0.3 of the [MCPB format](https://github.com/modelcontextprotocol/mcpb).
 
-**Not done: it was never installed in a real Claude Desktop.**
+**Not done: it was never installed in a real Claude Desktop, and never used with a real band.** Tried on Linux only, not on Windows or a Mac.
