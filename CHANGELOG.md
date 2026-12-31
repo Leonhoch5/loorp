@@ -3,8 +3,8 @@
 No version has ever run on real hardware. The boards of prototype 3.1 were ordered in December 2026.
 
 ## Clean-up, band program 0.4.0, 31 December 2026
-- **One loorp instead of two.** The ordered prototype is now the project. Before, it lay in `proposals/` beside the older wireless version. The wireless charging, its pack, coils, boards and case are gone. Everything as it was before: tag [`v0.2-wireless`](https://github.com/Leonhoch5/loorp/tree/v0.2-wireless).
-- **Ordered: the joined board, saw version.** Its files are in `hardware/order`, byte for byte the same. A fresh export from the moved KiCad files gives the same files again. The snap version is only in the tag.
+- **One loorp instead of two.** The ordered prototype is now the project. Before, it lay in `proposals/` beside the older wireless version. The wireless charging, its pack, coils, boards and case are gone. Everything as it was before: commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e).
+- **Ordered: the joined board, saw version.** Its files are in `hardware/order`, byte for byte the same. A fresh export from the moved KiCad files gives the same files again. The snap version is only in that commit.
 - The program for the wired board is no longer a patch. First only merged: the result was byte for byte the old one (`461e946b...`). Then these faults were found and corrected:
   - **The band would never have charged.** The sensor on the cell was read once a second, the decision wanted it at once, took it for broken, and waited until the head was taken off, every time. The old tests only covered the decision, not the way from the pin. The new test `test_wired.c` does, and showed it.
   - The head takes its voltage away for 1 ms, 7 times a second, to look at the contacts. A measurement in that moment would have ended a running charge, or begun the 2 seconds before the start again and again. The program now throws such a turn away. Readings from the charger must be wrong for 0.2 s in a row. **No limit was changed, and the hardware trips do not wait.**
@@ -54,7 +54,7 @@ No version has ever run on real hardware. The boards of prototype 3.1 were order
 - Head without processor, heartbeat, stored faults, swapped-cell protection, contact cover, charging program.
 
 ## 0.2, wireless, 27 and 28 December 2026
-- Redesign of boards, pack, program and app after an audit of 0.1. Never built. Replaced by magnetic contacts and charging off the wrist. Tag `v0.2-wireless`.
+- Redesign of boards, pack, program and app after an audit of 0.1. Never built. Replaced by magnetic contacts and charging off the wrist. Last state: commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e).
 
 ## 0.1, 27 December 2026
 - First design after [LOOPØ](https://github.com/Het-Bhavsar/loop0): boards, program, case, app, build guides.

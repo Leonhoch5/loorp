@@ -40,7 +40,7 @@ The temperature sensors are switched on for 1 ms every 10 s. That is less than 0
 | 50 | 391 µA | 11 |
 | 100 | 649 µA | 7 |
 
-In simulation, 25 readings are enough: without noise the variability is 1.4 to 1.7 ms too low with one pulse shape. The shape of the pulse matters more (review in the tag `v0.2-wireless`). Noise is what spoils it, and more light per reading fights noise more cheaply than more readings.
+In simulation, 25 readings are enough: without noise the variability is 1.4 to 1.7 ms too low with one pulse shape. The shape of the pulse matters more ([review](https://github.com/Leonhoch5/loorp/blob/1abd13cd59121a09b59439ee08543b353083a76e/docs/v0.2/REVIEW.md)). Noise is what spoils it, and more light per reading fights noise more cheaply than more readings.
 
 ## Charging
 

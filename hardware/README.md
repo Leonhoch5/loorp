@@ -63,4 +63,4 @@ In the preview look hardest at J101 (USB-C, opening over the edge), PD1 and PD2 
 | `checks/` | what the checks found: [warnings with reasons](checks/warnings.md), [part directions](checks/orientation.md), clearances, copper read back |
 | `src/` | the checks and the export |
 
-`bash src/check.sh` repeats every check and exports all files again into `out/`. It fails when a fresh export differs from the ordered files. The scripts that once drew the boards are only in the tag [`v0.2-wireless`](https://github.com/Leonhoch5/loorp/tree/v0.2-wireless/proposals/wired-band/src). For changes simply open the KiCad files, and give the next board a new number.
+`bash src/check.sh` repeats every check and exports all files again into `out/`. It fails when a fresh export differs from the ordered files. The scripts that once drew the boards are only in commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e/proposals/wired-band/src). For changes simply open the KiCad files, and give the next board a new number.

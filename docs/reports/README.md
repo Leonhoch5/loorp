@@ -11,4 +11,4 @@ Written before the boards were ordered, and kept as they were. Paths in the text
 | [Part directions](../../hardware/checks/orientation.md), [warnings](../../hardware/checks/warnings.md) | 29 December 2026 | every part, every warning |
 | [Charging circuit](../../sim/charging.txt), [worst cases](../../sim/limits.txt), [heat](../../sim/thermal.txt) | 29 December 2026, same results again on 31 December | simulation and calculation |
 
-The reports on the wireless version are under the tag [`v0.2-wireless`](https://github.com/Leonhoch5/loorp/tree/v0.2-wireless/docs/v0.2).
+The reports on the wireless version are in commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e/docs/v0.2).

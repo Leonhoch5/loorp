@@ -15,7 +15,7 @@ pyocd flash -t nrf52832 firmware/ready-to-flash/band.hex
 | `band_with_update.hex` | the same with updates over Bluetooth |
 | `band_update.bin` | the update for it, sent with the phone app nRF Connect Device Manager |
 
-A band flashed with `band_with_update.hex` from here only takes updates signed by the owner of this project. For your own updates use [your own key](../firmware/keys/README.md). `band.hex` takes no updates over Bluetooth. **Only for the board of prototype 3.1.** The files under the tag `v0.2-wireless` belong to another board.
+A band flashed with `band_with_update.hex` from here only takes updates signed by the owner of this project. For your own updates use [your own key](../firmware/keys/README.md). `band.hex` takes no updates over Bluetooth. **Only for the board of prototype 3.1.** The files in the older commits belong to another board.
 
 ## The app
 

@@ -1,6 +1,6 @@
 # Every warning of the checks
 
-KiCad 10, 29 December 2026. Classes: Harmless and justified, Manufacturing concern, Electrical concern, Mechanical concern, Requires correction. Made by a script (`warning_list.py` in the tag `v0.2-wireless`) from the reports. Gaps are measured between the part bodies in the drawings; real parts vary by about 0.1 mm.
+KiCad 10, 29 December 2026. Classes: Harmless and justified, Manufacturing concern, Electrical concern, Mechanical concern, Requires correction. Made by a script (`warning_list.py` in commit `1abd13c`) from the reports. Gaps are measured between the part bodies in the drawings; real parts vary by about 0.1 mm.
 
 ## Summary
 

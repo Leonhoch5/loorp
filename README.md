@@ -53,7 +53,7 @@ One file, no account, no server. It finds workouts by itself, shows your pulse l
 | `sim/` | charging circuit, worst cases, heat, battery life |
 | [`branding/`](branding/README.md) | logo, renders and how they were made |
 | `docs/` | guides, [the cell](docs/cell.md), [limits](docs/limits.md), [protocol](docs/protocol.md), [engineering reports](docs/reports/README.md) |
-| [`CHANGELOG.md`](CHANGELOG.md) | what changed. The older wireless version is under the tag [`v0.2-wireless`](https://github.com/Leonhoch5/loorp/tree/v0.2-wireless) |
+| [`CHANGELOG.md`](CHANGELOG.md) | what changed. The older wireless version is in commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e) |
 
 ## Where it comes from
 
