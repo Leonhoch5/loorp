@@ -14,6 +14,17 @@ From then on the app hands over the newest values after every change and after e
 
 Always use this address, not the file `loorp.html`: a browser keeps the data of each address separately. To move over, use **Save everything** under Me in the old one and **Load a saved person** in the new one, once.
 
+## Your Strava workouts, if you want
+
+They show up in the app on their day, only to look at. Once:
+
+1. On [strava.com/settings/api](https://www.strava.com/settings/api) create an app. Strava wants a subscription for that. As **Authorization Callback Domain** write `localhost`.
+2. In loorp: Me, **Connect with Strava**. Copy Client ID and Client Secret there, and say yes at Strava.
+
+They do not count for any score, and Claude does not get them from loorp: [Strava's rules](../docs/app.md#strava) forbid both. Several people on one computer can use the same app at Strava, but Strava first has to raise its limit from 1 to 10 athletes, in the same settings.
+
+## On the phone
+
 On the phone there is no extension. There **Ask Claude** opens the share menu with your question and your last 30 days. Always up to date on the phone too would need a server on the internet that holds your health data. That was not built on purpose.
 
 ## What Claude can ask for
@@ -29,9 +40,10 @@ Claude can only read. It cannot change or delete anything in loorp.
 
 ## What happens to your data
 
-- The extension runs a small web server that only this computer can reach. Other devices in your network cannot, other websites in your browser cannot read from it or write to it, and it never goes online itself.
+- The extension runs a small web server that only this computer can reach. Other devices in your network cannot, and other websites in your browser cannot read from it or write to it. It goes online only when you have connected Strava, and only to strava.com.
 - It keeps one file per person in the folder `.loorp` of your home folder, readable for your user only: one row per day, workouts, journal tags, your first name as you typed it, age, sex and weight. No single minutes, no free notes. It is not encrypted, so another program running as you could read it.
 - Without your Yes nothing is handed over. **Disconnect** under Me deletes the file, and so does deleting the person. Removing the extension from Claude does not, so press Disconnect first.
+- With Strava: the keys lie in `strava.json` in the same folder, readable for your user only, not encrypted. The workouts are only in the browser, for 7 days at most, without map and places. **Disconnect** under Strava ends the access at Strava and deletes both.
 - What Claude reads becomes part of the chat and so goes to Anthropic, like everything you type.
 
 ## Building and checking

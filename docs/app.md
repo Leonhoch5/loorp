@@ -73,6 +73,22 @@ The app compares the mean load of the last 7 days with the last 28, and looks at
 
 **Ask Claude** on every page opens Claude with a fitting question already typed. On a computer with the [loorp extension](../connector/README.md) in the Claude app, Claude looks up the newest values by itself, without files. Without it, and on the phone, the last 30 days go along as text.
 
+## Strava
+
+![A day with workouts from Strava, and one of them, made-up data](images/app_strava.jpg)
+
+Under Me, **Connect with Strava**. Then the workouts that you recorded there show up on their day: name, sport, time, distance, pace, pulse, climb, power. Open one, and you see next to it what loorp found at that time. That also shows what the band misses: short workouts, swimming, times without it.
+
+| | |
+|---|---|
+| Needs | the [loorp extension](../connector/README.md) in the Claude app on a computer, and a Strava subscription. Since June 2026 Strava gives an own key only to subscribers |
+| Only to look at | It does not change effort, recovery, VO2max or the learned sports. [Strava's rules](https://www.strava.com/legal/api_policy) forbid using their data for analyses or mixing it with other data (5.4). To get a VO2max from a run, type in its distance yourself |
+| Not for Claude | The same rules forbid giving it to an AI (5.3). loorp does not. Claude can see your Strava only through Strava's own connection for Claude |
+| 7 days | loorp deletes what is older and asks again (6.2) |
+| Not taken over | map, places, photos, surname, other people |
+
+Strava has not said officially whether an app may show its workouts beside data from another source when nothing is calculated from both. loorp keeps them apart and only shows them.
+
 ## Live view
 
 ![Live view with made-up signals: at rest and running](images/app_live.png)
@@ -124,7 +140,7 @@ The app only learns the level while it is connected. In between it carries the l
 | `firmware/tests`: `make` | pass, 76 checks, among them 16 cases of the wired charging from the pin to the decision |
 | Band program 0.4.0 | builds: 204,032 bytes flash (39 %), 57,836 bytes RAM (88 %). The version with updates over Bluetooth fits again |
 | `node app/test.mjs` | 76 pass |
-| `node connector/test.mjs` | 13 pass, with attempts from other websites to read, write or delete |
-| `python3 connector/test_app.py` | 16 pass: extension, real app and the questions of Claude together, also while Claude is closed. Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `node connector/test.mjs` | 23 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
+| `python3 connector/test_app.py` | 32 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
 | `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

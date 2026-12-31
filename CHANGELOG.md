@@ -2,6 +2,11 @@
 
 No version has ever run on real hardware. The boards of prototype 3.1 were ordered in December 2026.
 
+## Strava in the app, 31 December 2026
+- The workouts that you recorded on Strava show up on their day, with their own page, next to what loorp found. Connect once under Me, with the loorp extension 0.5.0.
+- Only to look at: no score, no VO2max, nothing for Claude, deleted after 7 days. Strava's API Policy of June 2026 wants it that way.
+- The extension goes online for the first time, only to strava.com and only when Strava is connected. Tested with a stand-in, never with the real Strava.
+
 ## Clean-up, band program 0.4.0, 31 December 2026
 - **One loorp instead of two.** The ordered prototype is now the project. Before, it lay in `proposals/` beside the older wireless version. The wireless charging, its pack, coils, boards and case are gone. Everything as it was before: commit [`1abd13c`](https://github.com/Leonhoch5/loorp/tree/1abd13cd59121a09b59439ee08543b353083a76e).
 - **Ordered: the joined board, saw version.** Its files are in `hardware/order`, byte for byte the same. A fresh export from the moved KiCad files gives the same files again. The snap version is only in that commit.

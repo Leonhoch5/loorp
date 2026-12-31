@@ -74,6 +74,7 @@ with sync_playwright() as p:
     tab('today'); g.wait_for_selector('.act[data-go^=act]'); ok('type not clear' in view() and 'Run' not in view(),'older program: a high pulse shows as a workout without a type')
     # made-up data and every screen
     tab('people'); g.click('#demo'); who('Demo'); g.wait_for_selector('.scores'); t=view(); ok('Made-up data' in t and g.inner_text('.score[data-go=recovery] b').isdigit() and 'Run' in t,'made-up data: scores and workouts, marked as made up')
+    v=g.inner_text('#strava'); ok('On Strava' in v and 'Only to look at' in v and g.locator('#strava .act').count()>=1,'Strava, made up: on the day, apart from what loorp found'); g.click('#strava .act:has-text("run")'); g.wait_for_selector('.facts'); v=view(); ok('From Strava' in v and 'min/km' in v and 'What loorp saw at that time' in v and not g.query_selector('.askc') and not g.query_selector('a[href*="strava.com/act"]'),'its page: next to what loorp saw, no Ask Claude'); g.click('#view .act[data-go^=act]'); g.wait_for_selector('h2:text("On Strava")'); ok(True,'and the other way round'); g.click('#back'); g.wait_for_selector('.scores'); tab('people'); ok('loorp extension' in g.inner_text('#stravame') and not g.query_selector('#stravaon'),'without the extension: says what is needed'); tab('today'); g.wait_for_selector('.scores')
     for w in (320,412,1280):
         g.set_viewport_size({'width':w,'height':900}); wide=[]
         for k in ('today','live','trends','journal','band','people'):

@@ -1,10 +1,10 @@
-"""python3 test_app.py [picture folder]: the packed extension, the real app in a real browser, and the questions of Claude"""
+"""python3 test_app.py [picture folder]: the packed extension, the real app in a real browser, the questions of Claude, and a stand-in for Strava"""
 import json,os,subprocess,sys,tempfile,threading,time,zipfile,http.server,urllib.parse
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); PIC=sys.argv[1] if len(sys.argv)>1 else None; T=tempfile.mkdtemp(); zipfile.ZipFile(HERE+'/loorp.mcpb').extractall(T+'/ext'); PORT=47990; URL=f'http://localhost:{PORT}'; bad=[]
 def ok(c,t): print(('ok  ' if c else 'BAD '),t); None if c else bad.append(t)
 class Claude:
-    def __init__(s): s.p=subprocess.Popen(['node',T+'/ext/server/index.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={**os.environ,'LOORP_PORT':str(PORT),'LOORP_HOME':T+'/home'}); s.n=0; time.sleep(.5)
+    def __init__(s): s.p=subprocess.Popen(['node',T+'/ext/server/index.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={**os.environ,'LOORP_PORT':str(PORT),'LOORP_HOME':T+'/home','LOORP_STRAVA':'http://127.0.0.1:47992'}); s.n=0; time.sleep(.5)
     def ask(s,tool,**a): s.n+=1; s.p.stdin.write(json.dumps({'jsonrpc':'2.0','id':s.n,'method':'tools/call','params':{'name':tool,'arguments':a}})+'\n'); s.p.stdin.flush(); r=json.loads(s.p.stdout.readline())['result']; return r['content'][0]['text'] if r.get('isError') else json.loads(r['content'][0]['text'])
     def close(s): s.p.stdin.close(); s.p.wait()
 def until(f,sec=8):
@@ -15,6 +15,23 @@ def until(f,sec=8):
         except Exception: pass
         g.wait_for_timeout(250)
     return False
+# a stand-in for Strava on this computer, with its question page
+NOW=int(time.time()); DAY0=int(time.mktime(time.localtime(NOW)[:3]+(0,0,0,0,0,-1))); iso=lambda t: time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(t)); EV='<img src=x onerror="window.HACK=1">'
+ACTS=[dict(id=101,name='Morning Run',sport_type='Run',start_date=iso(DAY0+60),elapsed_time=3080,moving_time=3021,distance=10070,average_heartrate=140.4,max_heartrate=160,total_elevation_gain=20,map={'summary_polyline':'xyzpoly'}),dict(id=102,name=EV,sport_type='PhysicalTherapy',start_date=iso(DAY0+4000),elapsed_time=420,moving_time=420,distance=0),dict(id=103,name='Evening Swim',sport_type='Swim',start_date=iso(DAY0-86400+72000),elapsed_time=2760,moving_time=2700,distance=1500)]
+class Strava(http.server.BaseHTTPRequestHandler):
+    calls=[]; dead=False
+    def out(s,code,body,ty='application/json',**h): s.send_response(code); s.send_header('content-type',ty); [s.send_header(k,v) for k,v in h.items()]; s.end_headers(); s.wfile.write(body.encode() if isinstance(body,str) else json.dumps(body).encode())
+    def do_GET(s):
+        u=urllib.parse.urlparse(s.path); q=dict(urllib.parse.parse_qsl(u.query)); Strava.calls.append(u.path)
+        if u.path=='/oauth/authorize': b=q['redirect_uri']+'?state='+q['state']; s.out(200,f'<a id="yes" href="{b}&code=c1&scope=activity:read_all">Authorize</a> <a id="no" href="{b}&error=access_denied">Cancel</a>','text/html')
+        elif u.path=='/api/v3/athlete/activities': s.out(200,[a for a in ACTS if q['after']<str(int(time.mktime(time.strptime(a['start_date'],'%Y-%m-%dT%H:%M:%SZ'))-time.timezone))<q['before']])
+        else: s.out(404,{})
+    def do_POST(s):
+        s.rfile.read(int(s.headers['content-length'])); Strava.calls.append(s.path); s.out(200,'' if 'revoke' in s.path else dict(access_token='a',refresh_token='r',expires_at=NOW+21600,athlete={'firstname':'Leon'}))
+    def log_message(*a): pass
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',47992),Strava); threading.Thread(target=sv.serve_forever,daemon=True).start()
+KEEP='''async()=>{const d=await new Promise(o=>{const r=indexedDB.open('loorp');r.onsuccess=()=>o(r.result)});return new Promise(o=>{d.transaction('keep').objectStore('keep').getAll().onsuccess=e=>o(JSON.stringify(e.target.result.filter(x=>x.k.startsWith('strava:'))))})}'''
+OLDER='''async()=>{const d=await new Promise(o=>{const r=indexedDB.open('loorp');r.onsuccess=()=>o(r.result)}),t=d.transaction('keep','readwrite'),s=t.objectStore('keep');s.getAll().onsuccess=e=>{for(const x of e.target.result)if(x.b){for(const b of Object.values(x.b))b.at-=8*86400;s.put(x)}};return new Promise(o=>{t.oncomplete=()=>{d.close();o()}})}'''
 c=Claude()
 with sync_playwright() as p:
     # Chrome for Linux has Bluetooth switched off, so it is switched on here. No band is connected in this test
@@ -35,6 +52,22 @@ with sync_playwright() as p:
     w=http.server.HTTPServer(('127.0.0.1',47991),H); threading.Thread(target=w.serve_forever,daemon=True).start(); e=x.new_page(); e.goto('http://127.0.0.1:47991'); r=e.evaluate("""async(u)=>{const t=async(f)=>{try{const r=await f();return 'read '+r.status+' '+r.type}catch(e){return 'refused'}};return [await t(()=>fetch(u+'/')),await t(()=>fetch(u+'/data',{method:'POST',headers:{'content-type':'application/json','x-loorp':'1'},body:'{}'})),(await t(()=>fetch(u+'/forget',{method:'POST',mode:'no-cors',body:'{"id":"x"}'})))]}""",URL); ok(r[:2]==['refused','refused'] and 'opaque' in r[2] or r==['refused']*3,f'another website: cannot read, cannot write {r}'); ok(c.ask('loorp_overview')['person']=='Leon','and nothing was deleted'); e.close()
     # Claude is closed
     c.close(); g.goto(URL); g.wait_for_selector('.scores',timeout=15000); ok(True,'Claude closed: the app still opens'); g.click('nav [data-t=journal]'); g.click('[data-rate="2"]'); g.wait_for_timeout(2500); c=Claude(); ok(until(lambda: c.ask('loorp_overview',person='Demo')['newest_day']['productive_1_to_5']==2,45),'Claude open again: the missed change arrives by itself')
-    g.click('nav [data-t=people]'); g.click('#callow'); ok(until(lambda: 'Nobody called' in c.ask('loorp_overview',person='Demo')),'Disconnect: the copy is gone'); g.select_option('#who',label='Leon'); g.wait_for_timeout(400); g.click('section[data-p]:has(h2:text-is("Leon")) [data-a=del]'); g.click('dialog button[value=yes]'); ok(until(lambda: 'no data from loorp yet' in c.ask('loorp_overview')),'deleting a person deletes the copy too')
+    # Strava, for the real person
+    g.select_option('#who',label='Leon'); g.wait_for_timeout(300); g.click('nav [data-t=people]'); g.click('#stravaon'); g.fill('[name=key]','4242'); g.fill('[name=secret]','s'*40)
+    if PIC: g.screenshot(path=PIC+'/strava_key.png')
+    g.click('dialog button.main'); g.wait_for_selector('#no'); ok(g.evaluate('document.referrer')=='' and 'ssss' not in g.url,'Strava asks. The secret is not in the address'); g.click('#no'); g.wait_for_selector('#stravaon'); ok('You said no there' in g.inner_text('#say') and '?' not in g.url,'no at Strava: says so, nothing connected')
+    g.click('#stravaon'); g.fill('[name=key]','4242'); g.fill('[name=secret]','s'*40); g.click('dialog button.main'); g.click('#yes'); g.wait_for_selector('#strava .act'); v=g.inner_text('#strava'); ok('Strava is connected' in g.inner_text('#say') and 'Morning Run' in v and '10.07 km' in v and 'pulse 140' in v and 'Swim' not in v and g.locator('#strava .act').count()==2,'yes at Strava: the workouts of today are there, only those')
+    ok(EV in v and not g.evaluate('window.HACK'),'a workout with a program in its name is only text')
+    if PIC: g.locator('#strava').scroll_into_view_if_needed(); g.screenshot(path=PIC+'/strava_day.png')
+    g.click('#strava .act:has-text("Morning Run")'); g.wait_for_selector('.facts'); v=g.inner_text('#view'); ok('5:00 min/km' in v and '51 min' in v and '160' in v and g.get_attribute('a[href*=strava]','href')=='https://www.strava.com/activities/101' and not g.query_selector('.askc'),'its page: pace, pulse, link to Strava, no Ask Claude'); g.click('#back'); g.wait_for_selector('#strava'); g.click('#prev'); g.wait_for_selector('#strava .act:has-text("Evening Swim")'); g.click('#strava .act'); g.wait_for_selector('.facts'); ok('3:00 min' in g.inner_text('#view') and '1,500 m' in g.inner_text('#view'),'the day before: the swim, per 100 m'); g.click('#back'); g.wait_for_selector('#strava'); g.click('#next'); g.wait_for_selector('#strava .act:has-text("Morning Run")')
+    k=g.evaluate(KEEP); ok('Morning Run' in k and 'xyzpoly' not in k,'kept in the app without the map'); g.wait_for_timeout(2500); t=json.dumps([c.ask('loorp_overview',person='Leon'),c.ask('loorp_days',person='Leon'),c.ask('loorp_workouts',person='Leon')]); ok('Morning Run' not in t and '10.1' not in t and '10070' not in t,'Claude gets none of it')
+    with g.expect_download() as d: g.click('nav [data-t=people]'); g.click('section[data-p]:has(h2:text-is("Leon")) [data-a=json]')
+    ok('Morning Run' not in open(d.value.path()).read(),'"Save everything" leaves it out')
+    c.close(); g.goto(URL); g.wait_for_selector('#strava .act',timeout=15000); ok('Morning Run' in g.inner_text('#strava'),'Claude closed: the workouts are still shown'); g.evaluate(OLDER); g.goto(URL); g.wait_for_selector('.scores'); g.wait_for_timeout(1200); ok('Morning Run' not in g.inner_text('#view') and 'Morning Run' not in g.evaluate(KEEP),'after 7 days they are deleted, also without Claude'); c=Claude(); g.goto(URL); g.wait_for_selector('#strava .act'); ok(True,'Claude open again: they come back by themselves')
+    g.click('nav [data-t=people]'); g.wait_for_selector('#stravaoff')
+    if PIC: g.locator('#stravame').scroll_into_view_if_needed(); g.screenshot(path=PIC+'/strava_me.png')
+    g.click('#stravaoff'); g.wait_for_selector('#stravaon'); ok('/oauth/revoke' in Strava.calls and g.evaluate(KEEP)=='[]' and not os.path.exists(T+'/home/strava.json') and 'Disconnected' in g.inner_text('#say'),'Disconnect: ended at Strava, workouts and keys deleted'); ok(c.ask('loorp_overview')['person']=='Leon','and Claude keeps its own connection')
+    g.click('#stravaon'); g.fill('[name=key]','4242'); g.fill('[name=secret]','s'*40); g.click('dialog button.main'); g.click('#yes'); g.wait_for_selector('#strava .act'); g.select_option('#who',label='Demo'); g.wait_for_timeout(500); g.click('nav [data-t=today]'); g.wait_for_selector('.scores'); ok('10.07 km' not in g.inner_text('#view') and EV not in g.inner_text('#view'),'another person does not see them')
+    g.click('nav [data-t=people]'); g.click('#callow'); ok(until(lambda: 'Nobody called' in c.ask('loorp_overview',person='Demo')),'Disconnect: the copy is gone'); g.select_option('#who',label='Leon'); g.wait_for_timeout(400); g.click('section[data-p]:has(h2:text-is("Leon")) [data-a=del]'); g.click('dialog button[value=yes]'); ok(until(lambda: 'no data from loorp yet' in c.ask('loorp_overview')),'deleting a person deletes the copy too'); ok(until(lambda: not os.path.exists(T+'/home/strava.json')) and g.evaluate(KEEP)=='[]','and the keys and workouts of Strava')
     ok(not er,f'no script errors {er}'); b.close()
 c.close(); print('app and connector: %d FAILED'%len(bad) if bad else 'app and connector: pass'); sys.exit(bool(bad))

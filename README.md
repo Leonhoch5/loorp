@@ -16,7 +16,7 @@
 
 ![Today, recovery, sleep and VO2max, with made-up data](docs/images/app.jpg)
 
-One file, no account, no server. It finds workouts by itself, shows your pulse live, and gives you recovery, effort, sleep score, VO2max, heart rate variability, resting pulse and the days left in the battery. With the [loorp extension](connector/README.md) you can simply ask Claude about your data. [How every number is made, and what was checked](docs/app.md)
+One file, no account, no server. It finds workouts by itself, shows your pulse live, and gives you recovery, effort, sleep score, VO2max, heart rate variability, resting pulse and the days left in the battery. Your [Strava workouts](docs/app.md#strava) can stand beside it on their day. With the [loorp extension](connector/README.md) you can simply ask Claude about your data. [How every number is made, and what was checked](docs/app.md)
 
 ## What it is
 

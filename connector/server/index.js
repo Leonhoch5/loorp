@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// loorp for Claude Desktop, without any packages. It does two things:
+// loorp for Claude Desktop, without any packages. It does three things:
 // 1. It opens the loorp app at http://localhost:47615, on this computer only. The app hands over its newest values after every change.
-// 2. It answers Claude's questions from the last values it got. Nothing is sent anywhere else.
+// 2. It answers Claude's questions from the last values it got.
+// 3. If the wearer has connected Strava, it fetches their workouts for the app (strava.js). Claude never gets them. Nothing else goes online.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), crypto = require('crypto');
-const VERSION = '0.4.1', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
+const VERSION = '0.5.0', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
 const PORT = Number(process.env.LOORP_PORT) || 47615, APP = `http://localhost:${PORT}`, HOME = process.env.LOORP_HOME || path.join(os.homedir(), '.loorp'); // always the same port: the browser keeps the app's data per address
-let serving = false, blocked = '';
+let serving = false, blocked = ''; const strava = require('./strava.js')({ home: HOME, app: APP });
 
 // ---- what the app may leave here: known fields only, short texts, numbers as numbers
 const str = (v, n = 60) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n) : null), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []), obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -29,11 +30,14 @@ const server = http.createServer((q, a) => {
   if (host === `127.0.0.1:${PORT}` && q.method === 'GET') { end(302, 'text/plain', '', { location: `${APP}/` }); return; } // one address, or the browser would keep the data twice
   if (host !== `localhost:${PORT}`) { end(403, 'text/plain', 'no'); return; } // another name that points here is a trick
   const url = q.url.split('?')[0];
+  if (q.method === 'GET' && url === '/strava') { strava.back(new URLSearchParams(q.url.split('?')[1] ?? '')).then((r) => end(302, 'text/plain', '', { location: `${APP}/?strava=${r}` })); return; } // back from the question at Strava
   if (q.method === 'GET') { try { if (url === '/') end(200, 'text/html; charset=utf-8', page()); else if (url === '/sw.js') end(200, 'text/javascript; charset=utf-8', SW); else if (url === '/app.webmanifest') end(200, 'application/manifest+json', MANIFEST); else if (url === '/icon.png') end(200, 'image/png', fs.readFileSync(path.join(root, 'icon.png'))); else end(404, 'text/plain', 'not here'); } catch { end(500, 'text/plain', 'The loorp extension is damaged. Install it again.'); } return; }
-  if (q.method !== 'POST' || (url !== '/data' && url !== '/forget')) { end(405, 'text/plain', 'no'); return; }
+  if (q.method !== 'POST' || !['/data', '/forget', '/strava/status', '/strava/begin', '/strava/list', '/strava/off'].includes(url)) { end(405, 'text/plain', 'no'); return; }
   if (q.headers.origin !== APP || q.headers['x-loorp'] !== '1' || !/^application\/json\b/.test(q.headers['content-type'] || '')) { end(403, 'text/plain', 'no'); q.resume(); return; } // only the app itself, no other website
   let size = 0, dead = false; const parts = []; q.on('data', (c) => { size += c.length; if (size > LIMIT) { if (!dead) { dead = true; end(413, 'text/plain', 'too much'); } } else parts.push(c); });
-  q.on('end', () => { if (dead) return; try { const m = JSON.parse(Buffer.concat(parts).toString('utf8')); if (url === '/forget') { if (typeof m.id === 'string') fs.rmSync(fileOf(m.id), { force: true }); end(204, 'text/plain'); } else end(keep(m) ? 204 : 400, 'text/plain'); } catch { end(400, 'text/plain', 'not readable'); } });
+  q.on('end', () => { if (dead) return; try { const m = JSON.parse(Buffer.concat(parts).toString('utf8'));
+    if (url.startsWith('/strava/')) { if (typeof m?.id !== 'string' || m.id.length > 64) { end(400, 'text/plain', 'no'); return; } const what = url.slice(8), go = async () => (what === 'status' ? strava.status(m.id) : what === 'begin' ? strava.begin(m.id, m.key, m.secret) : what === 'list' ? strava.list(m.id, m.after, m.before) : strava.off(m.id)); go().catch((e) => ({ error: e.code ?? 'strava' })).then((o) => end(200, 'application/json; charset=utf-8', JSON.stringify(o), { 'cache-control': 'no-store' })); return; }
+    if (url === '/forget') { if (typeof m.id === 'string') fs.rmSync(fileOf(m.id), { force: true }); end(204, 'text/plain'); } else end(keep(m) ? 204 : 400, 'text/plain'); } catch { end(400, 'text/plain', 'not readable'); } });
 });
 server.on('error', (e) => { serving = false; blocked = e.code; setTimeout(listen, 15000).unref(); }); // Claude can start this program twice. The second one waits and takes over
 server.on('listening', () => { serving = true; blocked = ''; });

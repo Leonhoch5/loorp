@@ -4,5 +4,5 @@ here=os.path.dirname(os.path.abspath(__file__)); m=json.load(open(f'{here}/manif
 assert f"VERSION = '{m['version']}'" in v,'manifest and server have different versions'
 assert all(f"name: '{t['name']}'" in v for t in m['tools']),'a tool of the manifest is missing in the server'
 with zipfile.ZipFile(f'{here}/loorp.mcpb','w',zipfile.ZIP_DEFLATED) as z:
-    for f,src in (('manifest.json','manifest.json'),('server/index.js','server/index.js'),('icon.png','icon.png'),('app/loorp.html','../app/loorp.html')): i=zipfile.ZipInfo(f,(2026,12,31,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; i.external_attr=0o644<<16; z.writestr(i,open(f'{here}/{src}','rb').read())
+    for f,src in (('manifest.json','manifest.json'),('server/index.js','server/index.js'),('server/strava.js','server/strava.js'),('icon.png','icon.png'),('app/loorp.html','../app/loorp.html')): i=zipfile.ZipInfo(f,(2026,12,31,0,0,0)); i.compress_type=zipfile.ZIP_DEFLATED; i.external_attr=0o644<<16; z.writestr(i,open(f'{here}/{src}','rb').read())
 print('loorp.mcpb',os.path.getsize(f'{here}/loorp.mcpb'),'bytes')
