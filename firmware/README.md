@@ -25,3 +25,5 @@ The head takes its 5 V away for 1 ms, 7 times a second, to look at the contacts.
 | `test_wired.c` | the real measuring thread and the decisions on a made-up board with its head, 16 cases, one of them three hours without a break |
 | `test_main.c` | the real main loop: nights, restarts, empty cell, dead parts |
 | `test_hrv.c`, `test_raw.c`, `test_move.c` | variability, raw log, movement |
+
+learning the repo now.
