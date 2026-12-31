@@ -2,6 +2,13 @@
 
 No version has ever run on real hardware. The boards of prototype 3.1 were ordered in December 2026.
 
+## The app, tidied up, 31 December 2026
+- Five tabs instead of seven. The journal is on Today, the band behind the battery at the top and under Me.
+- Today: one list for training, workouts and sleep, and six values. Me: a short list, each thing with its own page.
+- Trends show one value at a time. Explanations are closed until you tap them. Things that stood there twice are gone.
+- Back goes one page back, not always to Today. Everything you could do before still works. Values that are no longer shown: on the page of a workout its share of the day, its steps (still there for walks and hikes) and a second pulse curve, and on the page of recovery the bars of two weeks, because the strap shows the same days.
+- Extension 0.5.5, only because the app is in it.
+
 ## Main app or only the data, 31 December 2026
 - Under Me you choose what loorp is for. **Main app:** with scores and the new training plan. **Only the data:** four tabs, no scores, loorp records and passes on.
 - Training plan: from your days, your sports and what you do now, for getting fitter or for an event. Low recovery or illness makes the day easier. Own rules, not tested on people.

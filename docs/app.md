@@ -10,15 +10,27 @@
 | App | puts minutes and pulse together: workouts, effort, recovery, sleep need. All in `app/loorp_data.js` |
 | You | have the last word: change the type, remove, add. loorp keeps your choice when new data comes |
 
+## Where to find what
+
+| Tab | In it |
+|---|---|
+| Today | the three scores, your day in one list, six values, the journal. Tap anything for its page |
+| Plan | the week, and **Change** to edit, replace or delete the plan |
+| Live | what the band sees right now |
+| Trends | one value at a time over 14, 30 or 90 days, all workouts, and **What helps you** |
+| Me | people, band, look, and the connections: Claude, Strava, Bevel and Apple Health, files |
+
+The battery at the top opens the page of the band. Explanations are closed until you tap them.
+
 ## Main app or only the data
 
 ![The choice under Me, the training plan and the page with only the data, made-up data](images/app_plan.jpg)
 
-Under Me, **What is loorp for?** You can change it at any time, nothing is lost.
+Me, **What is loorp for?** You can change it at any time, nothing is lost.
 
 | | Main app | Only the data |
 |---|---|---|
-| Tabs | Today, Plan, Live, Trends, Journal, Band, Me | Data, Live, Band, Me |
+| Tabs | Today, Plan, Live, Trends, Me | Data, Live, Me |
 | For | scores, training plan, journal, trends | recording, and passing on to Bevel, Claude and others |
 | Passing data on | also possible, under Me | in the middle |
 
@@ -44,7 +56,7 @@ A plan that listens to the body in the morning is an idea from studies with hear
 | | |
 |---|---|
 | With the [loorp extension](../connector/README.md) | give Claude the plan as a photo, a PDF or text and write "put this into loorp". It shows up in the app within seconds |
-| Without it | Plan, **I have a plan already**, copy the question for Claude, paste the answer |
+| Without it | Plan, **I have a plan already** (or **Change** when there is one), copy the question for Claude, paste the answer |
 | Without Claude | a table with date, sport, minutes and more (CSV, German names too), or a plan from the older project baseline |
 
 First you see the whole plan, and nothing changes before **Use this plan**. loorp warns when it starts with much more than you do now, when it jumps from one week to another, has more than three hard sessions in a week or no day off. **Compare it with the original:** a program that reads a photo can get something wrong.
@@ -60,7 +72,7 @@ loorp then takes the plan as it is, without own raises or easier weeks. Low reco
 | Strava, Garmin Connect and others | open a workout, **Save as TCX**. Only what the band has seen, without a place. Never uploaded for real yet |
 | Excel and others | days or minutes as CSV |
 
-**Bevel.** Bevel [reads Apple Health](https://help.bevel.health/en/articles/10416897), and only something on the iPhone can write there. So loorp writes a file into a folder that the iPhone sees too, about once an hour while it is open. A shortcut on the iPhone puts the values into Health with the action Log Health Sample, and deletes the file. The app shows the steps, under **Bevel and Apple Health**.
+**Bevel.** Bevel [reads Apple Health](https://help.bevel.health/en/articles/10416897), and only something on the iPhone can write there. So loorp writes a file into a folder that the iPhone sees too, about once an hour while it is open. A shortcut on the iPhone puts the values into Health with the action Log Health Sample, and deletes the file. The app shows the steps: Me, **Bevel, Apple Health**.
 
 - In it: pulse every 5 minutes, in workouts every minute, sleep as asleep or not, one resting pulse a night, variability every 15 minutes of sleep. You can turn each of them off. A night is only sent when it is over.
 - Not in it: steps, because the iPhone counts them itself, anything from Strava, made-up data, and loorp's own scores, because Health has no place for them.
@@ -131,13 +143,13 @@ The app compares the mean load of the last 7 days with the last 28, and looks at
 
 ## Claude
 
-**Ask Claude** on every page opens Claude with a fitting question already typed. On a computer with the [loorp extension](../connector/README.md) in the Claude app, Claude looks up the newest values by itself, without files. Without it, and on the phone, the last 30 days go along as text.
+**Ask Claude** opens Claude with a fitting question already typed. On a computer with the [loorp extension](../connector/README.md) in the Claude app, Claude looks up the newest values by itself, without files. Without it, and on the phone, the last 30 days go along as text.
 
 ## Strava
 
 ![A swim from Strava in the list of the day, and its page with pulse and effort, made-up data](images/app_strava.jpg)
 
-Under Me, **Connect with Strava**. From then on your workouts there are workouts in loorp: type, start, end, distance and measured power come from Strava. Nothing has to be typed in. It also works without a band.
+Me, **Strava**, **Connect with Strava**. From then on your workouts there are workouts in loorp: type, start, end, distance and measured power come from Strava. Nothing has to be typed in. It also works without a band.
 
 | Pulse and effort of such a workout | from |
 |---|---|
@@ -154,7 +166,7 @@ Under Me, **Connect with Strava**. From then on your workouts there are workouts
 | | |
 |---|---|
 | Needs | the [loorp extension](../connector/README.md) in the Claude app on a computer, and a Strava subscription. Since June 2026 Strava gives an own key only to subscribers |
-| **Against Strava's rules** | [Its API policy](https://www.strava.com/legal/api_policy) of June 2026 forbids calculating with its data and mixing it with other data (5.4). No exception for your own data on your own computer was found in it. Strava could take the key away. That is why Me has a choice: **Count them** (as delivered) or **Only show them**, then no number uses them |
+| **Against Strava's rules** | [Its API policy](https://www.strava.com/legal/api_policy) of June 2026 forbids calculating with its data and mixing it with other data (5.4). No exception for your own data on your own computer was found in it. Strava could take the key away. That is why its page has a choice: **Count them** (as delivered) or **Only show them**, then no number uses them |
 | Not for Claude | giving the data to an AI is forbidden too (5.3), and loorp does not do it. For Claude the app works out all days again without Strava. So Claude can miss workouts and see less effort than the screen, and it is told so. Strava has its own connection for Claude |
 | 7 days | loorp deletes what is older and asks again (6.2). If the Claude app stays closed for longer, those workouts are missing until it is open |
 | Not taken over | map, places, photos, surname, other people |
@@ -184,7 +196,7 @@ The band only sends the wave and the motion while this page is open and visible.
 
 ## The strap as a picture
 
-![Today, recovery, sleep and VO2max with made-up data](images/app.jpg)
+![Today, recovery, sleep and trends with made-up data](images/app.jpg)
 
 Every strap in the app is drawn from stored values: the pulse of the day, of a night or of a workout, the effort of a day, the recovery of the last weeks, the level of the battery. Blue is sleep, green is a calm heart, white is the middle, pink is hard. A finger on the strap reads the value there, a tap on a day opens it. The height is stretched so that small changes can be seen, so compare numbers, not heights, between two pictures. The one exception is the strap on the welcome screen, which is only for show.
 
@@ -192,7 +204,7 @@ The picture moves for half a minute after it was opened or touched and then rest
 
 ## Battery of the band
 
-The level is at the top of every screen, everything else under Band: days left, the day it will be empty, use per day, the curve with its continuation, the last charges, time to full while charging, and a warning when it gets low or may not last the night.
+The level is at the top of every screen, a tap on it shows the rest: days left, the day it will be empty, use per day, the curve with its continuation, the last charges, time to full while charging, and a warning when it gets low or may not last the night.
 
 | What | Where it comes from |
 |---|---|
@@ -220,6 +232,6 @@ The app only learns the level while it is connected. In between it carries the l
 | `node app/test.mjs` | 98 pass, among them 3000 random training plans against the rules above |
 | `python3 app/test_plan.py` | 57 pass: the choice under Me, the plan with wrong entries, illness, moving and skipping, plans pasted in or from a file, the folder, two open windows, files, 320 to 1280 px |
 | `node connector/test.mjs` | 28 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
-| `python3 connector/test_app.py` | 49 pass: extension, real app, the questions of Claude, a plan from Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
-| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
+| `python3 connector/test_app.py` | 50 pass: extension, real app, the questions of Claude, a plan from Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `python3 app/test_page.py` | 89 pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, every page at 320 to 1280 px |
 | On a real band | **nothing** |

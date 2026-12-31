@@ -24,7 +24,7 @@ Chrome or Edge, because other browsers cannot reach the band. Two ways:
 - With the Claude app on the computer: install the [loorp extension](../connector/README.md) and say "open loorp".
 - Without: double-click `app/loorp.html`. On an Android phone the page has to come from an address with https, for example GitHub Pages of your own copy.
 
-Stay with one way. The browser keeps the data of each address separately. To move, use **Save everything** and **Load a saved person** under Me.
+Stay with one way. The browser keeps the data of each address separately. To move, use **Save everything** and **Load a saved person** under Me, Files.
 
 1. Add a person. Everybody has their own data.
 2. Press **Connect band** and choose loorp. The band then belongs to this person. Somebody else has to take it over on purpose.

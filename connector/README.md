@@ -12,16 +12,16 @@ One thing to install, then Claude always has your newest values. Nothing to expo
 
 From then on the app hands over the newest values after every change and after every fetch from the band. If Claude is closed, the app still opens, and sends what is new as soon as Claude is back. **Ask Claude** on every page opens Claude with a fitting question already typed. You only press send.
 
-Always use this address, not the file `loorp.html`: a browser keeps the data of each address separately. To move over, use **Save everything** under Me in the old one and **Load a saved person** in the new one, once.
+Always use this address, not the file `loorp.html`: a browser keeps the data of each address separately. To move over, use **Save everything** under Me, Files in the old one and **Load a saved person** in the new one, once.
 
 ## Your Strava workouts, if you want
 
 The app takes them over: type, times, distance, power, and the pulse where the band has none. Once:
 
 1. Open [strava.com/settings/api](https://www.strava.com/settings/api). Strava wants a subscription for that. If you have an app there for another project, use it and change nothing: [Strava allows](https://developers.strava.com/docs/authentication/) `localhost` in addition to the domain of the app. If not, create one, with `localhost` as **Authorization Callback Domain**.
-2. In loorp: Me, **Connect with Strava**. Copy Client ID and Client Secret there, and say yes at Strava.
+2. In loorp: Me, Strava, **Connect with Strava**. Copy Client ID and Client Secret there, and say yes at Strava.
 
-**Calculating with this data is against Strava's rules**, and Strava could take the key away. Under Me you can choose **Only show them** instead. Claude does not get them from loorp in either case. [What is taken from where](../docs/app.md#strava).
+**Calculating with this data is against Strava's rules**, and Strava could take the key away. Under Me, Strava you can choose **Only show them** instead. Claude does not get them from loorp in either case. [What is taken from where](../docs/app.md#strava).
 
 Two projects with one key share its limit of questions. Whether they can also throw each other out when a key is renewed, Strava does not say. If the other one is suddenly not connected any more, connect it again there. **Disconnect** asks whether to end it only here or at Strava too. The second ends every access with this key. Several people on one computer can use the same app at Strava, but Strava first has to raise its limit from 1 to 10 athletes, in the same settings.
 
@@ -50,7 +50,7 @@ Give Claude your plan as a photo, a PDF or text and write: **put this into loorp
 
 - The extension runs a small web server that only this computer can reach. Other devices in your network cannot, and other websites in your browser cannot read from it or write to it. It goes online only when you have connected Strava, and only to strava.com.
 - It keeps one file per person in the folder `.loorp` of your home folder, readable for your user only: one row per day, workouts, journal tags, your first name as you typed it, age, sex and weight. No single minutes, no free notes. It is not encrypted, so another program running as you could read it.
-- Without your Yes nothing is handed over. **Disconnect** under Me deletes the file, and so does deleting the person. Removing the extension from Claude does not, so press Disconnect first.
+- Without your Yes nothing is handed over. **Disconnect** under Me, Claude deletes the file, and so does deleting the person. Removing the extension from Claude does not, so press Disconnect first.
 - With Strava: the keys lie in `strava.json` in the same folder, readable for your user only, not encrypted. The workouts are only in the browser, for 7 days at most, without map and places. **Disconnect** under Strava deletes both, and ends the access at Strava too if you want.
 - A training plan that Claude proposes lies in the same folder until you have decided, then it is deleted.
 - What Claude reads becomes part of the chat and so goes to Anthropic, like everything you type.

@@ -14,7 +14,7 @@
 
 ## The app
 
-![Today, recovery, sleep and VO2max, with made-up data](docs/images/app.jpg)
+![Today, recovery, sleep and trends, with made-up data](docs/images/app.jpg)
 
 One file, no account, no server. It finds workouts by itself, shows your pulse live, and gives you recovery, effort, sleep score, VO2max, heart rate variability, resting pulse and the days left in the battery. It makes you a [training plan](docs/app.md#training-plan) that fits itself to your recovery, and can take over your [Strava workouts](docs/app.md#strava), swims too. Or you use it [only for the data](docs/app.md#main-app-or-only-the-data), and pass that on to Bevel, Claude or others. With the [loorp extension](connector/README.md) you can simply ask Claude about your data. [How every number is made, and what was checked](docs/app.md)
 

@@ -5,7 +5,7 @@
 // 3. If the wearer has connected Strava, it fetches their workouts for the app (strava.js). Claude never gets them. Nothing else goes online.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), crypto = require('crypto');
-const VERSION = '0.5.4', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
+const VERSION = '0.5.5', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
 const PORT = Number(process.env.LOORP_PORT) || 47615, APP = `http://localhost:${PORT}`, HOME = process.env.LOORP_HOME || path.join(os.homedir(), '.loorp'); // always the same port: the browser keeps the app's data per address
 let serving = false, blocked = ''; const strava = require('./strava.js')({ home: HOME, app: APP });
 
@@ -49,7 +49,7 @@ function listen() { server.listen(PORT, '127.0.0.1'); }
 function people() {
   let names = []; try { names = fs.readdirSync(HOME); } catch { /* nothing yet */ }
   const v = []; for (const n of names) { if (!/^claude-[0-9a-f]{16}\.json$/.test(n)) continue; try { const d = JSON.parse(fs.readFileSync(path.join(HOME, n), 'utf8')); if (d.format === 'loorp-claude-1') v.push({ d, t: Date.parse(d.made_at), h: n.slice(7, 23) }); } catch { /* a broken file counts as none */ } }
-  if (!v.length) throw new Error(`There is no data from loorp yet. The wearer opens ${APP} in Chrome or Edge on this computer, and says yes to the question whether Claude may have the values (or: Me, then Connect Claude).`);
+  if (!v.length) throw new Error(`There is no data from loorp yet. The wearer opens ${APP} in Chrome or Edge on this computer, and says yes to the question whether Claude may have the values (or: Me, Claude, Connect Claude).`);
   return v.sort((a, b) => a.d.made_up_data - b.d.made_up_data || b.t - a.t);
 }
 function pick(name) { const p = people(); if (!name) return { ...p[0], others: p.slice(1).map((q) => q.d.person) }; const q = p.find((x) => String(x.d.person).toLowerCase() === String(name).toLowerCase()); if (!q) throw new Error(`Nobody called "${name}" here. There is: ${p.map((x) => x.d.person).join(', ')}.`); return { ...q, others: [] }; }
