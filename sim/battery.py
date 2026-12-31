@@ -1,5 +1,5 @@
 """Battery life of the band, part by part. Everything here is calculated. Currents are typical values from data sheets where marked D,
-times come from the firmware (C) or are assumptions (A). Nothing was measured. Run: python3 sim/battery.py"""
+times come from the firmware (C) or are assumptions (A). Nothing was measured. Run: python3 battery.py > battery.txt"""
 CPU=7.4      # mA  D  nRF52832 running from flash, linear regulator, 3 V. Checked again on 27 Dec 2026 in Nordic's product specification
 TX,RX=16.6,11.7 # mA D radio at +4 dBm and receiving, linear regulator. The same
 def light(hz=25,level=3,adc_us=45):
@@ -10,7 +10,7 @@ def band(hz=25,level=3,raw=True,linked=False,vibr=5,extra=0,worn=.95,old=False):
     p={k:v*(worn+(1-worn)*40/340) for k,v in light(hz,level).items()}
     p['processor, filters']=CPU*70e-6*hz*1e3                    # A about 4500 cycles a sample
     p['processor, pulse search']=CPU*(5.1e-3 if old else 1.2e-3)*1e3     # C cycles counted from the compiled loop, once a second
-    p['looking for the pack']=(CPU+.7)*(8*42e-6 if old else 8*12e-6)*5*1e3 # C missing in the first version of this table
+    p['looking for the charging head']=(CPU+.7)*(8*42e-6 if old else 8*12e-6)*5*1e3 # C missing in the first version of this table
     p['motion bus']=.9*(.36e-3*25+(.15e-3*(25 if old else 5)))*1e3 # A
     p['motion sensor']=24.                                       # D 50 Hz, normal
     p['memory, minutes']=.4
@@ -31,5 +31,5 @@ if __name__=='__main__':
     print('\nneeded for 10 days, normal and bad: %.0f and %.0f mAh'%(sum(n.values())*.24/.88,sum(band(level=7,extra=.25*sum(band(level=7).values())).values())*.24/.85))
     print('\nwhat a faster pulse light costs'); 
     for hz in (25,50,100): p=band(hz=hz); print(f'  {hz:3d} readings a second {sum(p.values()):5.0f} uA {days(p,120,.88):5.1f} days')
-    print('\nwhat V0.2 changed: %.0f -> %.0f uA'%(sum(band(old=True).values()),s)); p=band(raw=False); print('without the raw log: %.0f uA, %.1f days'%(sum(p.values()),days(p,120,.88)))
-    print('\nfull charge of the band, 120 mAh: about %.1f h at 51 mA then 21 mA; the pack gives %.0f mWh for it (50 %% overall) and holds %.0f mWh usable: %.1f charges'%(120*.75/51+120*.25/19,120*3.85/.5,350*3.8*.88,350*3.8*.88/(120*3.85/.5)))
+    p=band(raw=False); print('\nwithout the raw log: %.0f uA, %.1f days'%(sum(p.values()),days(p,120,.88)))
+    print('\nCharging: see thermal.txt')

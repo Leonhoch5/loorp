@@ -1,4 +1,4 @@
-/* Stand-ins for the Zephyr and Nordic calls in band/src/afe.c and power.c, for test_system.c. The answers come from the made-up world there. */
+/* Stand-ins for the Zephyr and Nordic calls in band/src/afe.c and power.c, for test_wired.c. The answers come from the made-up world there. Every call takes the time it would take on the chip. */
 #pragma once
 #include <errno.h>
 #include <stdbool.h>
@@ -10,26 +10,28 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define DT_PATH(x) 0
-enum { P_afe_pwr_gpios = 1, P_ledi_gpios, P_led_sel_gpios, P_chg_ctl_gpios, P_chrg_gpios };
+enum { P_afe_pwr_gpios = 1, P_ledi_gpios, P_led_sel_gpios, P_chrg_gpios, P_arm_gpios, P_fault_gpios, P_fault_clear_gpios };
 struct gpio_dt_spec { int pin; };
 #define GPIO_DT_SPEC_GET(n, p) {P_##p}
 #define GPIO_DT_SPEC_GET_BY_IDX(n, p, i) {P_##p}
 enum { GPIO_INPUT = 1, GPIO_OUTPUT_LOW, GPIO_OUTPUT_HIGH, GPIO_OUTPUT_INACTIVE };
 /* the world */
 void world_pin(int pin, int mode);
-int world_busy(void);              /* the charger chip pulls CHRG low */
-double world_volts(int ain);       /* what the converter sees, V. For the thermistor: share of the supply */
+void world_set(int pin, int v);
+int world_get(int pin);
+double world_volts(int ain);       /* what the converter sees, V */
+void world_us(double us);          /* time passes */
 uint32_t world_ms(void);
 void world_wait(void);             /* until the next 40 ms */
 void world_say(const char *what, int v);
 static inline int gpio_pin_configure_dt(const struct gpio_dt_spec *s, int m) { world_pin(s->pin, m); return 0; }
-static inline int gpio_pin_set_dt(const struct gpio_dt_spec *s, int v) { (void)s; (void)v; return 0; }
-static inline int gpio_pin_get_dt(const struct gpio_dt_spec *s) { return s->pin == P_chrg_gpios ? world_busy() : 0; }
+static inline int gpio_pin_set_dt(const struct gpio_dt_spec *s, int v) { world_set(s->pin, v); return 0; }
+static inline int gpio_pin_get_dt(const struct gpio_dt_spec *s) { return world_get(s->pin); }
 /* converter */
 typedef int nrf_saadc_gain_t, nrf_saadc_acqtime_t, nrf_saadc_reference_t, nrf_saadc_input_t;
 typedef int16_t nrf_saadc_value_t;
 typedef struct { int resistor_p, resistor_n, gain, reference, acq_time, mode, burst; } nrf_saadc_channel_config_t;
-enum { NRF_SAADC_RESISTOR_DISABLED, NRF_SAADC_MODE_SINGLE_ENDED, NRF_SAADC_BURST_ENABLED, NRF_SAADC_INPUT_DISABLED, NRF_SAADC_EVENT_STARTED, NRF_SAADC_EVENT_END, NRF_SAADC_EVENT_STOPPED, NRF_SAADC_EVENT_CALIBRATEDONE, NRF_SAADC_TASK_START, NRF_SAADC_TASK_SAMPLE, NRF_SAADC_TASK_STOP, NRF_SAADC_TASK_CALIBRATEOFFSET, NRF_SAADC_RESOLUTION_14BIT, NRF_SAADC_OVERSAMPLE_8X, NRF_SAADC_REFERENCE_INTERNAL, NRF_SAADC_REFERENCE_VDD4, NRF_SAADC_ACQTIME_3US, NRF_SAADC_ACQTIME_10US, NRF_SAADC_ACQTIME_40US, NRF_SAADC_GAIN1 = 100, NRF_SAADC_GAIN1_4 = 25, NRF_SAADC_GAIN1_5 = 20 };
+enum { NRF_SAADC_RESISTOR_DISABLED, NRF_SAADC_MODE_SINGLE_ENDED, NRF_SAADC_BURST_ENABLED, NRF_SAADC_INPUT_DISABLED, NRF_SAADC_EVENT_STARTED, NRF_SAADC_EVENT_END, NRF_SAADC_EVENT_STOPPED, NRF_SAADC_EVENT_CALIBRATEDONE, NRF_SAADC_TASK_START, NRF_SAADC_TASK_SAMPLE, NRF_SAADC_TASK_STOP, NRF_SAADC_TASK_CALIBRATEOFFSET, NRF_SAADC_RESOLUTION_14BIT, NRF_SAADC_OVERSAMPLE_8X, NRF_SAADC_REFERENCE_INTERNAL, NRF_SAADC_REFERENCE_VDD4, NRF_SAADC_ACQTIME_3US, NRF_SAADC_ACQTIME_10US, NRF_SAADC_ACQTIME_40US, NRF_SAADC_GAIN1 = 100, NRF_SAADC_GAIN1_2 = 50, NRF_SAADC_GAIN1_4 = 25, NRF_SAADC_GAIN1_5 = 20 };
 #define NRF_SAADC 0
 static nrf_saadc_channel_config_t adc_c_; static int adc_in_; static nrf_saadc_value_t *adc_to_;
 static inline void nrf_saadc_channel_init(int s, int c, const nrf_saadc_channel_config_t *k) { (void)s; (void)c; adc_c_ = *k; }
@@ -37,7 +39,7 @@ static inline void nrf_saadc_channel_input_set(int s, int c, int p, int n) { (vo
 static inline void nrf_saadc_buffer_init(int s, nrf_saadc_value_t *b, int n) { (void)s; (void)n; adc_to_ = b; }
 static inline void nrf_saadc_event_clear(int s, int e) { (void)s; (void)e; }
 static inline int nrf_saadc_event_check(int s, int e) { (void)s; (void)e; return 1; }
-static inline void nrf_saadc_task_trigger(int s, int t) { (void)s; if (t == NRF_SAADC_TASK_SAMPLE) { double v = world_volts(adc_in_), r = adc_c_.reference == NRF_SAADC_REFERENCE_VDD4 ? v : v * adc_c_.gain / 100. / .6; r = r < 0 ? 0 : r > 1 ? 1 : r; *adc_to_ = (int16_t)(r * 16383); } }
+static inline void nrf_saadc_task_trigger(int s, int t) { (void)s; if (t == NRF_SAADC_TASK_SAMPLE) { double v = 0; for (int i = 0; i < 8; i++) { v += world_volts(adc_in_) / 8; world_us(2 + (adc_c_.acq_time == NRF_SAADC_ACQTIME_40US ? 40 : adc_c_.acq_time == NRF_SAADC_ACQTIME_10US ? 10 : 3)); } double r = adc_c_.reference == NRF_SAADC_REFERENCE_VDD4 ? v : v * adc_c_.gain / 100. / .6; r = r < 0 ? 0 : r > 1 ? 1 : r; *adc_to_ = (int16_t)(r * 16383); } }
 static inline void nrf_saadc_resolution_set(int s, int r) { (void)s; (void)r; }
 static inline void nrf_saadc_oversample_set(int s, int r) { (void)s; (void)r; }
 static inline void nrf_saadc_enable(int s) { (void)s; }
@@ -64,8 +66,8 @@ static inline void k_sem_give(struct k_sem *s) { s->n = 1; }
 static inline int k_sem_take(struct k_sem *s, int t) { (void)t; world_wait(); s->n = 0; return 0; }
 #define K_TIMER_DEFINE(n, a, b) struct k_timer n = {a}
 static inline void k_timer_start(struct k_timer *t, int a, int b) { (void)t; (void)a; (void)b; }
-static inline void k_usleep(int u) { (void)u; }
-static inline void k_busy_wait(int u) { (void)u; }
+static inline void k_usleep(int u) { world_us(u); }
+static inline void k_busy_wait(int u) { world_us(u); }
 static inline uint32_t k_uptime_get_32(void) { return world_ms(); }
 #define K_THREAD_STACK_DEFINE(n, s) char n[8]
 #define K_THREAD_STACK_SIZEOF(n) 8

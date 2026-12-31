@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "loorp",
   "display_name": "loorp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Opens the loorp app on this computer and lets Claude look up your days, sleep, workouts and VO2max.",
   "long_description": "The loorp app opens at http://localhost:47615 in your browser. Say yes once, and Claude always has your newest values: recovery, sleep, effort, heart rate variability, resting pulse, workouts, VO2max and journal tags. Nothing to export or import.\n\nThe values stay on this computer, in the folder .loorp of your home folder, until you ask Claude something. What Claude reads becomes part of your chat, so it goes to Anthropic like everything you type. Websites cannot reach them.\n\nTo begin, ask Claude: open loorp.",
   "author": {

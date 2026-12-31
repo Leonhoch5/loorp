@@ -38,4 +38,4 @@ Claude can only read. It cannot change or delete anything in loorp.
 
 `python3 build.py` packs `loorp.mcpb` with the app from `../app/loorp.html`. `node test.mjs` unpacks it, talks to it the way Claude Desktop does, and tries to misuse it. `python3 test_app.py` runs the whole chain with the real app in a real browser. The manifest was checked against the official schema 0.3 of the [MCPB format](https://github.com/modelcontextprotocol/mcpb).
 
-**Not done: it was never installed in a real Claude Desktop, and never used with a real band.** Tried on Linux only, not on Windows or a Mac.
+Installed in a real Claude app on 31 December 2026, it answers and gives the address of the app. **Not done: a real band.** The automatic tests ran on Linux only.

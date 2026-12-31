@@ -1,70 +1,62 @@
-# loorp
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="branding/logo/lockup_white.svg"><img src="branding/logo/lockup_black.svg" alt="loorp" height="130"></picture></p>
 
-A cheap, WHOOP-style wrist band without a screen. It is worn all day, measures pulse, pulse variability, sleep, steps and skin temperature, and is charged on the wrist by a small battery pack that slides over it.
+![loorp, a black wrist band without a screen, render](branding/renders/hero.jpg)
 
-![loorp with its pack](docs/images/band_with_pack.png)
+**A wrist band without a screen that you can build and repair yourself.** It is designed to measure your pulse, movement and skin temperature all day and all night, and to tell you how you slept, how recovered you are and how hard you trained. No subscription. The data stays with you. Everything is open: boards, program, app and case.
 
-**Version 0.2.2, an untested prototype. Do not order the boards yet:** the charger and the light sensor are not settled, see [charging safety](docs/v0.2/CHARGING_SAFETY.md). Do not use the firmware of 0.2.0 or 0.2.1: their heat stop never reached the pack. Boards, firmware, app and case were checked by computer only. Nobody has built one yet. **Do not charge it on the wrist** before the charging tests have passed. It is not a medical device.
+> **Prototype, never built so far.** The boards were ordered in December 2026 and are on their way. Everything here is designed, calculated, simulated and tested on a computer. Nothing was measured on a real band. **It is not shown to be safe to charge or to wear**, and it is not a medical device. The pictures are renders, not photos.
 
-## What it costs
+| ![Charging contacts on the side](branding/renders/three_quarter.jpg) | ![Skin side with the light sensors](branding/renders/underside.jpg) |
+|---|---|
+| Two contacts on the side, for charging | Two light sensors and five lamps on the skin side |
+| ![Charging head and pod](branding/renders/charging.jpg) | ![All parts of the band](branding/renders/exploded.jpg) |
+| Magnetic charging head with USB-C. Off the wrist only | From the lid to the skin plate |
+
+## The app
+
+![Today, recovery, sleep and journal, with made-up data](docs/images/app.png)
+
+One file, no account, no server. It finds workouts by itself, shows your pulse live, and gives you recovery, effort, sleep score, VO2max, heart rate variability, resting pulse and the days left in the battery. With the [loorp extension](connector/README.md) you can simply ask Claude about your data. [How every number is made, and what was checked](docs/app.md)
+
+## What it is
 
 | | |
 |---|---|
-| Boards at JLCPCB: 5 band boards (2 assembled) and 5 bare pack boards | **$47.99** |
-| Material for one complete device, if you build two | **about $49** |
-| A first order in Germany for two devices, with parts, shipping, duty and VAT | **about $150 to $170** |
+| Pod | 45.1 x 25.1 x 10.45 mm, 20 mm nylon strap |
+| Sensors | pulse (3 green lamps, red, infrared, 2 light sensors), movement, skin temperature |
+| Processor and radio | nRF52832, Bluetooth Low Energy |
+| Memory | 16 MB, about 70 days of minutes |
+| Cell | 120 mAh, 8 to 17 days **calculated** |
+| Charging | magnetic head with USB-C, 3.5 to 4.6 hours **calculated** |
+| Alarm | vibration, a double tap stops it |
+| Water | no claim, not tested |
+| Cost | boards for two bands $105 to $128 at JLCPCB, before shipping and tax ([quote of 29 December 2026](hardware/README.md)), other parts about $23 a band, partly assumed ([list](docs/reports/cost.txt)) |
 
-The first line keeps the $50 limit for the boards. The other two are the honest ones: [cost report](docs/v0.2/COST.md).
+## Build one
 
-## Start here
+![Charging head and band on one board, the version that was ordered](docs/images/boards.jpg)
 
-1. [Order the boards and parts](docs/1_order.md)
-2. [Print the case, wind the coils, put it together](docs/2_build.md)
-3. [First start, app and safety](docs/3_first_start.md)
-4. [Test plan with pass and fail](docs/v0.2/TESTS.md)
+1. [Order the board](hardware/README.md): charging head and band come as one piece, you saw it in two.
+2. [Get the other parts, print the pod, put it together](docs/build.md)
+3. [Load the program, open the app, first charge](docs/first_start.md)
+4. [Test it](docs/tests.md), in this order and before anybody wears it. [What protects you, and what does not](docs/safety.md)
 
-## New in version 0.3
+## Where is what
 
-The band recognises movement, and the new app finds workouts by itself, shows your pulse live and how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). With the [loorp extension](connector/README.md) Claude always has your newest values. Only programs changed, no board.
-
-## Reports of version 0.2
-
-[Charging safety](docs/v0.2/CHARGING_SAFETY.md), [review of our own work](docs/v0.2/REVIEW.md), [audit](docs/v0.2/AUDIT.md), [battery](docs/v0.2/BATTERY.md), [cost](docs/v0.2/COST.md), [known limits](docs/v0.2/LIMITS.md), [every changed file](docs/v0.2/CHANGES.md), [protocol](docs/v0.2/PROTOCOL.md), [iPhone app](docs/v0.2/IOS.md)
-
-## What it can do
-
-| | loorp | WHOOP 5.0 |
-|---|---|---|
-| Pod | 39 x 25 x 10.0 mm, 48 mm with the strap bars | 34.7 x 24 x 10.6 mm |
-| Screen | none | none |
-| Charging | pack slides on while you wear it, wireless | pack slides on while you wear it |
-| Battery | 8 to 20 days, calculated. Plan with 8. The app shows the level and the days left, measured from your own use | 14 days, stated by the maker |
-| Pulse, variability, sleep, steps | yes, unproven. Unclear readings are left out | yes |
-| Skin temperature | trend only | yes |
-| Workouts | found without a button: run, ride, walk, strength, or "type not clear". Tested only with other people's recordings | found without a button |
-| VO2max | running, bike and from the pulse, estimated, with a range | not compared |
-| Effort | 0 to 100 from the pulse, own scale, not validated | strain, 0 to 21 |
-| Recovery | 1 to 99, compared with your own nights, with reasons, not validated | score |
-| Blood oxygen | rough estimate, not calibrated | yes |
-| Buzzing alarm | yes, a double tap stops it | yes |
-| ECG | no | only the MG model |
-| Water | splashes at best, untested | waterproof |
-| Data | stays with you, no subscription | subscription |
-
-![The app, with made-up data](docs/images/app_v03.png)
-
-## What is in the folders
-
-- `hardware/` KiCad 10 projects, schematics as PDF, and the files for JLCPCB in `production/`
-- `firmware/` source for both boards, tests, and finished files in `ready-to-flash/`
-- `case/` STL for printing, STEP for changing, and the CadQuery source
-- `app/loorp.html` the app: one file, several people, all data stays in the browser. Chrome or Edge
-- `sim/` the calculations for the coils and the light sensor
-
-The scripts in `hardware/src` built the boards. They contain paths of the machine they ran on. For changes, simply open the KiCad files.
+| | |
+|---|---|
+| [`hardware/`](hardware/README.md) | the ordered files in `order/`, KiCad 10 projects, parts lists, checks |
+| [`firmware/`](firmware/README.md) | the band's program. Finished files in `ready-to-flash/` |
+| [`app/`](app/loorp.html) | the app, `loorp.html`, for Chrome and Edge |
+| [`connector/`](connector/README.md) | the extension for the Claude app |
+| `case/` | STL for printing, STEP and CadQuery source for changes, [drawings](case/drawings.pdf) |
+| `sim/` | charging circuit, worst cases, heat, battery life |
+| [`branding/`](branding/README.md) | logo, renders and how they were made |
+| `docs/` | guides, [the cell](docs/cell.md), [limits](docs/limits.md), [protocol](docs/protocol.md), [engineering reports](docs/reports/README.md) |
+| [`CHANGELOG.md`](CHANGELOG.md) | what changed. The older wireless version is under the tag [`v0.2-wireless`](https://github.com/Leonhoch5/loorp/tree/v0.2-wireless) |
 
 ## Where it comes from
 
-loorp is a redesign of [LOOPØ by Het Bhavsar](https://github.com/Het-Bhavsar/loop0). The Bluetooth protocol, the health algorithms and the app's connection code come from there and were changed where the hardware is different. Boards, charging, case and drivers are new. LOOPØ's own phone app should find loorp too, because it speaks the same protocol. That has not been tried.
+loorp began as a redesign of [LOOPØ by Het Bhavsar](https://github.com/Het-Bhavsar/loop0). The Bluetooth protocol, the health algorithms and the app's connection code come from there and were changed where the hardware is different. Boards, charging, case, drivers and app are new.
 
-Hardware and case: CERN-OHL-S v2. Firmware and app: Apache 2.0. loorp has nothing to do with WHOOP; the name is only used for comparison.
+Hardware and case: CERN-OHL-S v2. Firmware and app: Apache 2.0. The licence texts are in the folders.

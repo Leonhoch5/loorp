@@ -1,8 +1,0 @@
-ok    plugged in, cool: charger gets 4.86 V
-ok    empty cell (0 V): charger gets 4.86 V without any firmware; the thermistor input of U2 decides
-ok    over 50 C for 0.1 s: off after 0.1 ms, still off 0.4 s after it cooled (7 mV)
-ok    unplugged and plugged in again, now cool: charges again
-ok    plugged in while hot: stays off (on for 0 ms)
-ok    plus and minus swapped, -5 V: inside -0 mV
-ok    cable off, cell 3.7 V: bare contacts at 0.0 mV
-wired input: pass

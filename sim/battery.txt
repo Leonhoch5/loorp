@@ -1,0 +1,34 @@
+normal day: worn 95 %, light level 3 of 7, no phone nearby
+  LED                                                          52.7 uA
+  amplifier                                                     7.4 uA
+  processor, light                                             56.1 uA
+  processor, filters                                           12.9 uA
+  processor, pulse search                                       8.9 uA
+  looking for the charging head                                 3.9 uA
+  motion bus                                                    8.8 uA
+  motion sensor                                                24.0 uA
+  memory, minutes                                               0.4 uA
+  memory, raw signals                                          37.5 uA
+  radio                                                        29.4 uA
+  sleep: processor, regulator, charger, memory, cell guard      8.9 uA
+  cell voltage divider                                          1.9 uA
+  motor                                                         4.6 uA
+  app: 5 minutes live a day                                     4.2 uA
+  spread and losses not listed                                  0.0 uA
+  together                                                    261.6 uA = 6.3 mAh a day = 24 mWh a day
+
+life with the 120 mAh cell
+  best: bright skin signal, new cell                                  235 uA  20.2 days
+  normal                                                              262 uA  16.8 days
+  bad: brightest light, weak or old cell, 25 % more than calculated   415 uA   8.5 days
+
+needed for 10 days, normal and bad: 71 and 117 mAh
+
+what a faster pulse light costs
+   25 readings a second   262 uA  16.8 days
+   50 readings a second   391 uA  11.3 days
+  100 readings a second   649 uA   6.8 days
+
+without the raw log: 224 uA, 19.6 days
+
+Charging: see thermal.txt

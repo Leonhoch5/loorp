@@ -112,7 +112,7 @@ bool lp0_safety_ecg_allowed(const lp0_safety_t *s);
 #define LP0_CMD_TEMP_SET 64
 #define LP0_CMD_DIAG 65
 #define LP0_CMD_LOG_MOVE 66 /* u8 1: stored minutes come with the kind of movement in the upper bits of `steps` (loorp_move.h), until the phone leaves */
-#define LP0_DIAG_SIZE 29 /* layout in docs/v0.2/PROTOCOL.md */
+#define LP0_DIAG_SIZE 29 /* layout in docs/protocol.md */
 #define LP0_FLAG_NO_CLOCK 128 /* nobody has told the band the time since it lost it: `time` counts from its start */
 typedef struct lp0_dev {
     void *ctx;
@@ -167,7 +167,7 @@ void lp0_alarm_tick(lp0_dev_t *d);
 #define LP0_TAP_QUIET_MS 1000
 bool lp0_double_tap(lp0_dev_t *d);
 /* On the charger, but the battery does not fill: true after 30 minutes without a gain below 95 %.
- * The gauge is the only witness, so it cannot say why: hot, cold, metal between, pack not on right. */
+ * The gauge is the only witness, so it cannot say why: hot, cold, dirty contacts. */
 typedef struct {
     bool was;
     uint8_t pct;

@@ -4,7 +4,7 @@
 // 2. It answers Claude's questions from the last values it got. Nothing is sent anywhere else.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), crypto = require('crypto');
-const VERSION = '0.4.0', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
+const VERSION = '0.4.1', KNOWN = ['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'], LIMIT = 2e6;
 const PORT = Number(process.env.LOORP_PORT) || 47615, APP = `http://localhost:${PORT}`, HOME = process.env.LOORP_HOME || path.join(os.homedir(), '.loorp'); // always the same port: the browser keeps the app's data per address
 let serving = false, blocked = '';
 

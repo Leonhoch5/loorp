@@ -13,7 +13,7 @@ LOG_MODULE_REGISTER(afe, LOG_LEVEL_INF);
 static const struct gpio_dt_spec pwr = GPIO_DT_SPEC_GET(U, afe_pwr_gpios);
 static const struct gpio_dt_spec ledi[3] = {GPIO_DT_SPEC_GET_BY_IDX(U, ledi_gpios, 0), GPIO_DT_SPEC_GET_BY_IDX(U, ledi_gpios, 1), GPIO_DT_SPEC_GET_BY_IDX(U, ledi_gpios, 2)};
 static const struct gpio_dt_spec sel[3] = {GPIO_DT_SPEC_GET_BY_IDX(U, led_sel_gpios, 0), GPIO_DT_SPEC_GET_BY_IDX(U, led_sel_gpios, 1), GPIO_DT_SPEC_GET_BY_IDX(U, led_sel_gpios, 2)};
-enum { AIN_TEMP = 1, AIN_PPG = 2, AIN_CELL = 5, AIN_RECT = 6, AIN_PROG = 7, AIN_NTC = 8 }; /* PSELP numbers: AIN0, AIN1, AIN4 to AIN7 */
+enum { AIN_TEMP = 1, AIN_PPG = 2, AIN_CELL = 5, AIN_HEAD = 6, AIN_TS = 7, AIN_NTC = 8 }; /* PSELP numbers: AIN0, AIN1, AIN4 to AIN7 */
 #define FULL 16383 /* 14 bit */
 static int adc_ref(int pin, nrf_saadc_gain_t gain, nrf_saadc_acqtime_t t, nrf_saadc_reference_t ref) {
     static volatile int16_t out; /* the converter writes here by itself */
@@ -108,16 +108,17 @@ int afe_temp_set(int16_t c100) {
     return settings_save_one("loorp/t", &t_off, sizeof t_off);
 }
 bool afe_temp_true(void) { return atomic_get(&t_true); }
-/* ---- thermistor on the cell, 100k and B 3950, against 100k. Both sides of the bridge and the converter use the same supply, so
- * the supply does not matter. Good to about 1.5 degrees without calibration. Not fitted = open = no reading ---- */
-static atomic_t cell_c100 = INT16_MIN;
-static int16_t ntc(int raw) {
-    float r = (float)raw / FULL;
-    if (r < 0.05f || r > 0.92f) /* above 108 or below -17 degrees: broken, shorted or not there */
+/* ---- bead on the cell, 10k and B 3435, against 100k from the cable supply VP. VP is the contact voltage less fuse and diode. Good to about 2 degrees.
+ * Only alive while the head is on ---- */
+static atomic_t cell_c100 = INT16_MIN, head_mv;
+static int16_t ntc(int raw, int vin) {
+    float r = (float)raw / FULL * 1200.0f / (float)(vin - 350);
+    if (vin < 4000 || r < 0.012f || r > 0.24f) /* above 90 or below -4 degrees: broken, shorted or not there */
         return INT16_MIN;
-    float k = 1.0f / (1.0f / 298.15f + logf(r / (1.0f - r)) / 3950.0f);
+    float k = 1.0f / (1.0f / 298.15f + logf(10.0f * r / (1.0f - r)) / 3435.0f);
     return (int16_t)lroundf((k - 273.15f) * 100);
 }
+static int contacts(void) { return (int)((uint32_t)adc(AIN_HEAD, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_10US) * 3000u / FULL * 43 / 10); } /* 330k and 100k: 77k, 10 us will do. 40 us cost 10 uA on average */
 int16_t afe_cell_temp(void) { return (int16_t)atomic_get(&cell_c100); }
 /* ---- the thread ---- */
 typedef struct {
@@ -125,7 +126,7 @@ typedef struct {
     bool three, bad; /* bad: the light was just being adjusted. The value is the one before, so that no beat loses time */
 } sample_t;
 K_MSGQ_DEFINE(samples, sizeof(sample_t), 32, 4);
-static atomic_t light_on, spo2_on, cell_mv, rect_mv;
+static atomic_t light_on, spo2_on, cell_mv;
 static K_SEM_DEFINE(turn, 0, 1);
 static atomic_t alive_at, lost;
 static void tock(struct k_timer *t) {
@@ -140,12 +141,13 @@ static void work(void *a, void *b, void *c) {
     for (uint32_t n = 0;; n++) {
         k_sem_take(&turn, K_FOREVER);
         atomic_set(&alive_at, (atomic_val_t)k_uptime_get_32());
-        bool light = atomic_get(&light_on), slow = n % (power_charging() ? LP0_PPG_HZ : 10 * LP0_PPG_HZ) == 0; /* on the pack every second */
+        bool light = atomic_get(&light_on), slow = n % (power_charging() ? LP0_PPG_HZ : 10 * LP0_PPG_HZ) == 0; /* on the head every second */
         if (light || slow) {
             gpio_pin_set_dt(&pwr, 1);
             k_usleep(300);
         }
-        bool look = n % 5 == 0 || power_charging();
+        static uint8_t seen; /* the head was on within the last second: look every time, or one missed reading would count five times */
+        bool look = n % 5 == 0 || seen || power_charging();
         if (light || slow || look)
             adc_on(true);
         if (light) {
@@ -169,21 +171,35 @@ static void work(void *a, void *b, void *c) {
             float t = 25.0f + (DIODE_MV_25 - mv) / DIODE_MV_K;
             t_now = atomic_get(&t_have) ? t_now + 0.3f * (t - t_now) : t;
             atomic_set(&t_have, mv > 200 && mv < 595);
-            atomic_set(&cell_c100, ntc(adc_ref(AIN_NTC, NRF_SAADC_GAIN1_4, NRF_SAADC_ACQTIME_40US, NRF_SAADC_REFERENCE_VDD4)));
             uint32_t v = (uint32_t)adc(AIN_CELL, NRF_SAADC_GAIN1_4, NRF_SAADC_ACQTIME_40US) * 2400u / FULL * 2;
             atomic_val_t old = atomic_get(&cell_mv);
             atomic_set(&cell_mv, old ? (old * 3 + (atomic_val_t)v) / 4 : (atomic_val_t)v);
         }
         if (light || slow)
             gpio_pin_set_dt(&pwr, 0);
-        if (look) /* five times a second is enough to notice the pack */
-            atomic_set(&rect_mv, (atomic_val_t)((uint32_t)adc(AIN_RECT, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_10US) * 3000u / FULL * 43 / 10)); /* 330k and 100k: 77k, 10 us will do. 40 us cost 10 uA on average */
-        uint16_t prog = power_charging() ? (uint16_t)((uint32_t)adc(AIN_PROG, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_40US) * 3000u / FULL) : 0;
+        uint16_t ts = 0;
+        if (look) { /* five times a second is enough to notice the head */
+            int v = contacts();
+            seen = v > 4000 ? LP0_PPG_HZ : seen ? seen - 1 : 0;
+            if (v > 4000) { /* Both sensors on the cell live from the head's voltage. The head takes it away for 1 ms, 7 times a second, to look at the contacts. So: voltage,
+                             * sensors, voltage again, all within 1 ms. When the two voltages differ, this turn says nothing and must not look like a broken sensor */
+                int bead = adc(AIN_NTC, NRF_SAADC_GAIN1_2, NRF_SAADC_ACQTIME_40US);
+                if (power_charging())
+                    ts = (uint16_t)((uint32_t)adc(AIN_TS, NRF_SAADC_GAIN1_5, NRF_SAADC_ACQTIME_40US) * 3000u / FULL);
+                int after = contacts();
+                if (after > 4000 && v - after < 150 && after - v < 150)
+                    atomic_set(&cell_c100, ntc(bead, (v + after) / 2));
+                else
+                    v = MIN(MIN(v, after), 4300); /* below CH_BOARD_MV */
+            } else if (!seen && !power_charging())
+                atomic_set(&cell_c100, INT16_MIN);
+            atomic_set(&head_mv, v);
+        }
         if (light || slow || look)
             adc_on(false);
         int16_t t = 0;
         afe_temp(&t);
-        power_talk((uint16_t)atomic_get(&rect_mv), prog, t, afe_cell_temp());
+        power_sense((uint16_t)atomic_get(&head_mv), ts, afe_cell_temp(), t);
     }
 }
 static K_THREAD_STACK_DEFINE(stack, 1536);
@@ -237,4 +253,4 @@ int afe_red_ir(float v[2]) {
     return 0;
 }
 uint16_t afe_cell_mv(void) { return (uint16_t)atomic_get(&cell_mv); }
-uint16_t afe_rect_mv(void) { return (uint16_t)atomic_get(&rect_mv); }
+uint16_t afe_head_mv(void) { return (uint16_t)atomic_get(&head_mv); }

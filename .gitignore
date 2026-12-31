@@ -2,6 +2,7 @@ __pycache__/
 *.kicad_prl
 *-backups/
 fp-info-cache
+hardware/out/
 *.elf
 build/
 firmware/tests/t_*

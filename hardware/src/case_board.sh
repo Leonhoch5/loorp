@@ -1,0 +1,3 @@
+#!/bin/bash
+# the finished band board as a solid and the places of the parts on band and head, for case/case.py and case/check_mechanics.py. Writes board.step, parts.json and parts_head.json into ../out
+set -e; cd "$(dirname "$0")"; . ../env.sh; mkdir -p ../out; $K pcb export step ../band/loorp_wired_band.kicad_pcb -o ../out/board.step --force --subst-models >/dev/null 2>&1; $KP part_positions.py ../band/loorp_wired_band.kicad_pcb ../out/parts.json 2>/dev/null; $KP part_positions.py ../head/loorp_charging_head.kicad_pcb ../out/parts_head.json 2>/dev/null; ls -la ../out/board.step ../out/parts.json

@@ -1,5 +1,5 @@
 /* loorp band, main loop. From LOOPØ by Het Bhavsar (Apache-2.0), changed for loorp's parts: no ECG, two side lights, a plain motor,
- * the cell's level from its voltage, light front end and charging talk in their own thread. */
+ * the cell's level from its voltage, light front end and charging in their own thread. */
 #include "app.h"
 #include <math.h>
 #include <zephyr/app_version.h>
@@ -150,8 +150,8 @@ static int do_diag(lp0_dev_t *d, uint8_t *o) {
     const uint32_t id[2] = {NRF_FICR->DEVICEID[0], NRF_FICR->DEVICEID[1]};
     int16_t skin = INT16_MIN, cell = afe_cell_temp();
     afe_temp(&skin);
-    uint16_t v[5] = {afe_cell_mv(), afe_rect_mv(), (uint16_t)skin, (uint16_t)cell, (uint16_t)(hrv.noise > 0 ? lroundf(MIN(hrv.noise, 1.0f) * 1000) : 1000) /* 1000 = not known */};
-    o[0] = 1; /* version of this layout */
+    uint16_t v[5] = {afe_cell_mv(), afe_head_mv(), (uint16_t)skin, (uint16_t)cell, (uint16_t)(hrv.noise > 0 ? lroundf(MIN(hrv.noise, 1.0f) * 1000) : 1000) /* 1000 = not known */};
+    o[0] = 2; /* version of this layout. 2: byte 27 is CH_WHY_... of charge.h, byte 16 the contacts */
     memcpy(o + 1, id, 8);
     memcpy(o + 9, &keep.cause, 4);
     o[13] = (uint8_t)MIN(keep.restarts, 255u);
@@ -164,7 +164,7 @@ static int do_diag(lp0_dev_t *d, uint8_t *o) {
     o[28] = imu_alive() ? doing : 0;
     return LP0_DIAG_SIZE;
 }
-/* On the charger, four double taps within 10 s make the band forget its phone. Somebody has to hold the band and its pack for that */
+/* On the charger, four double taps within 10 s make the band forget its phone. Somebody has to have the band and its head for that */
 static bool forget_tap(uint32_t now) {
     static uint32_t at[4];
     static uint8_t n;
@@ -250,6 +250,7 @@ int main(void) {
         tick++;
         bool led_was = safety.led_on;
         lp0_safety_tick(&safety, now, power_charging());
+        power_worn(ppg.conf > 0.45f && safety.led_on); /* a pulse: never charge on a wrist */
         if (led_was && !safety.led_on) {
             afe_light(false);
             LOG_ERR("front end stopped, LEDs off");
@@ -368,12 +369,13 @@ int main(void) {
             }
             v.battery_pct = power_percent();
             power_keep();
-            /* 30 minutes on a table: cell and skin side have the temperature of the room, so the thermistor can calibrate the diode, once */
+            /* 30 minutes on a table: cell and skin side have the temperature of the room, so the sensor on the cell could calibrate the diode, once. On the board of
+             * prototype 3.1 that sensor only lives on the charging head, so this never happens there and the owner calibrates by hand, in the app */
             if (safety.charging || ppg.conf > 0.45f || now - worn.moved < 60000)
                 rest_since = now;
             if (!afe_temp_true() && now - rest_since > 1800000 && afe_cell_temp() != INT16_MIN)
                 afe_temp_set(afe_cell_temp());
-            if (power_low()) { /* save the cell: everything off until the pack is on. A start costs less than staying awake */
+            if (power_low()) { /* save the cell: everything off until the head is on. A start costs less than staying awake */
                 LOG_WRN("cell empty");
                 if (raw) {
                     lp0_raw_flush(raw);
@@ -434,7 +436,7 @@ int main(void) {
                 LOG_WRN("log write failed");
             }
         }
-        static bool flush_due; /* put on the pack: save what is left */
+        static bool flush_due; /* put on the head: save what is left */
         flush_due = safety.charging && (flush_due || !charging_was);
         if (raw) {
             flush_due = flush_due || (oxygen_was && !band.spo2_on);
@@ -452,7 +454,7 @@ int main(void) {
         }
         lp0_log_pump(&band, 8); /* as many as ble_room lets through: a day of minutes in about 7 s */
         update_tick(now, ble_paired());
-        if (ch >= 0 && (int32_t)(now - afe_alive_at()) < 3000) { /* the light thread also does the talking with the pack. Signed: it can have run after `now` was read */
+        if (ch >= 0 && (int32_t)(now - afe_alive_at()) < 3000) { /* the light thread also keeps the charger alive. Signed: it can have run after `now` was read */
             wdt_feed(wdt, ch);
         }
         k_mutex_unlock(&lock);
