@@ -10,6 +10,54 @@
 | App | puts minutes and pulse together: workouts, effort, recovery, sleep need. All in `app/loorp_data.js` |
 | You | have the last word: change the type, remove, add. loorp keeps your choice when new data comes |
 
+## Main app or only the data
+
+![The choice under Me, the training plan and the page with only the data, made-up data](images/app_plan.jpg)
+
+Under Me, **What is loorp for?** You can change it at any time, nothing is lost.
+
+| | Main app | Only the data |
+|---|---|---|
+| Tabs | Today, Plan, Live, Trends, Journal, Band, Me | Data, Live, Band, Me |
+| For | scores, training plan, journal, trends | recording, and passing on to Bevel, Claude and others |
+| Passing data on | also possible, under Me | in the middle |
+
+## Training plan
+
+You say on which days you can train, how often each sport, and how many minutes a week you do now. The last 4 weeks are filled in. The goal is to get fitter, or an event with date and distance.
+
+| Rule | |
+|---|---|
+| From week to week | about 7 % more, every fourth week about 30 % less than at the start of the four, never more than one and a half times the beginning |
+| Hard sessions | at most two a week, one in an easier week, none in the first three weeks for people who do under two hours a week |
+| Days | the long one at the weekend when possible, hard ones apart from it and from each other, always one day free |
+| Before an event | the week before 70 %, the week of it 50 %, in the last three days only short and easy, the day before nothing |
+| Low recovery this morning | a hard or long session becomes a shorter easy one, strength becomes light |
+| Low for the second morning, or "Feeling ill" in the journal | rest |
+| You | can move, skip, or do it as planned. What was skipped is not added later |
+| Pulse | easy 45 to 65 % of the pulse reserve, hard parts 75 to 95 % |
+
+A plan that listens to the body in the morning is an idea from studies with heart rate variability. What they found is modest: [one review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/) saw no clear difference in VO2max against a fixed plan, but fewer people who got worse. [Another](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7663087/) saw a small advantage. They used one measurement in the morning, not loorp's recovery. **loorp's own rules have not been tested on anybody.**
+
+## For Bevel and other apps
+
+| Where to | How |
+|---|---|
+| Claude | [the loorp extension](../connector/README.md), always the newest values |
+| Bevel and everything that reads Apple Health | a small file for the iPhone, see below |
+| Strava, Garmin Connect and others | open a workout, **Save as TCX**. Only what the band has seen, without a place. Never uploaded for real yet |
+| Excel and others | days or minutes as CSV |
+
+**Bevel.** Bevel [reads Apple Health](https://help.bevel.health/en/articles/10416897), and only something on the iPhone can write there. So loorp writes a file into a folder that the iPhone sees too, about once an hour while it is open. A shortcut on the iPhone puts the values into Health with the action Log Health Sample, and deletes the file. The app shows the steps, under **Bevel and Apple Health**.
+
+- In it: pulse every 5 minutes, in workouts every minute, sleep as asleep or not, one resting pulse a night, variability every 15 minutes of sleep. You can turn each of them off. A night is only sent when it is over.
+- Not in it: steps, because the iPhone counts them itself, anything from Strava, made-up data, and loorp's own scores, because Health has no place for them.
+- **Variability is not the same thing there.** loorp measures RMSSD, Health calls its field SDNN. As a trend that works, beside the values of a watch it does not.
+- Nothing goes out twice, also with loorp open in two windows. If the iPhone runs the shortcut again before the file is gone, it does.
+- The folder needs Chrome or Edge on a computer. Everywhere else you can save the file by hand.
+- **Not tried with an iPhone, a shortcut or Bevel.** The steps come from the descriptions of [others](https://github.com/kikienrico/zepp-bridge) who [do the same](https://github.com/ssenapathy24/sleepsense). A day has about 300 to 400 values, and how long the shortcut takes for them is not known.
+- loorp has not been compared with another device yet. Other apps take its numbers for true. Best wait for [the tests](tests.md) before you rely on them there.
+
 ## Protocol
 
 | What | Details |
@@ -157,8 +205,9 @@ The app only learns the level while it is connected. In between it carries the l
 |---|---|
 | `firmware/tests`: `make` | pass, 76 checks, among them 16 cases of the wired charging from the pin to the decision |
 | Band program 0.4.0 | builds: 204,032 bytes flash (39 %), 57,836 bytes RAM (88 %). The version with updates over Bluetooth fits again |
-| `node app/test.mjs` | 83 pass |
-| `node connector/test.mjs` | 25 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
-| `python3 connector/test_app.py` | 40 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `node app/test.mjs` | 94 pass, among them 3000 random training plans against the rules above |
+| `python3 app/test_plan.py` | 43 pass: the choice under Me, the plan with wrong entries, illness, moving and skipping, the folder, two open windows, files, 320 to 1280 px |
+| `node connector/test.mjs` | 26 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
+| `python3 connector/test_app.py` | 41 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
 | `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

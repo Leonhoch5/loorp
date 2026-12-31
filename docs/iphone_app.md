@@ -11,7 +11,7 @@
 | Rules for sleep, ranges and recovery | Translate `app/loorp_data.js`. Take over its tests (`app/test.mjs`) as they are | low |
 | Storage | SwiftData or SQLite, one store per person, key (person, band, run, index) as in the web app | the only place where people could be mixed. Keep the ownership rule |
 | Workouts, swimming too | HealthKit, `HKWorkout`, read only. Show them next to loorp's data, never mixed | user must allow it |
-| Writing to Health | Pulse and sleep possible. **Not before test 7 has passed**: other apps would believe the numbers | |
+| Writing to Health | Pulse and sleep possible. Until there is an app, [a file and a shortcut](app.md#for-bevel-and-other-apps) do it, if the wearer sets that up. **An app should not do it by itself before test 7 has passed**: other apps would believe the numbers | |
 
 LOOPØ already has a phone app made with Flutter that speaks the same protocol. Trying that one first costs nothing.
 

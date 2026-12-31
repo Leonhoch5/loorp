@@ -2,6 +2,12 @@
 
 No version has ever run on real hardware. The boards of prototype 3.1 were ordered in December 2026.
 
+## Main app or only the data, 31 December 2026
+- Under Me you choose what loorp is for. **Main app:** with scores and the new training plan. **Only the data:** four tabs, no scores, loorp records and passes on.
+- Training plan: from your days, your sports and what you do now, for getting fitter or for an event. Low recovery or illness makes the day easier. Own rules, not tested on people.
+- Passing on: a file for Apple Health, from where Bevel and others read, by way of a folder and a shortcut on the iPhone. Workouts as TCX, days as CSV. Never tried with a real iPhone, with Bevel or Strava.
+- Claude sees the plan of the next two weeks, with the loorp extension 0.5.3.
+
 ## Strava in the app, 31 December 2026
 - The workouts that you recorded on Strava are workouts in loorp: type, times, distance and measured power from there, the pulse from the band where it saw one, else from Strava's own curve. Swims, which the band cannot see, count without typing anything. Runs and rides give a VO2max by themselves. Connect once under Me, with the loorp extension 0.5.2.
 - This is against Strava's API policy of June 2026, which forbids calculating with its data. Under Me you can choose **Only show them** instead. Claude never gets anything from Strava out of loorp, and nothing is kept for more than 7 days.

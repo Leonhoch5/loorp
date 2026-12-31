@@ -34,7 +34,7 @@ On the phone there is no extension. There **Ask Claude** opens the share menu wi
 | Tool | Gives |
 |---|---|
 | `loorp_open` | the address of the app |
-| `loorp_overview` | the wearer, VO2max, training, averages, the newest day, limits of the numbers |
+| `loorp_overview` | the wearer, VO2max, training, the training plan of the next two weeks, averages, the newest day, limits of the numbers |
 | `loorp_days` | one row per day, up to 90 days |
 | `loorp_workouts` | workouts with effort, pulse, distance, power |
 
