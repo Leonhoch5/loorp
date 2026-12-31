@@ -1,6 +1,7 @@
-// Strava: fetches the wearer's own workouts so that the app can show them on their day. Strava's API Policy of June 2026 sets the limits:
-// only the wearer sees them, nothing is kept longer than 7 days, nothing is mixed into other numbers, and nothing may reach an AI.
-// So this file answers the app only. It writes keys to the disk, never workouts, and the tools for Claude in index.js get nothing from here.
+// Strava: fetches the wearer's own workouts for the app: the list of them, and minute by minute the pulse of those that the band has not seen.
+// Strava's API Policy of June 2026: only the wearer may see them, nothing is kept longer than 7 days, and nothing may reach an AI. So this file
+// answers the app only. It writes keys to the disk, never workouts, and the tools for Claude in index.js get nothing from here. The policy also
+// forbids calculating with them. The app does that all the same when the wearer leaves "Count them" on, see docs/app.md.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), https = require('https'), http = require('http');
 const TEST = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.LOORP_STRAVA || '') ? process.env.LOORP_STRAVA : null; // a stand-in on this computer, for the tests
@@ -23,6 +24,13 @@ function clean(w) {
   return { id, name: text(w.name, 100), sport: text(w.sport_type || w.type, 40).replace(/[^A-Za-z]/g, '') || 'Workout', start, end: start + w.elapsed_time, moving: num(w.moving_time), meters: num(w.distance), climb: num(w.total_elevation_gain), pulse: num(w.average_heartrate), top: num(w.max_heartrate), watts: num(w.average_watts), measured: w.device_watts === true };
 }
 
+/** Pulse for every minute from the start on, null where there was none. Strava gives single points and the seconds they belong to. */
+function curve(o) {
+  const t = o?.time?.data, h = o?.heartrate?.data; if (!Array.isArray(t) || !Array.isArray(h) || t.length !== h.length) return null; const sum = [], n = [];
+  for (let k = 0; k < t.length; k++) { const m = Math.floor(t[k] / 60); if (!(h[k] >= 30 && h[k] <= 240) || !(m >= 0 && m < 2880)) continue; sum[m] = (sum[m] ?? 0) + h[k]; n[m] = (n[m] ?? 0) + 1; }
+  return sum.length ? Array.from(sum, (v, k) => (n[k] ? Math.round((10 * v) / n[k]) / 10 : null)) : null;
+}
+
 module.exports = ({ home, app: here }) => {
   const file = path.join(home, 'strava.json'), key = (id) => crypto.createHash('sha256').update(String(id)).digest('hex').slice(0, 16), open = new Map(), turn = new Map(); let base = 0;
   const load = () => { try { const d = JSON.parse(fs.readFileSync(file, 'utf8')); return { app: d.app ?? null, people: d.people ?? {} }; } catch { return { app: null, people: {} }; } };
@@ -37,6 +45,12 @@ module.exports = ({ home, app: here }) => {
       if (a.code !== 200 || !a.json?.access_token) { const why = refused(a); if (why === 'gone') drop(id); throw new Trouble(why); }
       const n = load(); if (!n.people[key(id)]) throw new Trouble('off'); n.people[key(id)] = { ...p, access: a.json.access_token, refresh: a.json.refresh_token || p.refresh, expires: a.json.expires_at }; store(n); return a.json.access_token;
     }); turn.set(id, mine); return mine;
+  }
+  /** One question to Strava with the wearer's key. none: 404 is an answer too, nothing there. */
+  async function get(id, what, o, none = false) {
+    const go = async (force) => ask('GET', `${BASES[base]}${what}?${new URLSearchParams(o)}`, { headers: { authorization: `Bearer ${await token(id, force)}` } }), gone = (c) => [301, 302, 307, 308, 410].includes(c) || (c === 404 && !none);
+    let a = await go(); if (base === 0 && gone(a.code)) { base = 1; a = await go(); if (a.code >= 300 && a.code !== 401) base = 0; } if (a.code === 401) a = await go(true); if (a.code === 401) { drop(id); throw new Trouble('gone'); }
+    if (none && a.code === 404) return null; if (a.code !== 200 || !a.json) throw new Trouble(a.code === 429 ? 'slow' : a.code === 402 || a.code === 403 ? 'plan' : 'strava'); return a.json;
   }
   return {
     status(id) { const d = load(), p = d.people[key(id)]; return { app: !!d.app, on: !!p, name: p?.name ?? '' }; },
@@ -55,20 +69,16 @@ module.exports = ({ home, app: here }) => {
       } catch (e) { return e.code ?? 'strava'; }
     },
     async list(id, after, before) {
-      if (!Number.isFinite(after) || !Number.isFinite(before) || before <= after || before - after > 70 * 86400) throw new Trouble('strava'); const out = []; let again = true;
-      for (let page = 1; page <= 5; page++) {
-        const get = async (k) => ask('GET', `${BASES[base]}/athlete/activities?${new URLSearchParams({ after: Math.floor(after), before: Math.floor(before), page, per_page: 200 })}`, { headers: { authorization: `Bearer ${k}` } });
-        let a = await get(await token(id)); if (base === 0 && ([301, 302, 307, 308, 404, 410].includes(a.code))) { base = 1; a = await get(await token(id)); if (a.code >= 300 && a.code !== 401) base = 0; }
-        if (a.code === 401 && again) { again = false; a = await get(await token(id, true)); } if (a.code === 401) { drop(id); throw new Trouble('gone'); } if (a.code !== 200 || !Array.isArray(a.json)) throw new Trouble(a.code === 429 ? 'slow' : a.code === 402 || a.code === 403 ? 'plan' : 'strava');
-        out.push(...a.json.map(clean).filter(Boolean)); if (a.json.length < 200) break;
-      }
+      if (!Number.isFinite(after) || !Number.isFinite(before) || before <= after || before - after > 70 * 86400) throw new Trouble('strava'); const out = [];
+      for (let page = 1; page <= 5; page++) { const a = await get(id, '/athlete/activities', { after: Math.floor(after), before: Math.floor(before), page, per_page: 200 }); if (!Array.isArray(a)) throw new Trouble('strava'); out.push(...a.map(clean).filter(Boolean)); if (a.length < 200) break; }
       return { at: Math.floor(Date.now() / 1000), list: out };
     },
-    /** Ends it here at once, and at Strava when it can be reached. */
-    async off(id) {
-      const d = load(), p = d.people[key(id)]; drop(id); if (!p || !d.app) return { told: true };
+    async pulse(id, workout) { if (!/^\d{1,20}$/.test(workout)) throw new Trouble('strava'); return { at: Math.floor(Date.now() / 1000), pulse: curve(await get(id, `/activities/${workout}/streams`, { keys: 'time,heartrate', key_by_type: 'true', resolution: 'medium' }, true)) }; },
+    /** Ends it here at once. With all also at Strava, when it can be reached. That ends every program that uses the same app at Strava, so the wearer chooses. */
+    async off(id, all) {
+      const d = load(), p = d.people[key(id)]; drop(id); if (!all || !p || !d.app) return { told: true };
       try { return { told: (await ask('POST', `${SITE}/oauth/revoke`, { form: { token: p.refresh, token_type_hint: 'refresh_token' }, headers: { authorization: `Basic ${Buffer.from(`${d.app.id}:${d.app.secret}`).toString('base64')}` } })).code === 200 }; } catch { return { told: false }; }
     },
   };
 };
-module.exports.clean = clean;
+Object.assign(module.exports, { clean, curve });

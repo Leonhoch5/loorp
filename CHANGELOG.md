@@ -3,9 +3,12 @@
 No version has ever run on real hardware. The boards of prototype 3.1 were ordered in December 2026.
 
 ## Strava in the app, 31 December 2026
-- The workouts that you recorded on Strava show up on their day, with their own page, next to what loorp found. Connect once under Me, with the loorp extension 0.5.1.
-- Swims stand in the list of the day and count for the effort, once you have said when, how long and how hard. The band cannot go into the water. Swims from Apple Health count by themselves, from their average pulse. Any workout without a clear pulse can be rated that way.
-- The numbers from Strava are only to look at: no score, no VO2max, nothing for Claude, deleted after 7 days. Strava's API Policy of June 2026 wants it that way.
+- The workouts that you recorded on Strava are workouts in loorp: type, times, distance and measured power from there, the pulse from the band where it saw one, else from Strava's own curve. Swims, which the band cannot see, count without typing anything. Runs and rides give a VO2max by themselves. Connect once under Me, with the loorp extension 0.5.2.
+- This is against Strava's API policy of June 2026, which forbids calculating with its data. Under Me you can choose **Only show them** instead. Claude never gets anything from Strava out of loorp, and nothing is kept for more than 7 days.
+- If nobody has a pulse, you can say how hard a workout was. Without that loorp assumes easy or moderate and says so.
+- Disconnect asks whether to end it only here or at Strava too, because other projects can use the same key.
+- No VO2max any more from runs and rides with long stops, or from runs with much uphill, where Strava tells.
+- Corrected: changing the type of a workout from Apple Health had no effect.
 - The extension goes online for the first time, only to strava.com and only when Strava is connected. Tested with a stand-in, never with the real Strava.
 
 ## Clean-up, band program 0.4.0, 31 December 2026

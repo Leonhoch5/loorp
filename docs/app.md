@@ -37,7 +37,7 @@ Short breaks belong to it: 5 to 7 minutes, in a game or at the gym up to 15.
 
 | Number | How | Tested on people? |
 |---|---|---|
-| Effort, 0 to 100 | From the pulse of the band. Without one, as in the water, from how hard it felt or the average pulse of a watch, [see Swimming](#swimming). Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
+| Effort, 0 to 100 | From the pulse of the band. Without one, as in the water, from [Strava](#strava), the average pulse in Apple Health, or [how hard it felt](#without-a-pulse). Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
 | Recovery, 1 to 99 | variability half, resting pulse 30 %, sleep 20 %, against your last 28 nights. An ordinary night gives about 60. Nothing before 7 good nights | no |
 | Effort that fits | low recovery up to 35, middle 35 to 60, high 55 to 85 | no |
 | Sleep score, 0 to 100 | length against need 60 points, same bedtime as usual 20, without waking 20 | no |
@@ -75,32 +75,37 @@ The app compares the mean load of the last 7 days with the last 28, and looks at
 
 ## Strava
 
-![A day with workouts from Strava, and one of them, made-up data](images/app_strava.jpg)
+![A swim from Strava in the list of the day, and its page with pulse and effort, made-up data](images/app_strava.jpg)
 
-Under Me, **Connect with Strava**. Then the workouts that you recorded there show up on their day: name, sport, time, distance, pace, pulse, climb, power. Open one, and you see next to it what loorp found at that time. That also shows what the band misses: short workouts and times without it.
+Under Me, **Connect with Strava**. From then on your workouts there are workouts in loorp: type, start, end, distance and measured power come from Strava. Nothing has to be typed in. It also works without a band.
+
+| Pulse and effort of such a workout | from |
+|---|---|
+| The band saw at least 30 % of it | the band. The pulse on Strava is not used |
+| It did not, and Strava has a pulse | Strava's pulse curve, minute by minute. Until that is fetched, the average, for the time in motion |
+| Nobody has a pulse, but you say how hard it was | [your answer](#without-a-pulse) |
+| Nobody has a pulse | **an assumption:** easy for walks, yoga and sports without a type here, moderate for everything else. The page of the workout says so, and you can change it |
+
+- What the band found in the same time becomes one workout with it. What it found before and after stays, from its usual shortest time on. The same workout from Apple Health or from two devices counts once.
+- Your own corrections win: type, "This was no workout", a distance that you typed in, a workout that you added.
+- Runs and rides give a VO2max by themselves, unless you stood still for more than a tenth of the time or climbed more than 15 m per km. The formula is made for steady work on flat ground. Power that Strava only estimates is not used.
+- The types from Strava do not teach loorp to recognise sports. Only your own corrections and Apple Health do.
 
 | | |
 |---|---|
 | Needs | the [loorp extension](../connector/README.md) in the Claude app on a computer, and a Strava subscription. Since June 2026 Strava gives an own key only to subscribers |
-| Only to look at | It does not change effort, recovery, VO2max or the learned sports. [Strava's rules](https://www.strava.com/legal/api_policy) forbid using their data for analyses or mixing it with other data (5.4). To get a VO2max from a run, type in its distance yourself |
-| Not for Claude | The same rules forbid giving it to an AI (5.3). loorp does not. Claude can see your Strava only through Strava's own connection for Claude |
-| Swimming | see below |
-| 7 days | loorp deletes what is older and asks again (6.2) |
+| **Against Strava's rules** | [Its API policy](https://www.strava.com/legal/api_policy) of June 2026 forbids calculating with its data and mixing it with other data (5.4). No exception for your own data on your own computer was found in it. Strava could take the key away. That is why Me has a choice: **Count them** (as delivered) or **Only show them**, then no number uses them |
+| Not for Claude | giving the data to an AI is forbidden too (5.3), and loorp does not do it. For Claude the app works out all days again without Strava. So Claude can miss workouts and see less effort than the screen, and it is told so. Strava has its own connection for Claude |
+| 7 days | loorp deletes what is older and asks again (6.2). If the Claude app stays closed for longer, those workouts are missing until it is open |
 | Not taken over | map, places, photos, surname, other people |
 
 ### Swimming
 
-**The band is not waterproof. Take it off before you swim.** So a swim can only come from somewhere else:
+**The band is not waterproof. Take it off before you swim.** So a swim comes from Strava or from Apple Health and counts by itself, or you add it: **Add workout**, Swim.
 
-| From | What happens |
-|---|---|
-| Strava | the swim stands in the list of the day. **Count it** asks when you began, how many minutes, and how hard it was. Strava's values stand beside it to read, but loorp does not fill them in: calculating with them is what the rules forbid |
-| Apple Health | a swim recorded with a watch counts by itself, from its average pulse |
-| You | **Add workout**, Swim |
+### Without a pulse
 
-How hard it was becomes a share of your pulse reserve, the middle of the classes of the American College of Sports Medicine ([table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10310950/table/tbl1)): easy 35 %, moderate 50 %, hard 75 %, flat out 92 %. From there the same formula as with a pulse. 40 minutes hard give about 49. **This is rough and not tested on people:** one level for the whole time, and breaks at the edge count like swimming. A pulse from the band always wins over it. It also works for other workouts without a clear pulse.
-
-Strava has not said officially whether an app may show its workouts beside data from another source when nothing is calculated from both. loorp keeps them apart and only shows them.
+How hard it was becomes a share of your pulse reserve, the middle of the classes of the American College of Sports Medicine ([table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10310950/table/tbl1)): easy 35 %, moderate 50 %, hard 75 %, flat out 92 %. From there the same formula as with a pulse. 40 minutes hard give about 49. **This is rough and not tested on people:** one level for the whole time, and breaks at the edge count like swimming. A pulse always wins over it.
 
 ## Live view
 
@@ -152,8 +157,8 @@ The app only learns the level while it is connected. In between it carries the l
 |---|---|
 | `firmware/tests`: `make` | pass, 76 checks, among them 16 cases of the wired charging from the pin to the decision |
 | Band program 0.4.0 | builds: 204,032 bytes flash (39 %), 57,836 bytes RAM (88 %). The version with updates over Bluetooth fits again |
-| `node app/test.mjs` | 77 pass |
-| `node connector/test.mjs` | 23 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
-| `python3 connector/test_app.py` | 33 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `node app/test.mjs` | 83 pass |
+| `node connector/test.mjs` | 25 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
+| `python3 connector/test_app.py` | 40 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
 | `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |
