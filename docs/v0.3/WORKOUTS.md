@@ -60,6 +60,14 @@ Effort sees only the pulse. Heavy lifting looks easier than it is. The step coun
 
 The band only sends the wave and the motion while this page is open and visible. Extra battery: calculated 1 to 2 % an hour, from an assumed 1.2 mA for the live link (`sim/battery.py`). Not measured. Another person on the same phone never sees the numbers of the one before.
 
+## The strap as a picture
+
+![Today, Recovery, Sleep and Journal with made-up data](../images/app_v03.png)
+
+Every strap in the app is drawn from stored values: the pulse of the day, of a night or of a workout, the effort of a day, the recovery of the last weeks, the level of the battery. Blue is sleep, green is a calm heart, white is the middle, pink is hard. A finger on the strap reads the value there, a tap on a day opens it. The height is stretched so that small changes can be seen, so compare numbers, not heights, between two pictures. The one exception is the strap on the welcome screen, which is only for show.
+
+The picture moves for half a minute after it was opened or touched and then rests, to spare the battery of the phone. With "reduce motion" switched on in the phone it stands still. Dark is the normal look, a light one is under Me.
+
 ## Battery of the band
 
 The level is at the top of every screen, everything else under Band: days left, the day it will be empty, use per day, the curve with its continuation, the last charges, time to full while charging, and a warning when it gets low or may not last the night.
