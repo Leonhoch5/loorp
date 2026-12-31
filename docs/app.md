@@ -90,7 +90,7 @@ The band only sends the wave and the motion while this page is open and visible.
 
 ## The strap as a picture
 
-![Today, Recovery, Sleep and Journal with made-up data](images/app.png)
+![Today, recovery, sleep and VO2max with made-up data](images/app.jpg)
 
 Every strap in the app is drawn from stored values: the pulse of the day, of a night or of a workout, the effort of a day, the recovery of the last weeks, the level of the battery. Blue is sleep, green is a calm heart, white is the middle, pink is hard. A finger on the strap reads the value there, a tap on a day opens it. The height is stretched so that small changes can be seen, so compare numbers, not heights, between two pictures. The one exception is the strap on the welcome screen, which is only for show.
 

@@ -42,7 +42,7 @@ The skin temperature needs one calibration: leave the band off your arm and off 
 | Head: no light | no band, dirty or wet contacts, or a fault. There is no 5 V on the pins |
 | Head: green light | dry, healthy band found, 5 V on |
 | Head: red light | too much current or hot pins. Locked until you pull the USB cable. Look for the reason first |
-| App: Charging | current flows, about 2 seconds after the band has checked itself |
+| App: Charging | the band sits on its head. Current flows about 2 seconds later, when it has checked itself |
 | App: Charging refused | with the reason, in plain words |
 
 A full charge takes 3.5 to 4.6 hours, up to 7 with a weak USB socket (calculated). The program stops at 6 hours, then take the band off and put it on again.

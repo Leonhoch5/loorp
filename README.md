@@ -9,12 +9,12 @@
 | ![Charging contacts on the side](branding/renders/three_quarter.jpg) | ![Skin side with the light sensors](branding/renders/underside.jpg) |
 |---|---|
 | Two contacts on the side, for charging | Two light sensors and five lamps on the skin side |
-| ![Charging head and pod](branding/renders/charging.jpg) | ![All parts of the band](branding/renders/exploded.jpg) |
-| Magnetic charging head with USB-C. Off the wrist only | From the lid to the skin plate |
+| ![Charging head and pod](branding/renders/charging.jpg) | ![One complete set](branding/renders/complete.jpg) |
+| Magnetic charging head with USB-C. Off the wrist only | One complete set |
 
 ## The app
 
-![Today, recovery, sleep and journal, with made-up data](docs/images/app.png)
+![Today, recovery, sleep and VO2max, with made-up data](docs/images/app.jpg)
 
 One file, no account, no server. It finds workouts by itself, shows your pulse live, and gives you recovery, effort, sleep score, VO2max, heart rate variability, resting pulse and the days left in the battery. With the [loorp extension](connector/README.md) you can simply ask Claude about your data. [How every number is made, and what was checked](docs/app.md)
 
