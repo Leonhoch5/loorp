@@ -37,7 +37,7 @@ Short breaks belong to it: 5 to 7 minutes, in a game or at the gym up to 15.
 
 | Number | How | Tested on people? |
 |---|---|---|
-| Effort, 0 to 100 | Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
+| Effort, 0 to 100 | From the pulse of the band. Without one, as in the water, from how hard it felt or the average pulse of a watch, [see Swimming](#swimming). Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
 | Recovery, 1 to 99 | variability half, resting pulse 30 %, sleep 20 %, against your last 28 nights. An ordinary night gives about 60. Nothing before 7 good nights | no |
 | Effort that fits | low recovery up to 35, middle 35 to 60, high 55 to 85 | no |
 | Sleep score, 0 to 100 | length against need 60 points, same bedtime as usual 20, without waking 20 | no |
@@ -77,15 +77,28 @@ The app compares the mean load of the last 7 days with the last 28, and looks at
 
 ![A day with workouts from Strava, and one of them, made-up data](images/app_strava.jpg)
 
-Under Me, **Connect with Strava**. Then the workouts that you recorded there show up on their day: name, sport, time, distance, pace, pulse, climb, power. Open one, and you see next to it what loorp found at that time. That also shows what the band misses: short workouts, swimming, times without it.
+Under Me, **Connect with Strava**. Then the workouts that you recorded there show up on their day: name, sport, time, distance, pace, pulse, climb, power. Open one, and you see next to it what loorp found at that time. That also shows what the band misses: short workouts and times without it.
 
 | | |
 |---|---|
 | Needs | the [loorp extension](../connector/README.md) in the Claude app on a computer, and a Strava subscription. Since June 2026 Strava gives an own key only to subscribers |
 | Only to look at | It does not change effort, recovery, VO2max or the learned sports. [Strava's rules](https://www.strava.com/legal/api_policy) forbid using their data for analyses or mixing it with other data (5.4). To get a VO2max from a run, type in its distance yourself |
 | Not for Claude | The same rules forbid giving it to an AI (5.3). loorp does not. Claude can see your Strava only through Strava's own connection for Claude |
+| Swimming | see below |
 | 7 days | loorp deletes what is older and asks again (6.2) |
 | Not taken over | map, places, photos, surname, other people |
+
+### Swimming
+
+**The band is not waterproof. Take it off before you swim.** So a swim can only come from somewhere else:
+
+| From | What happens |
+|---|---|
+| Strava | the swim stands in the list of the day. **Count it** asks when you began, how many minutes, and how hard it was. Strava's values stand beside it to read, but loorp does not fill them in: calculating with them is what the rules forbid |
+| Apple Health | a swim recorded with a watch counts by itself, from its average pulse |
+| You | **Add workout**, Swim |
+
+How hard it was becomes a share of your pulse reserve, the middle of the classes of the American College of Sports Medicine ([table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10310950/table/tbl1)): easy 35 %, moderate 50 %, hard 75 %, flat out 92 %. From there the same formula as with a pulse. 40 minutes hard give about 49. **This is rough and not tested on people:** one level for the whole time, and breaks at the edge count like swimming. A pulse from the band always wins over it. It also works for other workouts without a clear pulse.
 
 Strava has not said officially whether an app may show its workouts beside data from another source when nothing is calculated from both. loorp keeps them apart and only shows them.
 
@@ -128,7 +141,7 @@ The app only learns the level while it is connected. In between it carries the l
 
 ## Not possible, or left out on purpose
 
-- Swimming: the band is not waterproof.
+- Swimming with the band: it is not waterproof. How a swim still counts: [Swimming](#swimming).
 - Deep and dream sleep: from this sensor it would be a guess.
 - Notifications while the app is closed: a web page cannot fetch from the band in the background. While it is open and connected, it fetches every 5 minutes.
 - The app looks like loorp, not like WHOOP: own names, own scale, own drawing.
@@ -139,8 +152,8 @@ The app only learns the level while it is connected. In between it carries the l
 |---|---|
 | `firmware/tests`: `make` | pass, 76 checks, among them 16 cases of the wired charging from the pin to the decision |
 | Band program 0.4.0 | builds: 204,032 bytes flash (39 %), 57,836 bytes RAM (88 %). The version with updates over Bluetooth fits again |
-| `node app/test.mjs` | 76 pass |
+| `node app/test.mjs` | 77 pass |
 | `node connector/test.mjs` | 23 pass, with attempts from other websites to read, write or delete, and with a stand-in for Strava that refuses, blocks, moves and disappears |
-| `python3 connector/test_app.py` | 32 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
+| `python3 connector/test_app.py` | 33 pass: extension, real app, the questions of Claude and a stand-in for Strava together, also while Claude is closed. **Never tried with the real Strava.** Installed in the real Claude app of the owner on 31 December: Claude gets its answer. Not tried there: a real band |
 | `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, Ask Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |
