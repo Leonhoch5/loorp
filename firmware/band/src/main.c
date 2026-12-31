@@ -26,6 +26,7 @@ static const lp0_flash_t flash = {f_read, f_write, f_erase, 2u << 20, 4096}; /* 
 static lp0_ppg_t ppg;
 static lp0_motion_t motion;
 static move_t move;
+static uint8_t doing; /* the latest guess of 5 s as MOVE_..., for the live view. 0 = none yet */
 static lp0_minute_t minute; /* average pulse for the log */
 static lp0_clean_t clean;
 static lp0_hrv_t hrv;
@@ -160,7 +161,7 @@ static int do_diag(lp0_dev_t *d, uint8_t *o) {
                       (cell != INT16_MIN ? 16 : 0) | (afe_temp_true() ? 32 : 0) | (power_heat() ? 64 : 0));
     o[26] = (uint8_t)hrv.good_pct;
     o[27] = power_why();
-    o[28] = 0;
+    o[28] = imu_alive() ? doing : 0;
     return LP0_DIAG_SIZE;
 }
 /* On the charger, four double taps within 10 s make the band forget its phone. Somebody has to hold the band and its pack for that */
@@ -291,7 +292,9 @@ int main(void) {
         if (imu_take(g)) {
             lp0_motion_push(&motion, g[0], g[1], g[2]);
             int guess;
-            move_push(&move, g[0], g[1], g[2], &guess);
+            if (move_push(&move, g[0], g[1], g[2], &guess)) {
+                doing = (uint8_t)(guess + 1);
+            }
             lp0_sleep_push(&rest, g, ppg.conf > 0.45f && safety.led_on);
             if (raw && !safety.charging && safety.led_on) { /* nothing worth keeping while it lies on a table */
                 lp0_raw_acc(raw, now, g[0], g[1], g[2]);

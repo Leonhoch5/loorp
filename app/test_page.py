@@ -1,19 +1,24 @@
 """The whole app in a real browser against a simulated band: python3 app/test_page.py [folder for pictures]. Needs Playwright."""
-import sys,os
+import sys,os,re
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); PIC=sys.argv[1] if len(sys.argv)>1 else None
 BAND='''
 const crc=(d)=>{let c=0xffff;for(const b of d){c^=b<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x1021)&0xffff:(c<<1)&0xffff}return c};
 const frame=(k,s,p)=>{const f=new Uint8Array(p.length+5);f.set([k,s,p.length]);f.set(p,3);const c=crc(f.subarray(0,-2));f[f.length-2]=c&255;f[f.length-1]=c>>8;return f};
-window.SIM={pct:80,flags:2,first:0,next:3000,dropAt:null,diag:true,moves:true,asked:false,end:Math.floor(Date.now()/60000)*60,opens:0,cmds:[]};
+window.SIM={bits:0,beat:62,kind:0,quiet:false,pct:80,flags:2,first:0,next:3000,dropAt:null,diag:true,moves:true,asked:false,end:Math.floor(Date.now()/60000)*60,opens:0,cmds:[]};
 globalThis.LoorpTransport=class{device={id:'sim'};seq=0;
  async open(f,c){SIM.opens++;SIM.asked=false;this.f=f;this.c=c;this.up=true;SIM.t=this}
- close(){this.up=false}
+ close(){this.up=false;clearInterval(this.live)}
+ // what a band sends live: light and motion 25 times a second, the readings once a second
+ play(){clearInterval(this.live);let k=0,ph=0;const t0=performance.now();this.live=setInterval(()=>{if(!this.up)return clearInterval(this.live);for(let to=Math.min(k+50,Math.floor((performance.now()-t0)/40));k<to;k++){const ms=5000+k*40;ph+=SIM.beat/1500;const p=ph%1/SIM.beat*60,g=(m,s)=>Math.exp(-((p-m)**2)/(2*s*s));
+   if(SIM.bits&2&&!SIM.quiet){const b=new Uint8Array(8),v=new DataView(b.buffer);v.setUint32(0,ms,true);v.setUint32(4,Math.round(400000-3000*(g(.13,.07)+.3*g(.4,.08))),true);this.f(frame(33,k&255,b))}
+   if(SIM.bits&4){const b=new Uint8Array(10),v=new DataView(b.buffer);v.setUint32(0,ms,true);v.setInt16(4,Math.round(4096*.1*Math.sin(k)),true);v.setInt16(8,4096,true);this.f(frame(34,k&255,b))}
+   if(SIM.bits&1&&k%25===0){const b=new Uint8Array(17),v=new DataView(b.buffer);v.setUint32(0,Math.floor(Date.now()/1000),true);v.setUint16(4,SIM.quiet?0:SIM.beat*10,true);v.setInt16(8,3350,true);v.setUint32(10,Math.floor(k/25*2.7),true);b[14]=SIM.quiet?0:91;b[15]=SIM.pct;b[16]=SIM.quiet?0:SIM.flags;this.f(frame(32,k&255,b))}}},20)}
  cut(){this.up=false;this.c()}
  async send(f){const k=f[0],s=f[1],p=f.slice(3,f.length-2);SIM.cmds.push(k);const re=(st,b=[])=>setTimeout(()=>this.up&&this.f(frame(k|128,s,Uint8Array.of(st,...b))),1),u32=(...n)=>[...new Uint8Array(new Uint32Array(n).buffer)];
-  if(k===1)return re(0,[7,0,2,SIM.flags,SIM.pct,...u32(1000,SIM.next-SIM.first,SIM.end)]);if([2,3,6,15].includes(k))return re(0);if(k===8)return re(0,u32(SIM.first,SIM.next));
+  if(k===1)return re(0,[7,0,2,SIM.flags,SIM.pct,...u32(1000,SIM.next-SIM.first,SIM.end)]);if(k===3){SIM.bits=p[0];this.play();return re(0)}if([2,6,15].includes(k))return re(0);if(k===8)return re(0,u32(SIM.first,SIM.next));
   if(k===66){if(!SIM.moves)return re(2);SIM.asked=p[0]===1;return re(0)}
-  if(k===65){if(!SIM.diag)return re(2);const b=new Uint8Array(29),v=new DataView(b.buffer);b[0]=1;b.set([9,8,7,6,5,4,3,2],1);v.setUint16(14,3890,true);v.setInt16(18,3310,true);v.setInt16(20,3240,true);v.setUint16(22,41,true);b[24]=3;b[25]=63;b[26]=94;return re(0,b)}
+  if(k===65){if(!SIM.diag)return re(2);const b=new Uint8Array(29),v=new DataView(b.buffer);b[0]=1;b.set([9,8,7,6,5,4,3,2],1);v.setUint16(14,3890,true);v.setInt16(18,3310,true);v.setInt16(20,3240,true);v.setUint16(22,41,true);b[24]=3;b[25]=63;b[26]=94;b[28]=SIM.kind;return re(0,b)}
   if(k===9){re(0);const v=new DataView(p.buffer),a=v.getUint32(0,true),n=v.getUint32(4,true),end=Math.min(SIM.next,a+n);let i=a;const go=()=>{for(let q=0;q<100&&i<end;q++,i++){if(!this.up)return;if(SIM.dropAt!==null&&i>=SIM.dropAt){SIM.dropAt=null;return this.cut()}const b=new Uint8Array(18),w=new DataView(b.buffer),t=SIM.end-(SIM.next-i)*60,D=new Date(t*1000),h=D.getHours(),z=h<7,run=h===18&&D.getMinutes()<45,st=run?165|(4<<9)|(11<<12):z?1<<9:4|((i%3?1:2)<<9)|(3<<12);w.setUint32(0,i,true);w.setUint32(4,t,true);w.setUint16(8,run?1500:z?540:780,true);w.setUint16(10,z?48:0,true);w.setInt16(12,3400,true);w.setUint16(14,SIM.asked?st:st&511,true);b[16]=88;b[17]=2|(z?64:0);this.f(frame(36,this.seq++&255,b))}if(i<end)setTimeout(go,1);else this.f(frame(37,this.seq++&255,Uint8Array.from(u32(end))))};return void setTimeout(go,3)}
   re(2)}};
 '''
@@ -50,6 +55,12 @@ with sync_playwright() as p:
     tab('band'); g.click('#sync'); g.wait_for_selector('dialog[open]'); g.click('dialog button[value=hand]'); told('From now on the band records for Ben'); c=g.evaluate(COUNT); print(c); ok(c['people']=={'Anna':3175,'Ben':0} and c['owner']=='Ben','hand over: old minutes to Anna, band to Ben')
     g.evaluate('SIM.next+=50;SIM.end+=3000'); g.click('#sync'); told('50 new minutes saved for Ben'); c=g.evaluate(COUNT); ok(c['people']=={'Anna':3175,'Ben':50} and c['shared']==0,'new minutes only to Ben, no minute belongs to two people')
     t=view(); ok('Thermistor' in t and '32.4' in t and 'Recognises movement\tyes' in t,'state of the band is shown')
+    # live: only what is needed, only while it is looked at
+    g.wait_for_function("SIM.bits===1"); ok(True,'away from the live view the band only sends its readings once a second'); g.evaluate('SIM.kind=4;SIM.beat=62'); tab('live'); g.wait_for_function("SIM.bits===7"); g.wait_for_function("document.querySelector('#bpm').textContent==='62'"); ok('Zone' in g.inner_text('#zn') or 'zone' in g.inner_text('#zn'),'live: pulse and zone, '+g.inner_text('#zn').replace('\n',', ')); g.wait_for_function("/s$/.test(document.querySelector('#tbeat').textContent)",timeout=40000); d=float(g.inner_text('#tbeat')[:-2]); ok(abs(d-60/62)<.03,f'live: time between beats read from the light: {d} s at 62 beats, right is 0.97 s'); g.wait_for_function("document.querySelector('#tdo').textContent==='Running'",timeout=20000); ok(True,'live: what the arm does comes from the band')
+    lit=lambda: g.evaluate("(()=>{const c=document.querySelector('#cstrap'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>40;return n/d.length*400})()"); ok(lit()>3,'live: the strap is drawn'); g.wait_for_function("/minute/.test(document.querySelector('#tcad').textContent)",timeout=30000); ok(abs(int(g.inner_text('#tcad').split()[0])-162)<=8,'live: steps a minute '+g.inner_text('#tcad'))
+    g.evaluate('SIM.beat=171'); g.wait_for_function("document.querySelector('#bpm').textContent==='171'"); g.wait_for_timeout(1500); ok('Zone 5' in g.inner_text('#zn') and g.inner_text('#stop')=='171','live: 171 is zone 5, and the highest pulse of the session'); g.evaluate('SIM.quiet=true'); g.wait_for_function("document.querySelector('#bpm').textContent==='--'"); ok('Looking for your pulse' in g.inner_text('#stage') and g.wait_for_function("document.querySelector('#tbeat').textContent==='--'") is not None and g.inner_text('#zn')=='','live: no pulse, no number, no zone, no beat time'); g.evaluate('SIM.quiet=false;SIM.beat=62')
+    if PIC: g.wait_for_timeout(3000); g.screenshot(path=PIC+'/app_live.png')
+    tab('band'); g.wait_for_function("SIM.bits===1"); ok(True,'live view closed: the band stops sending the wave')
     # battery: calculated first, measured after two days, then on the charger
     ok(g.inner_text('#bat')=='80 %' and '6 to 13 days left' in t and 'Calculated, not measured yet' in t,'battery: 80 %, and the runtime is marked as calculated')
     g.evaluate('SIM.pct=60;SIM.end+=172800'); g.clock.fast_forward(2*86400*1000); g.wait_for_function("document.querySelector('#bat').textContent.includes('60 %')"); g.wait_for_function("/Measured since the last charge/.test(document.querySelector('#view').textContent)"); t=view(); use=float(t.split(' %\nused per day')[0].split('\n')[-1]); ok(9<use<10 and '5 to 8 days left' in t and 'Empty around Thursday 7 January' in t,f'two days later: read by itself, {use} % a day measured (20 % in 2.1 days), runtime from that'); print('   ',[l for l in t.split('\n') if 'left' in l or 'Empty' in l])
@@ -62,7 +73,7 @@ with sync_playwright() as p:
     tab('people'); g.click('#demo'); who('Demo'); g.wait_for_selector('.scores'); t=view(); ok('Made-up data' in t and g.inner_text('.score[data-go=recovery] b').isdigit() and 'Run' in t,'made-up data: scores and workouts, marked as made up')
     for w in (320,412,1280):
         g.set_viewport_size({'width':w,'height':900}); wide=[]
-        for k in ('today','trends','journal','band','people'):
+        for k in ('today','live','trends','journal','band','people'):
             tab(k); g.wait_for_timeout(150); wide.append(k) if g.evaluate('document.documentElement.scrollWidth')>w else None
             if k=='today':
                 for q in ('recovery','effort','sleep'): g.click(f'.score[data-go={q}]'); g.wait_for_selector('.hero'); wide.append(q) if g.evaluate('document.documentElement.scrollWidth')>w else None; g.click('#back'); g.wait_for_selector('.scores')
@@ -71,6 +82,7 @@ with sync_playwright() as p:
         if PIC and w==1280: tab('today'); g.wait_for_selector('.scores'); g.screenshot(path=PIC+'/app_wide.png')
     g.set_viewport_size({'width':412,'height':900}); tab('today'); g.wait_for_selector('.scores'); g.hover('.full svg',position={'x':200,'y':60}); ok('pulse' in g.inner_text('.full output') and 'Highest' not in g.inner_text('.full output'),'touching the strap reads the pulse there: '+g.inner_text('.full output'))
     g.click('.score[data-go=recovery]'); g.wait_for_selector('.hero'); g.click('g[data-day]'); g.wait_for_function("!/Today/.test(document.querySelector('#view .head').textContent)"); ok(True,'a bar opens that day'); g.click('#back')
+    tab('live'); g.wait_for_function("/^\\d+$/.test(document.querySelector('#bpm').textContent)"); g.select_option('#who',label='Ben'); g.wait_for_selector('#idle'); ok(g.inner_text('#bpm')=='' and not re.search(r'\d',g.inner_text('#stage')),'another person never sees the pulse of the one before'); g.select_option('#who',label='Demo'); g.wait_for_selector('#stage .low')
     k=g.evaluate('SIM.opens'); g.click('#connect'); g.wait_for_timeout(300); ok('do not mix' in say() and g.evaluate('SIM.opens')==k,'a real band is never given to the made-up person')
     if PIC:
         tab('today'); tab('today'); g.wait_for_selector('.scores'); g.screenshot(path=PIC+'/app.png'); tab('trends'); g.wait_for_selector('h2:text("Resting pulse")'); g.screenshot(path=PIC+'/app_trends.png'); g.emulate_media(color_scheme='dark'); tab('today'); g.wait_for_selector('.scores'); g.screenshot(path=PIC+'/app_dark.png'); g.emulate_media(color_scheme='light')

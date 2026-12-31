@@ -17,6 +17,7 @@ Only the programs and the app changed. **No board, order file, case or safety li
 | Command 66, `LOG_MOVE` | one byte, 1 = on. From then until the phone disconnects, `steps` in stored minutes carries more |
 | `steps` with command 66 | bits 0 to 8: steps, at most 511. Bits 9 to 11: kind. Bits 12 to 15: strength, 0 to 15, logarithmic from 0.01 g to 2.6 g |
 | Kinds | 0 not known, 1 still, 2 other, 3 walking, 4 running, 5 cycling, 6 lifting |
+| Command 65, byte 28 | from program 0.3.1: what the arm did in the last 5 seconds, same kinds. 0 from older programs |
 | Without command 66 | the band sends plain steps as before, so LOOPØ's apps do not change |
 | Older band | answers `UNKNOWN`. The app then finds workouts by pulse only and says so |
 
@@ -44,6 +45,21 @@ Short breaks belong to it: 5 to 7 minutes, in a game or at the gym up to 15.
 
 Effort sees only the pulse. Heavy lifting looks easier than it is. The step counter also counts handlebars, dumbbells and tooth brushing, so minutes of those kinds give no steps.
 
+## Live view
+
+![Live view with made-up signals: at rest and running](../images/app_live.png)
+
+| On the screen | Where it comes from |
+|---|---|
+| The strap | the green light of the band, 25 readings a second, cleaned for the eye. It tilts with the arm (motion sensor, 25 a second). Every bright thread across it is a heartbeat |
+| Pulse, temperature, steps, signal | the band, once a second. The pulse is worked out over several seconds and follows a sprint with a delay |
+| Time between beats | worked out in the app from the light. On artificial signals from 45 to 165 beats with moderate noise half of the times are within 4 ms, 90 % within 10 ms. **Not tried with real light.** With a weak signal it is not shown |
+| Heart rate variability | the band, needs a still minute |
+| What your arm does | the band's guess, every 5 seconds |
+| Effort, zones, average, highest | counted since the page was opened, same formula as for the day |
+
+The band only sends the wave and the motion while this page is open and visible. Extra battery: calculated 1 to 2 % an hour, from an assumed 1.2 mA for the live link (`sim/battery.py`). Not measured. Another person on the same phone never sees the numbers of the one before.
+
 ## Battery of the band
 
 The level is at the top of every screen, everything else under Band: days left, the day it will be empty, use per day, the curve with its continuation, the last charges, time to full while charging, and a warning when it gets low or may not last the night.
@@ -66,11 +82,11 @@ The app only learns the level while it is connected. In between it carries the l
 
 ## Checked
 
-| Check | Result, 30 Dec 2026 |
+| Check | Result, 31 Dec 2026 |
 |---|---|
 | `firmware/tests`: `make` | 68 checks and 234 runs of band and pack together, pass |
-| Band program | builds: 219,768 bytes flash (42 %), 57,836 bytes RAM (88 %) |
+| Band program | builds: 219,800 bytes flash (42 %), 57,836 bytes RAM (88 %) |
 | Program for the prototype 3 board | builds, its 36 charging cases pass, `band_trial3.hex` is new |
-| `node app/test.mjs` | 50 pass |
-| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
+| `node app/test.mjs` | 63 pass |
+| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

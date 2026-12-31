@@ -227,6 +227,43 @@ export function battery(list, ch, t) {
 /** Does the battery need the wearer? null, or {kind: 'now' | 'night' | 'soon'}. h: hour of the day. */
 export function batteryCall(b, h) { if (!b || b.charging || b.stale) return null; if (b.now <= 10) return 'now'; const night = (h >= 17 ? 24 - h : -h) + 9; if ((h >= 17 || h < 3) && b.left[0] * 24 < night) return 'night'; return b.now <= 25 || b.left[0] < 1.5 ? 'soon' : null; }
 
+// ---- live view
+/**
+ * The green light, 25 readings a second, as a wave to look at. Less light comes back when the blood arrives, so the wave is turned over. Slow drift (below 0.5 Hz) and fine noise (above 5 Hz) are taken out,
+ * and the size follows the strongest beat of the last seconds. Only for the picture and the flash of a beat: pulse and variability come from the band.
+ */
+export class Wave {
+  out = []; beats = []; #x = null; #hp = 0; #lp = 0; #env = 0; #t = null; #seen = 0;
+  /** ms: clock of the band. Returns the time of a beat, or null. hr: pulse from the band, 0 if not known. */
+  push(ms, light, hr = 0) {
+    const v = -light, gap = this.#t === null ? 0 : ms - this.#t; if (this.#x === null || gap > 400 || gap < 0) { this.#x = v; this.#hp = this.#lp = 0; this.#env = 0; this.#seen = 0; if (gap < 0) { this.out = []; this.beats = []; } else if (gap) this.out.push([ms - 1, null]); }
+    this.#t = ms; const step = v - this.#x; this.#x = v; if (this.#env && this.#seen > 50 && Math.abs(step) > 6 * this.#env) this.#hp = 0; else this.#hp = 0.888 * (this.#hp + step); // a sudden step is the band changing its light, not blood
+    this.#lp += 0.557 * (this.#hp - this.#lp); const m = Math.abs(this.#lp); this.#env = m > this.#env ? this.#env + (this.#env ? 0.3 : 1) * (m - this.#env) : this.#env * 0.99; this.#seen++;
+    const o = this.out; o.push([ms, this.#env ? Math.max(-1.3, Math.min(1.3, this.#lp / this.#env)) : 0, this.#lp]); while (o.length > 260) o.shift();
+    const n = o.length; if (n < 4 || this.#seen < 25) return null; const [a, b, c] = [o[n - 3], o[n - 2], o[n - 1]]; if (a[1] === null || b[1] === null || !(b[2] > a[2] && b[2] >= c[2] && b[1] > (hr ? 0.1 : 0.35))) return null;
+    const last = this.beats.at(-1), wait = hr ? Math.max(200, 0.58 * (60000 / hr)) : 330; if (last && b[0] - last < wait) return null; let low = 0; for (let k = n - 3; k > 0 && o[k][1] !== null && (!last || o[k][0] > last) && b[0] - o[k][0] < 1500; k--) low = Math.min(low, o[k][1]); if (b[1] - low < 0.6) return null; // a beat stands out from the valley before it
+    const t = b[0] + ((0.5 * (a[2] - c[2])) / (a[2] - 2 * b[2] + c[2])) * (c[0] - b[0]); this.beats.push(t); while (this.beats.length > 60) this.beats.shift(); return t;
+  }
+  /** The wave at one moment, between the readings too. Null where nothing was read. */
+  at(ms) { const o = this.out; let a = 0, b = o.length - 1; if (b < 1 || ms < o[0][0] || ms > o[b][0]) return null; while (b - a > 1) { const m = (a + b) >> 1; if (o[m][0] <= ms) a = m; else b = m; } const p = o[a], q = o[b]; return p[1] === null || q[1] === null || q[0] - p[0] > 400 ? null : p[1] + ((q[1] - p[1]) * (ms - p[0])) / (q[0] - p[0] || 1); }
+  /** Times between the last beats in ms, without gaps and missed beats. */
+  between(n = 30) { const b = this.beats, o = []; for (let k = Math.max(1, b.length - n); k < b.length; k++) { const d = b[k] - b[k - 1]; if (d > 270 && d < 1700) o.push(d); } const m = o.length ? med(o) : 0; return o.filter((d) => Math.abs(d - m) < 0.35 * m); }
+}
+/** Zone 1 to 5 from half of the highest pulse on, 0 below. */
+export const zoneOf = (hr, max) => (!max || !hr ? 0 : hr < 0.5 * max ? 0 : Math.min(5, Math.floor((hr / max - 0.5) * 10 + 1e-9) + 1));
+/** What happened since the live view was opened. One reading a second; missing seconds count as nothing, not as rest. */
+export class Session {
+  constructor(t, rest, max) { Object.assign(this, { start: t, rest, max, last: null, points: 0, sum: 0, n: 0, top: 0, zones: [0, 0, 0, 0, 0], steps: 0, trail: [], walked: [] }); }
+  add(t, hr, steps) {
+    const d = this.last === null ? 0 : Math.min(3, Math.max(0, t - this.last)), w = this.walked.at(-1); this.last = t; if (w && steps >= w[1]) this.steps += steps - w[1]; this.walked.push([t, steps]); while (this.walked.length > 1 && t - this.walked[0][0] > 15) this.walked.shift();
+    if (!this.trail.length || t > this.trail.at(-1)[0]) this.trail.push([t, hr || null]); while (this.trail.length > 1 && t - this.trail[0][0] > 600) this.trail.shift(); if (!hr || !d) return;
+    this.sum += hr * d; this.n += d; this.top = Math.max(this.top, hr); const z = zoneOf(hr, this.max); if (z) this.zones[z - 1] += d; if (this.max) this.points += (cost(reserve(hr, this.rest, this.max)) * d) / 60;
+  }
+  get avg() { return this.n ? this.sum / this.n : null; } get effort() { return this.max ? toEffort(this.points) : null; }
+  /** Steps a minute over the last 15 seconds, or null while there are too few to tell. */
+  get cadence() { const a = this.walked[0], b = this.walked.at(-1); if (!a || b[0] - a[0] < 8 || b[1] < a[1]) return null; const c = ((b[1] - a[1]) * 60) / (b[0] - a[0]); return c < 40 ? null : Math.round(c); }
+}
+
 /** Whose minutes are these? Decides before anything is saved. band: what is stored about it, or undefined. log: {first, next} on the band. */
 export function ownership(band, active, log) {
   if (!band) return { action: log.next > log.first ? 'ask-new' : 'take', from: log.next };
@@ -279,5 +316,5 @@ export const WHY = ['', 'the cell is too hot', 'the cell is too cold', 'the skin
 export function readDiag(b) {
   if (b.length < 27 || b[0] !== 1) return null; const v = new DataView(b.buffer, b.byteOffset, b.byteLength), t = (o) => { const x = v.getInt16(o, true); return x === -32768 ? null : x / 100; }, f = b[25];
   return { id: [...b.slice(1, 9)].reverse().map((x) => x.toString(16).padStart(2, '0')).join(''), cause: v.getUint32(9, true), restarts: b[13], cell_mv: v.getUint16(14, true), rect_mv: v.getUint16(16, true), skin: t(18), cell: t(20), noise: v.getUint16(22, true) / 1000, light: b[24], beats: b[26],
-    motion: !!(f & 1), front: !!(f & 2), log: !!(f & 4), raw: !!(f & 8), thermistor: !!(f & 16), calibrated: !!(f & 32), heat: !!(f & 64), why: b.length > 27 ? b[27] : 0 };
+    motion: !!(f & 1), front: !!(f & 2), log: !!(f & 4), raw: !!(f & 8), thermistor: !!(f & 16), calibrated: !!(f & 32), heat: !!(f & 64), why: b.length > 27 ? b[27] : 0, doing: b.length > 28 ? b[28] : 0 }; // doing: MOVE, the last 5 seconds
 }
