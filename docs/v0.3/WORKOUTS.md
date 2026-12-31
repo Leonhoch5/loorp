@@ -40,10 +40,38 @@ Short breaks belong to it: 5 to 7 minutes, in a game or at the gym up to 15.
 | Effort, 0 to 100 | Training impulse (Banister 1991): x · 0.64 · e^(1.92 x) per minute, x = how far the pulse is between rest and highest. Below x = 0.2 nothing, full from 0.4. Then 100 · (1 − e^(−sum/120)). A steady hour of running gives about 60 | the impulse is an old, common measure. The factors are the ones for men. Scale and lower limit are our own |
 | Recovery, 1 to 99 | variability half, resting pulse 30 %, sleep 20 %, against your last 28 nights. An ordinary night gives about 60. Nothing before 7 good nights | no |
 | Effort that fits | low recovery up to 35, middle 35 to 60, high 55 to 85 | no |
+| Sleep score, 0 to 100 | length against need 60 points, same bedtime as usual 20, without waking 20 | no |
 | Sleep needed | your goal, plus a third of what you missed on average in 7 nights (at most 45 min), plus up to 30 min after a hard day | no |
+| Productive day | your own rating from 1 to 5, compared between the third of days with the highest and the lowest recovery, sleep or effort. Shown only when clearly more than chance | a comparison, no proof |
 | Journal | mean recovery on mornings after a tag against mornings without, at least 5 of each. Shown only when the difference is clearly larger than chance | it is a comparison, not a proof |
 
 Effort sees only the pulse. Heavy lifting looks easier than it is. The step counter also counts handlebars, dumbbells and tooth brushing, so minutes of those kinds give no steps.
+
+## Learning your sports
+
+Football, tennis, rowing and other sports look different for everybody, so the app learns them from your corrections. Name two workouts of a sport, and the next ones that move and beat in the same way get that name, marked as learned. You can always change it. On made-up workouts of five sports: 91 % right after 2 examples, 96 % after 3, 98 % after 5, none wrong, and a sport nobody named stayed "type not clear". **Real sports are messier than made-up ones**, so expect less.
+
+## VO2max
+
+Three estimates, each with a range. The best one there is counts: running, then bike, then pulse alone.
+
+| From | Needs | How |
+|---|---|---|
+| Running | a run of 14 minutes or more with its distance, typed in or from Apple Health | oxygen for that speed on flat ground, 0.2 · m/min + 3.5 (American College of Sports Medicine), divided by the share of the pulse reserve you used (Swain and Leutholtz 1997). Median of the last 5 in 60 days |
+| Bike | a ride with its average power, and your weight | the same with 10.8 · W/kg + 7 |
+| Pulse alone | resting pulse from a night | highest over resting pulse × 15.3 for men ([Uth and others 2004](https://doi.org/10.1007/s00421-003-0988-y)) or 14.5 for women ([Uth 2005](https://doi.org/10.1055/s-2005-837443)). Found in well-trained people, rough for others |
+
+The range is ± 15 % for pulse alone, which is my own margin. For running and bike it comes from a pulse that is 10 beats off (2 if you entered it) and 7 % for the formula, the 7 % being an assumption. The comparison with others uses measured values of healthy people in the USA ([FRIEND registry, table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC4919021)).
+
+Too short, too easy, too slow or without a clear pulse: no number, and the app says why. The bike computer or gym bike has to give the watts, the band cannot measure them.
+
+## Is the training paying off?
+
+The app compares the mean load of the last 7 days with the last 28, and looks at what resting pulse and variability did in the last 14 days against the 28 before. "Productive" needs at least 80 % of the usual load and no sign that got worse, and either a sign that got better or a load that did not fall. Own steps, not tested. No forecast of injuries.
+
+## Claude
+
+Under Me: share or copy the last 30 days as text, or use the [connector for Claude Desktop](../../connector/README.md).
 
 ## Live view
 
@@ -95,6 +123,7 @@ The app only learns the level while it is connected. In between it carries the l
 | `firmware/tests`: `make` | 68 checks and 234 runs of band and pack together, pass |
 | Band program | builds: 219,800 bytes flash (42 %), 57,836 bytes RAM (88 %) |
 | Program for the prototype 3 board | builds, its 36 charging cases pass, `band_trial3.hex` is new |
-| `node app/test.mjs` | 63 pass |
-| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
+| `node app/test.mjs` | 76 pass |
+| `node connector/test.mjs` with a file from the app | 10 pass. Never installed in a real Claude Desktop |
+| `python3 app/test_page.py` | pass: simulated band, lost connection, a run found while connected, corrections, journal, live view, VO2max from a typed distance, learned sports, file for Claude, battery draining and charging, midnight, older band, older database, two people, save and load, 320 to 1280 px |
 | On a real band | **nothing** |

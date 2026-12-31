@@ -25,7 +25,7 @@ The first line keeps the $50 limit for the boards. The other two are the honest 
 
 ## New in version 0.3
 
-The band recognises movement, and the new app finds workouts by itself shows your pulse live, and how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). Only programs changed, no board.
+The band recognises movement, and the new app finds workouts by itself shows your pulse live, and how long the battery will last: [how it works, what was checked and what was not](docs/v0.3/WORKOUTS.md). There is also a [connector for Claude](connector/README.md). Only programs changed, no board.
 
 ## Reports of version 0.2
 
@@ -42,6 +42,7 @@ The band recognises movement, and the new app finds workouts by itself shows you
 | Pulse, variability, sleep, steps | yes, unproven. Unclear readings are left out | yes |
 | Skin temperature | trend only | yes |
 | Workouts | found without a button: run, ride, walk, strength, or "type not clear". Tested only with other people's recordings | found without a button |
+| VO2max | running, bike and from the pulse, estimated, with a range | not compared |
 | Effort | 0 to 100 from the pulse, own scale, not validated | strain, 0 to 21 |
 | Recovery | 1 to 99, compared with your own nights, with reasons, not validated | score |
 | Blood oxygen | rough estimate, not calibrated | yes |

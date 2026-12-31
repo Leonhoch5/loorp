@@ -176,10 +176,11 @@ const APPLE = { Running: 'run', Walking: 'walk', Hiking: 'hike', Cycling: 'cycle
 export const appleType = (t) => APPLE[t] ?? 'sport';
 /** What the band found, corrected by the wearer, together with workouts from Apple Health. edits: {id, start, end, type, state: 'changed' | 'removed' | 'manual'}. The wearer always wins. */
 export function merged(auto, edits, apple, min, rest, max) {
-  const out = []; const mine = edits.filter((e) => e.state !== 'manual');
-  for (const a of auto) { const e = mine.find((q) => overlap(a, q) >= 0.5); if (e?.state === 'removed') continue; out.push(e ? { ...a, type: e.type, sure: 'yours', edit: e.id, found: a.type } : a); }
+  const out = []; const mine = edits.filter((e) => e.state !== 'manual' && e.state !== 'extra'), extra = edits.filter((e) => e.state === 'extra');
+  for (const a of auto) { const e = mine.find((q) => overlap(a, q) >= 0.5); if (e?.state === 'removed') continue; out.push(e ? { ...a, type: e.type, sure: 'yours', edit: e.id, found: a.type } : { ...a }); }
   for (const w of apple) { const a = out.find((q) => overlap(q, w) >= 0.5); if (a) { if (a.sure !== 'yours') { a.type = appleType(w.type); a.sure = 'high'; } a.apple = w; } else if (!mine.some((q) => q.state === 'removed' && overlap(q, w) >= 0.5)) out.push({ id: `apple-${w.id}`, start: w.start, end: w.end, type: appleType(w.type), sure: 'high', from: 'apple', apple: w, ...measure(min, w.start, w.end, rest, max) }); }
   for (const e of edits) if (e.state === 'manual') out.push({ id: e.id, start: e.start, end: e.end, type: e.type, sure: 'yours', from: 'you', edit: e.id, ...measure(min, e.start, e.end, rest, max) });
+  for (const a of out) { const x = extra.find((q) => overlap(a, q) >= 0.5), w = a.apple; a.km = x?.km ?? (w?.distance ? w.distance * ({ km: 1, mi: 1.609344, m: 0.001 }[w.unit] ?? NaN) || null : null); a.watts = x?.watts ?? w?.watts ?? null; a.extra = x?.id ?? null; }
   return out.sort((a, b) => a.start - b.start);
 }
 /** Effort of a whole day: every clear minute awake, and the filled gaps inside workouts. */
@@ -199,10 +200,69 @@ export function sleepNeed(goal, nights, effort) { const v = nights.slice(-7).fil
 export const sleepScore = (night, need) => (night ? Math.min(100, Math.round((100 * night.asleep) / need)) : null);
 /** How far bedtimes lie apart in the last 7 nights, in minutes. */
 export function rhythm(nights) { const v = nights.slice(-7).filter(Boolean).map((n) => { const d = new Date(n.start * 1000); return ((d.getHours() * 60 + d.getMinutes() + 720) % 1440); }); if (v.length < 4) return null; const m = med(v); return Math.round(med(v.map((x) => Math.abs(x - m))) * 1.4826); }
+/** Two groups of numbers: how far their means lie apart, and whether chance would easily do that too. Says nothing below 5 in each. */
+export function compare(has, not) { const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, noise = (v) => v.reduce((a, x) => a + (x - mean(v)) ** 2, 0) / (v.length - 1) / v.length, enough = has.length >= 5 && not.length >= 5, by = enough ? mean(has) - mean(not) : 0; return { n: has.length, others: not.length, by: enough ? by : null, a: has.length ? mean(has) : null, b: not.length ? mean(not) : null, sigma: enough ? Math.abs(by) / Math.max(1e-9, Math.sqrt(noise(has) + noise(not))) : 0 }; }
 /** Journal: recovery on the mornings after a tag against the mornings after days without it. rows: [{tags, next}] */
-export function effects(rows, tags) {
-  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, noise = (v) => v.reduce((a, x) => a + (x - mean(v)) ** 2, 0) / (v.length - 1) / v.length;
-  return tags.map((t) => { const has = rows.filter((r) => r.next !== null && r.tags.includes(t)).map((r) => r.next), not = rows.filter((r) => r.next !== null && !r.tags.includes(t)).map((r) => r.next); const enough = has.length >= 5 && not.length >= 5, by = enough ? mean(has) - mean(not) : 0; return { tag: t, n: has.length, others: not.length, by: enough ? Math.round(by) : null, clear: enough && Math.abs(by) >= 3 && Math.abs(by) > 2.5 * Math.sqrt(noise(has) + noise(not)) }; }); // clear: more than chance would easily do
+export function effects(rows, tags) { return tags.map((t) => { const known = rows.filter((r) => r.next !== null), c = compare(known.filter((r) => r.tags.includes(t)).map((r) => r.next), known.filter((r) => !r.tags.includes(t)).map((r) => r.next)); return { tag: t, n: c.n, others: c.others, by: c.by === null ? null : Math.round(c.by), clear: c.by !== null && Math.abs(c.by) >= 3 && c.sigma > 2.5 }; }); }
+/** What goes with a productive day: the wearer's own rating (1 to 5) on the third of the days with the most of something, against the third with the least. rows: [{rate, recovery, sleep, asleep, before}] */
+export function productive(rows) {
+  const v = rows.filter((r) => r.rate), thirds = (key, name) => { const k = v.filter((r) => r[key] !== null && r[key] !== undefined).sort((a, b) => a[key] - b[key]), n = Math.floor(k.length / 3), low = k.slice(0, n), high = n ? k.slice(-n) : [], apart = n && high[0][key] > low.at(-1)[key], c = compare(high.map((r) => r.rate), low.map((r) => r.rate)); return { key, name, from: n ? high[0][key] : null, to: n ? low.at(-1)[key] : null, ...c, clear: !!apart && c.by !== null && Math.abs(c.by) >= 0.3 && c.sigma > 2.5 }; };
+  return { n: v.length, mean: v.length ? v.reduce((a, r) => a + r.rate, 0) / v.length : null, parts: [thirds('recovery', 'Recovery'), thirds('sleep', 'Sleep score'), thirds('asleep', 'Hours asleep'), thirds('before', 'Effort the day before')] };
+}
+
+// ---- sleep score: length, rhythm, calm. Own weights, not validated.
+/** night: night(), need: minutes, spread: rhythm() or null. */
+export function sleepIndex(night, need, spread) {
+  if (!night) return null; const c = (x) => Math.min(1, Math.max(0, x)), share = night.asleep / need, calm = night.asleep / Math.max(1, night.inBed), parts = [{ key: 'long', name: 'Long enough', weight: 60, score: c((share - 0.4) / 0.6), value: Math.round(100 * Math.min(1, share)) }, { key: 'steady', name: 'Same time as usual', weight: 20, score: spread === null ? null : c((90 - spread) / 75), value: spread }, { key: 'calm', name: 'Without waking', weight: 20, score: c((calm - 0.7) / 0.25), value: Math.round(100 * calm) }];
+  const known = parts.filter((p) => p.score !== null), w = known.reduce((a, p) => a + p.weight, 0); return { score: Math.round((100 * known.reduce((a, p) => a + p.weight * p.score, 0)) / w), parts, share: Math.round(100 * share), word: '' };
+}
+
+// ---- VO2max. Three ways, all of them estimates: nobody breathes into a mask here.
+/** From the pulse alone: highest over resting pulse (Uth and others 2004: 15.3 for men, 2005: 14.5 for women). Made for well-trained people. */
+export const vo2rest = (rest, max, sex) => (rest && max ? ({ m: 15.3, f: 14.5 }[sex] ?? 14.9) * (max / rest) : null);
+/** What a steady piece of a workout cost, set against how hard the heart worked for it. Oxygen: equations of the American College of Sports Medicine for flat ground. Share of the pulse reserve = share of the oxygen reserve (Swain and Leutholtz 1997). */
+export function vo2of(a, rest, max, kg) {
+  if (!max || !a.curve) return null; const no = (why) => ({ v: null, why }), run = a.type === 'run', bike = a.type === 'cycle'; if (!run && !bike) return null; if (run && !a.km) return no('distance'); if (bike && !a.watts) return no('watts'); if (bike && !kg) return no('weight');
+  const at = a.curve.slice(4).filter(Boolean), real = at.filter((m) => m.real).length; if (a.minutes < 14 || real < 0.5 * (a.minutes - 4)) return no('pulse'); const hr = at.reduce((q, m) => q + m.hr, 0) / at.length, x = (hr - rest) / (max - rest); if (x < 0.45) return no('easy'); if (x > 1) return no('hard');
+  const speed = run ? (a.km * 1000) / a.minutes : 0; if (run && speed < 100) return no('slow'); const v = (run ? 0.2 * speed : (10.8 * a.watts) / kg + 3.5) / x + 3.5; return v < 15 || v > 90 ? no('odd') : { v, x, hr, speed };
+}
+/** The best estimates up to now. days: with rest, max and acts. Newest last. */
+export function fitness(days, person) {
+  const sure = person.maxHr ? 2 : 10, list = days.flatMap((d) => d.acts.map((a) => ({ a, t: a.start, day: d.t0, kind: a.type === 'cycle' ? 'bike' : 'run', o: vo2of(a, d.rest.hr, d.max, person.kg) }))).filter((q) => q.o?.v), last = days.at(-1), one1 = (kind) => { const v = list.filter((q) => q.kind === kind && last.t0 - q.day <= 60 * 86400).slice(-5); if (!v.length) return null; const m = med(v.map((q) => q.o.v)), e = Math.hypot(0.07, sure / (last.max - last.rest.hr)); return { v: m, lo: m * (1 - e), hi: m * (1 + e), n: v.length }; };
+  const p = last?.rest.known && last.max ? vo2rest(last.rest.hr, last.max, person.sex) : null, pulse = p ? { v: p, lo: p * 0.85, hi: p * 1.15, n: 1 } : null, run = one1('run'), bike = one1('bike'); return { run, bike, pulse, best: run ? 'run' : bike ? 'bike' : pulse ? 'pulse' : null, list };
+}
+// 5th to 95th percentile of measured VO2max on a treadmill, healthy adults in the USA (Kaminsky and others 2015, FRIEND registry, table 3)
+const FRIEND = { p: [5, 10, 25, 50, 75, 90, 95], m: [[29, 32.1, 40.1, 48, 55.2, 61.8, 66.3], [27.2, 30.2, 35.9, 42.4, 49.2, 56.5, 59.8], [24.2, 26.8, 31.9, 37.8, 45, 52.1, 55.6], [20.9, 22.8, 27.1, 32.6, 39.7, 45.6, 50.7], [17.4, 19.8, 23.7, 28.2, 34.5, 40.3, 43], [16.3, 17.1, 20.4, 24.4, 30.4, 36.6, 39.7]], f: [[21.7, 23.9, 30.5, 37.6, 44.7, 51.3, 56], [19, 20.9, 25.3, 30.2, 36.1, 41.4, 45.8], [17, 18.8, 22.1, 26.7, 32.4, 38.4, 41.7], [16, 17.3, 19.9, 23.4, 27.6, 32, 35.9], [13.4, 14.6, 17.2, 20, 23.8, 27, 29.4], [13.1, 13.6, 15.6, 18.3, 20.8, 23.1, 24.1]] };
+/** Better than how many per cent of people of the same age and sex. Null when it cannot be said. */
+export function rankOf(v, age, sex) { const t = FRIEND[sex]?.[Math.floor(age / 10) - 2]; if (!v || !t || age < 20 || age > 79) return null; if (v <= t[0]) return 5; if (v >= t[6]) return 95; let k = 0; while (v > t[k + 1]) k++; return Math.round(FRIEND.p[k] + ((FRIEND.p[k + 1] - FRIEND.p[k]) * (v - t[k])) / (t[k + 1] - t[k])); }
+
+// ---- is the training paying off? The last 7 days against the last 28, and what the body answers. Own steps, not validated, no forecast of injuries.
+export function training(days) {
+  const v = days.slice(-28), worn = v.filter((d) => d.recorded > 300 && d.effort.score !== null), mean = (q) => (q.length ? q.reduce((a, b) => a + b, 0) / q.length : null), load = (q) => mean(q.filter((d) => d.recorded > 300).map((d) => d.effort.points)); if (worn.length < 14) return { state: 'unknown', n: worn.length };
+  const week = load(v.slice(-7)) ?? 0, month = load(v) ?? 0, ratio = month ? week / month : 0, rec = mean(v.slice(-7).map((d) => d.rec.score).filter((q) => q !== undefined && q !== null)), nights = (q, key) => { const n = q.map((d) => d.night).filter((x) => x && x.quality !== 'poor' && x[key]).map((x) => x[key]); return n.length >= 5 ? med(n) : null; }, now = days.slice(-14), old = days.slice(-42, -14), rest = [nights(old, 'rest'), nights(now, 'rest')], hrv = [nights(old, 'hrv'), nights(now, 'hrv')], dr = rest[0] && rest[1] ? rest[1] - rest[0] : 0, dh = hrv[0] && hrv[1] ? hrv[1] / hrv[0] - 1 : 0, up = dr <= -1 || dh >= 0.05, down = dr >= 1.5 || dh <= -0.07, body = up && down ? 'mixed' : up ? 'better' : down ? 'worse' : 'same';
+  const state = month < 8 ? 'quiet' : ratio > 1.5 ? 'jump' : ratio > 1.1 && rec !== null && rec < 40 ? 'strain' : ratio < 0.5 ? 'pause' : ratio < 0.8 ? (rec !== null && rec >= 50 ? 'recover' : 'less') : body === 'worse' ? 'nopay' : body === 'mixed' ? 'mixed' : body === 'better' || ratio >= 1 ? 'productive' : 'level'; return { state, week, month, ratio, rec, dr, dh, body, n: worn.length };
+}
+
+// ---- learning sports: football, tennis or rowing look different for everybody, so the wearer's own corrections are the teacher.
+/** What a workout looked like: shares of movement, strength, steps, pulse. Null without movement data. */
+export function lookOf(a, min, rest, max) { const m = min.filter((q) => q.t >= a.start - 30 && q.t < a.end - 30 && q.mv); if (m.length < 8) return null; const n = m.length, kind = [1, 2, 3, 4, 5, 6].map((k) => m.filter((q) => q.mv === k).length / n), str = m.map((q) => (q.str ?? 0) / 15), sm = str.reduce((x, y) => x + y, 0) / n, sd = Math.sqrt(str.reduce((x, y) => x + (y - sm) ** 2, 0) / n), x = max ? m.filter(usable).map((q) => reserve(q.hr, rest, max)) : [], xm = x.length > 4 ? x.reduce((p, q) => p + q, 0) / x.length : null, xs = xm === null ? null : Math.sqrt(x.reduce((p, q) => p + (q - xm) ** 2, 0) / x.length); return { kind, str: sm, sd, steps: m.reduce((p, q) => p + q.steps, 0) / n / 180, x: xm, xs }; }
+const far = (a, b) => Math.sqrt(a.kind.reduce((s, q, k) => s + (q - b.kind[k]) ** 2, 0) + 2.5 * (a.str - b.str) ** 2 + 2 * (a.sd - b.sd) ** 2 + (a.steps - b.steps) ** 2 + (a.x === null || b.x === null ? 0 : (a.x - b.x) ** 2 + 2 * (a.xs - b.xs) ** 2));
+/** known: [{type, look}] named by the wearer. Gives {type, n} or null. A type counts from its second example on, and must be clearly nearer than every other one. */
+export function guessType(look, known) { if (!look) return null; const by = {}; for (const k of known) if (k.look) (by[k.type] ??= []).push(far(look, k.look)); const v = Object.entries(by).map(([type, d]) => { d.sort((a, b) => a - b); return { type, n: d.length, d: d.length > 1 ? (d[0] + d[1]) / 2 : d[0] }; }).sort((a, b) => a.d - b.d); const [a, b] = v; return a && a.n >= 2 && a.d < 0.22 && (!b || a.d < 0.7 * b.d) ? { type: a.type, n: a.n } : null; }
+
+// ---- for Claude: one value per day, no single minutes, no free notes
+const r1 = (v) => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 10) / 10), hhmm = (t) => { const d = new Date(t * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+export const CAVEATS = ['Made by loorp, a self-built wrist band. It is no medical device and none of its scores has been tested on people.', 'recovery (1 to 99) and sleep_score (0 to 100) are own formulas. An ordinary night gives a recovery of about 60.', 'effort (0 to 100) comes from the pulse only, so strength training counts too little.', 'vo2max is an estimate from pulse with speed or power, not a measurement.', 'Workout types with sure "low" are not known. asleep counts lying still, so quiet time awake is in it. There are no sleep stages.', 'Compare values only with the same person. Do not draw medical conclusions from them.'];
+export function forClaude({ person, days, journal = [], battery: b = null, watch = null, now: t }) {
+  const f = fitness(days, person), tr = training(days), vo = (q) => q && { value: r1(q.v), low: r1(q.lo), high: r1(q.hi), from_workouts: q.n }, show = days.slice(-90).filter((d) => d.recorded || d.acts.length || journal.some((j) => j.d === dayKey(d.t0))), last = days.at(-1);
+  return { format: 'loorp-claude-1', made_at: new Date(t * 1000).toISOString(), person: person.name, made_up_data: !!person.demo, about: { age: person.birthYear ? new Date(t * 1000).getFullYear() - person.birthYear : null, sex: { m: 'male', f: 'female' }[person.sex] ?? null, weight_kg: person.kg ?? null, highest_pulse: last?.max ?? null, highest_pulse_is: person.maxHr ? 'entered' : 'estimated from age', sleep_goal_min: person.sleepGoal }, notes: CAVEATS,
+    fitness: { best_from: f.best, running: vo(f.run), bike: vo(f.bike), pulse_only: f.pulse && { value: r1(f.pulse.v), low: r1(f.pulse.lo), high: r1(f.pulse.hi) }, apple_watch: watch && { value: watch.v, date: dayKey(watch.t) } }, training: { state: tr.state, last_7_days_against_28: tr.ratio === undefined ? null : r1(tr.ratio), resting_pulse_change: r1(tr.dr), hrv_change_percent: tr.dh === undefined ? null : Math.round(100 * tr.dh) }, battery: b && { percent: b.now, days_left: b.left.map(r1), measured: b.from !== 'calculated' },
+    days: show.map((d) => { const n = d.night, j = journal.find((x) => x.d === dayKey(d.t0)); return { date: dayKey(d.t0), recovery: d.rec.score ?? null, effort: d.recorded ? d.effort.score : null, sleep_score: d.sleep, asleep_min: n?.asleep ?? null, needed_min: n ? d.need.need : null, fell_asleep: n ? hhmm(n.start) : null, woke_up: n ? hhmm(n.end) : null, hrv_ms: r1(n?.hrv), resting_pulse: r1(n?.rest), skin_c: r1(n?.temp), night_recording: n?.quality ?? null, steps: d.recorded ? d.steps : null, tags: j ? j.tags : null, productive_1_to_5: j?.rate ?? null, workouts: d.acts.map((a) => ({ type: a.type, sure: { yours: 'named by the wearer', learned: 'learned from the wearer' }[a.sure] ?? a.sure, start: hhmm(a.start), end: hhmm(a.end), minutes: a.minutes, effort: a.effort, average_pulse: a.avg, highest_pulse: a.top, km: r1(a.km), watts: a.watts ?? null, vo2max: r1(vo2of(a, d.rest.hr, d.max, person.kg)?.v) })) }; }) };
+}
+/** The same as text to paste or share, the last n days. */
+export function claudeText(o, n = 30) {
+  const c = (v) => (v === null || v === undefined ? '' : String(v)), row = (v) => `| ${v.map(c).join(' | ')} |`, days = o.days.slice(-n), ft = o.fitness[{ run: 'running', bike: 'bike', pulse: 'pulse_only' }[o.fitness.best_from]];
+  return [`These are my values from loorp, a self-built wrist band${o.made_up_data ? ' (made-up sample data)' : ''}. Please look at them with me: what stands out, what goes together, and what could I try next? Ask me if something is missing.`, '', `Age ${c(o.about.age) || 'not given'}, ${o.about.sex ?? 'sex not given'}, highest pulse ${c(o.about.highest_pulse) || 'not known'} (${o.about.highest_pulse_is}). VO2max ${ft ? `${ft.value} (${ft.low} to ${ft.high})` : 'not known'}. Training: ${o.training.state}.`, '', 'Good to know:', ...o.notes.map((q) => `- ${q}`), '', row(['date', 'recovery', 'effort', 'sleep score', 'asleep min', 'needed min', 'asleep from', 'to', 'HRV ms', 'resting pulse', 'steps', 'productive 1-5', 'journal', 'workouts']), row(Array(14).fill('---')), ...days.map((d) => row([d.date, d.recovery, d.effort, d.sleep_score, d.asleep_min, d.needed_min, d.fell_asleep, d.woke_up, d.hrv_ms, d.resting_pulse, d.steps, d.productive_1_to_5, d.tags?.join(', ').replace(/\|/g, '/'), d.workouts.map((w) => `${w.type} ${w.minutes} min effort ${c(w.effort) || '?'}${w.km ? ` ${w.km} km` : ''}${w.watts ? ` ${w.watts} W` : ''}`).join('; ')]))].join('\n');
 }
 
 // ---- battery of the band
@@ -277,16 +337,16 @@ export function workoutFrom(xml) {
   const head = xml.slice(0, xml.indexOf('>') + 1), start = when(attr(head, 'startDate')), end = when(attr(head, 'endDate')); if (!(end > start)) return null;
   const stat = (id) => { const m = xml.match(new RegExp(`<WorkoutStatistics[^>]*HKQuantityTypeIdentifier${id}"[^>]*>`)); return m ? m[0] : ''; }, dist = xml.match(/<WorkoutStatistics[^>]*HKQuantityTypeIdentifierDistance\w+"[^>]*>/)?.[0] ?? '';
   return { id: `${start}-${end}-${attr(head, 'workoutActivityType')}`, type: (attr(head, 'workoutActivityType') ?? 'Other').replace('HKWorkoutActivityType', '').replace(/([a-z])([A-Z])/g, '$1 $2'), start, end, source: (attr(head, 'sourceName') ?? '').replace(/&amp;/g, '&'),
-    pulse: +attr(stat('HeartRate'), 'average') || null, distance: +attr(dist, 'sum') || null, unit: attr(dist, 'unit') ?? null, energy: +attr(stat('ActiveEnergyBurned'), 'sum') || null, energyUnit: attr(stat('ActiveEnergyBurned'), 'unit') ?? null };
+    pulse: +attr(stat('HeartRate'), 'average') || null, distance: +attr(dist, 'sum') || null, unit: attr(dist, 'unit') ?? null, watts: Math.round(+attr(stat('CyclingPower'), 'average')) || null, energy: +attr(stat('ActiveEnergyBurned'), 'sum') || null, energyUnit: attr(stat('ActiveEnergyBurned'), 'unit') ?? null };
 }
-export async function readWorkouts(stream, onWorkout) { // an export can be gigabytes: never hold more than one workout
+export async function readWorkouts(stream, onWorkout, onVo2 = () => {}) { // an export can be gigabytes: never hold more than one workout
   const rd = stream.pipeThrough(new TextDecoderStream()).getReader(); let buf = '', n = 0;
   for (;;) {
     const { value, done } = await rd.read(); if (value) buf += value;
     for (;;) {
-      const a = buf.search(/<Workout\s/); if (a < 0) { buf = buf.slice(-20); break; }
+      const a = buf.search(/<Workout\s|<Record type="HKQuantityTypeIdentifierVO2Max"/); if (a < 0) { buf = buf.slice(-60); break; }
       const g = buf.indexOf('>', a); if (g < 0) { buf = buf.slice(a); break; }
-      let z = g + 1; if (buf[g - 1] !== '/') { const c = buf.indexOf('</Workout>', g); if (c < 0) { buf = buf.slice(a); break; } z = c + 10; }
+      let z = g + 1; if (buf[a + 1] === 'R') { const x = buf.slice(a, z), t = when(attr(x, 'startDate')), v = +attr(x, 'value'); if (t && v > 10 && v < 100) onVo2({ t, v }); buf = buf.slice(z); continue; } if (buf[g - 1] !== '/') { const c = buf.indexOf('</Workout>', g); if (c < 0) { buf = buf.slice(a); break; } z = c + 10; }
       const w = workoutFrom(buf.slice(a, z)); if (w) { n++; onWorkout(w); } buf = buf.slice(z);
     }
     if (done) return n;
